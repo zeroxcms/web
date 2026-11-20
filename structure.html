@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0xCMS — Core Structure &amp; Dependency Map</title>
+  <meta name="description" content="How the 0xCMS core fits together: the boot path from src/index.ts, the five dependency tiers, the extension-point inversion that makes features droppable, and the exact import relationships of all 50 files under src/core." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#05010f',
+            panel: '#0b0620',
+            neon: '#22d3ee',
+            plasma: '#a855f7',
+            mint: '#34d399',
+          },
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <style>
+    body { background-color: #05010f; }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+    }
+    .glow-orb { position: absolute; border-radius: 9999px; filter: blur(110px); opacity: .35; pointer-events: none; }
+    .gradient-text {
+      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .glass { background: rgba(15,8,36,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(168,85,247,.18); }
+    ::selection { background: rgba(168,85,247,.45); color:#fff; }
+    html { scrollbar-color: #4c1d95 #05010f; }
+    html, body { overflow-x: hidden; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    .filecard { border: 1px solid rgba(168,85,247,.16); border-radius: 1rem; background: rgba(15,8,36,.5); }
+    .callout {
+      border-left: 2px solid rgba(52,211,153,.5); background: rgba(52,211,153,.05);
+      padding: .8rem 1.1rem; border-radius: 0 .5rem .5rem 0;
+      font-size: .87rem; line-height: 1.68; color: #a5b4c4;
+    }
+    .callout-warn { border-left-color: rgba(251,191,36,.55); background: rgba(251,191,36,.05); }
+
+    /* ── Tier diagram ─────────────────────────────── */
+    .tier { border: 1px solid rgba(168,85,247,.16); border-radius: .85rem; padding: .9rem 1.1rem; background: rgba(15,8,36,.45); }
+    .tier-label { font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:#7c8798; }
+    .tier-note { font-size:.79rem; color:#94a3b8; line-height:1.5; }
+    .mod {
+      display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.71rem;
+      padding:.16rem .48rem; border-radius:.35rem; margin:.14rem .16rem .14rem 0;
+      background: rgba(34,211,238,.07); border:1px solid rgba(34,211,238,.2); color:rgba(34,211,238,.88);
+      white-space:nowrap;
+    }
+    .mod-t { background: rgba(168,85,247,.08); border-color: rgba(168,85,247,.3); color:#c4a4f5; }
+    .mod-h { background: rgba(52,211,153,.09); border-color: rgba(52,211,153,.35); color:#6ee7b7; font-weight:700; }
+    .mod-e { background: rgba(251,191,36,.09); border-color: rgba(251,191,36,.3); color:#fcd34d; font-weight:700; }
+    .arrow-down { color: rgba(168,85,247,.5); text-align:center; font-size:1.1rem; line-height:1; margin:.3rem 0; }
+
+    /* ── Module rows ──────────────────────────────── */
+    .row { display:grid; grid-template-columns:1fr; gap:.2rem 1.2rem; padding:.65rem 0; border-top:1px solid rgba(168,85,247,.10); }
+    @media (min-width: 980px) { .row { grid-template-columns: 15rem 1fr; padding:.55rem 0; } }
+    .row:first-of-type { border-top:0; }
+    .row-name { font-family:'JetBrains Mono',monospace; font-size:.79rem; color:rgba(34,211,238,.92); line-height:1.5; }
+    .row-body { font-size:.85rem; line-height:1.6; color:#94a3b8; }
+    .row-body code { font-size:.74rem; color:rgba(52,211,153,.9); background:rgba(52,211,153,.07); padding:.02rem .28rem; border-radius:.25rem; }
+    .deps { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:#64748b; margin-top:.28rem; line-height:1.7; }
+    .deps b { color:#8b96a8; font-weight:400; }
+    .deps .to { color: rgba(34,211,238,.6); }
+    .deps .by { color: rgba(168,85,247,.62); }
+
+    .toc a { display:block; padding:.2rem 0; color:#64748b; transition:color .2s; }
+    .toc a:hover, .toc a.active { color:#22d3ee; }
+
+    .chip { font-family:'JetBrains Mono',monospace; font-size:.72rem; padding:.22rem .6rem; border-radius:.4rem;
+            background:rgba(34,211,238,.06); border:1px solid rgba(34,211,238,.18); color:rgba(34,211,238,.85); }
+
+    .step { display:grid; grid-template-columns:2rem 1fr; gap:.9rem; padding:.55rem 0; }
+    .step-n { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:#a855f7;
+              border:1px solid rgba(168,85,247,.35); border-radius:.35rem; height:1.6rem;
+              display:grid; place-items:center; background:rgba(168,85,247,.07); }
+    .step-b { font-size:.86rem; line-height:1.62; color:#94a3b8; }
+    .step-b strong { color:#e2e8f0; font-weight:600; }
+    .step-b code { font-size:.74rem; color:rgba(52,211,153,.9); background:rgba(52,211,153,.07); padding:.02rem .28rem; border-radius:.25rem; }
+
+    table.facts { width:100%; border-collapse:collapse; font-size:.84rem; }
+    table.facts td { padding:.5rem .6rem; border-top:1px solid rgba(168,85,247,.10); color:#94a3b8; vertical-align:top; }
+    table.facts tr:first-child td { border-top:0; }
+    table.facts td:first-child { font-family:'JetBrains Mono',monospace; font-size:.74rem; color:rgba(34,211,238,.85); white-space:nowrap; width:1%; }
+  </style>
+</head>
+<body class="font-sans text-slate-300 antialiased overflow-x-hidden">
+
+<!-- ───────────────────────── NAV ───────────────────────── -->
+<header class="fixed top-0 inset-x-0 z-50 bg-void/80 backdrop-blur border-b border-plasma/15">
+  <nav class="max-w-[1600px] mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="relative grid place-items-center w-9 h-9 rounded-lg bg-gradient-to-br from-neon/20 to-plasma/20 border border-plasma/40">
+        <span class="font-mono font-bold text-neon text-sm">0x</span>
+      </span>
+      <span class="font-mono font-bold text-lg text-white tracking-tight">0x<span class="gradient-text">CMS</span></span>
+    </a>
+    <div class="hidden md:flex items-center gap-7 font-mono text-sm">
+      <a href="index.html#features" class="text-slate-400 hover:text-neon transition-colors">/overview</a>
+      <a href="features.html" class="text-slate-400 hover:text-neon transition-colors">/features</a>
+      <a href="spec.html" class="text-slate-400 hover:text-neon transition-colors">/spec</a>
+      <a href="structure.html" class="text-neon">/structure</a>
+    </div>
+  </nav>
+</header>
+
+<!-- ───────────────────────── HERO ───────────────────────── -->
+<section class="relative pt-28 pb-12 grid-bg">
+  <div class="glow-orb w-[36rem] h-[36rem] bg-plasma/40 -top-40 -left-32"></div>
+  <div class="glow-orb w-[30rem] h-[30rem] bg-neon/30 top-10 right-0"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-5 sm:px-8">
+    <p class="font-mono text-xs tracking-[0.25em] text-neon/70 uppercase mb-4">Structure &amp; Dependency Map</p>
+    <h1 class="text-4xl sm:text-5xl font-bold text-white leading-tight max-w-4xl">
+      How it fits together, starting from <span class="gradient-text">index.ts</span>
+    </h1>
+    <p class="mt-5 max-w-3xl text-slate-400 leading-relaxed">
+      The companion to the <a href="spec.html" class="text-neon hover:underline">function spec</a>: that
+      one says what each function does, this one says who calls whom and why the graph has the shape it
+      does. Every edge below was extracted from the source, not remembered — including which imports are
+      <code class="text-mint/80">import type</code> and therefore vanish at build time, which turns out to
+      be the whole trick.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-2.5">
+      <span class="chip">50 files mapped</span>
+      <span class="chip">0 runtime cycles</span>
+      <span class="chip">1 core→feature edge</span>
+      <span class="chip">5 tiers</span>
+      <span class="chip">9 direct imports from index.ts</span>
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-4 text-[0.7rem] font-mono text-slate-500">
+      <span><span class="mod mod-h" style="margin:0">hub</span> heavily depended on</span>
+      <span><span class="mod mod-t" style="margin:0">type-only</span> erased at build</span>
+      <span><span class="mod mod-e" style="margin:0">entry</span> reached by the runtime</span>
+      <span><span class="text-slate-400">†</span> = imported as a type only</span>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-[1600px] mx-auto px-5 sm:px-8 pb-24 flex gap-10">
+
+  <aside class="hidden xl:block w-52 shrink-0">
+    <nav class="toc sticky top-24 font-mono text-[0.78rem] leading-relaxed border-l border-plasma/20 pl-4">
+      <p class="text-slate-600 uppercase tracking-widest text-[0.62rem] mb-2">Contents</p>
+      <a href="#shape">The shape</a>
+      <a href="#boot">Boot path</a>
+      <a href="#handlers">Three handlers</a>
+      <a href="#inversion">The inversion</a>
+      <a href="#boundary">The boundary</a>
+      <a href="#tiers">Tier map</a>
+      <a href="#m-top">core/ top level</a>
+      <a href="#m-http">core/http</a>
+      <a href="#m-auth">core/auth</a>
+      <a href="#m-db">core/db</a>
+      <a href="#m-render">core/render</a>
+      <a href="#m-publish">core/publish</a>
+      <a href="#m-pages">core/pages</a>
+      <a href="#m-do">core/durable-objects</a>
+      <a href="#facts">Graph facts</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 space-y-16">
+
+    <!-- ═══════════════ THE SHAPE ═══════════════ -->
+    <section id="shape" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-4">The shape in one paragraph</h2>
+      <p class="text-slate-400 leading-relaxed max-w-4xl mb-5">
+        <code class="text-mint/80">index.ts</code> is thin. It mounts two routers it owns
+        (<code class="text-mint/80">/auth</code>, <code class="text-mint/80">/admin</code>), lets installed
+        features mount their own public routers, and exports three Cloudflare handlers. It imports only
+        <strong class="text-slate-200">nine</strong> of the 49 core modules directly — everything else is
+        reached through <code class="text-mint/80">src/routes/</code> and
+        <code class="text-mint/80">src/features/</code>. Underneath, core is stratified: a handful of
+        zero-dependency primitives, a layer of services over them, domain modules that compose those, and
+        four orchestrators that tie the whole thing to a request. Features hang off the side through a
+        single registry module whose imports are <em class="text-slate-300 not-italic">all type-only</em>,
+        so it has no runtime dependencies at all and cannot drag anything into a bundle.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="grid md:grid-cols-3 gap-5 text-sm">
+          <div>
+            <p class="font-mono text-xs text-neon/70 uppercase tracking-widest mb-2">Owns the request</p>
+            <p class="text-slate-400 leading-relaxed"><code class="text-mint/80">index.ts</code> → <code class="text-mint/80">routes/auth.ts</code> and <code class="text-mint/80">routes/admin/index.ts</code>. The admin router applies auth once, then mounts core sub-routers and every installed feature router in a fixed order.</p>
+          </div>
+          <div>
+            <p class="font-mono text-xs text-plasma/70 uppercase tracking-widest mb-2">Owns the vocabulary</p>
+            <p class="text-slate-400 leading-relaxed"><code class="text-mint/80">core/extensions.ts</code> declares every slot a feature may fill. 40 modules import it — and it imports nothing at runtime. That asymmetry is the architecture.</p>
+          </div>
+          <div>
+            <p class="font-mono text-xs text-mint/70 uppercase tracking-widest mb-2">Owns nothing else</p>
+            <p class="text-slate-400 leading-relaxed">Core has exactly one import into <code class="text-mint/80">src/features/</code>, and it points at the generated registry, never at a feature. A build script fails the build if that ever changes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ BOOT PATH ═══════════════ -->
+    <section id="boot" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">Boot path — one request, end to end</h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        What actually happens, in order, and which module owns each step. Steps 1–5 run for
+        <em class="text-slate-300 not-italic">every</em> request including static assets; 6 onwards are the
+        admin path.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="step">
+          <div class="step-n">1</div>
+          <div class="step-b"><strong>Session wrapping.</strong> <code>index.ts fetch()</code> wraps <code>env</code> via <code>http/d1-sessions.ts</code> before Hono ever sees it, so both database bindings share one sequentially-consistent session for the whole request. Nothing downstream has to think about read-your-writes.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div class="step-b"><strong>Refuse to run misconfigured.</strong> The global middleware checks <code>JWT_SECRET</code> length first. A forgeable admin token is worse than an outage, so outside localhost it returns 500 rather than serving.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <div class="step-b"><strong>Canonical host, then cross-origin.</strong> <code>http/headers.ts</code> supplies both gates. The cross-origin check is fail-closed and skipped for exactly two paths — <code>/__cms/*</code> (server-to-server, authenticated by a shared secret, so it carries no Origin) and the OAuth callback POST.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <div class="step-b"><strong>Open the request context.</strong> <code>http/request-context.ts</code> mints a CSP nonce and runs the rest of the request inside an <code>AsyncLocalStorage</code> scope. This is what lets <code>render/liquid.ts</code> and <code>render/layout.ts</code> read the nonce at render depth without a parameter threaded through every function.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">5</div>
+          <div class="step-b"><strong>Route.</strong> Auth, admin, feature public routers, then the <code>/views</code> and <code>/assets</code> asset proxies and the small terminals. On the way out, security and no-store cache headers are stamped on.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">6</div>
+          <div class="step-b"><strong>Authenticate (admin only).</strong> <code>auth/guards.ts</code> verifies the access cookie via <code>auth/jwt.ts</code>; on expiry it silently rotates through <code>auth/sessions.ts</code>, which is where the refresh grace window and the lost-race recovery live. Then <code>editorGuard</code> resolves capabilities through <code>auth/roles.ts</code>.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">7</div>
+          <div class="step-b"><strong>Handle.</strong> A route in <code>src/routes/</code> or a feature router does its work, reaching into <code>core/db/</code> for data and <code>core/db/lect.ts</code> for content structure.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">8</div>
+          <div class="step-b"><strong>Announce.</strong> Any page mutation goes through <code>core/page-events.ts</code>, which writes the audit row and fires the lifecycle hook — the single choke point, so no handler can mutate a page silently.</div>
+        </div>
+        <div class="step">
+          <div class="step-n">9</div>
+          <div class="step-b"><strong>Render.</strong> <code>render/chrome.ts</code> builds the shared props in one parallel batch and <code>render/layout.ts</code> emits the shell. The browser, not the Worker, runs Liquid — the Worker ships a template path and a JSON payload.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ HANDLERS ═══════════════ -->
+    <section id="handlers" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">Three handlers, three reaches</h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        <code class="text-mint/80">index.ts</code> exports three Cloudflare entry points. Two of them are
+        deliberately hollow: the handler must live in the entrypoint (it cannot be contributed by a
+        feature), but the <em class="text-slate-300 not-italic">work</em> is dispatched through an
+        extension point, so a build without that feature does nothing rather than failing.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="filecard p-5">
+          <p class="font-mono text-sm text-neon mb-2">fetch()</p>
+          <p class="text-sm text-slate-400 leading-relaxed">The full stack above. Reaches essentially all of core, but almost entirely <em>through</em> <code class="text-mint/80">routes/</code> — only nine core modules are imported by <code class="text-mint/80">index.ts</code> itself.</p>
+        </div>
+        <div class="filecard p-5">
+          <p class="font-mono text-sm text-plasma mb-2">queue()</p>
+          <p class="text-sm text-slate-400 leading-relaxed">Reaches <code class="text-mint/80">extensions.ts</code> and nothing more. Calls <code class="text-mint/80">handleQueueMessage</code> if registered; with no durable job runner installed, every message is simply acknowledged.</p>
+        </div>
+        <div class="filecard p-5">
+          <p class="font-mono text-sm text-mint mb-2">scheduled()</p>
+          <p class="text-sm text-slate-400 leading-relaxed">The one handler with core work of its own: <code class="text-mint/80">db/submission-ingest.ts</code> runs a bounded batch, then <code class="text-mint/80">runScheduled</code> lets a feature add its own cron work.</p>
+        </div>
+      </div>
+
+      <div class="mt-5 filecard p-6">
+        <p class="font-mono text-xs text-slate-500 uppercase tracking-widest mb-3">What index.ts imports — the complete list</p>
+        <div class="grid md:grid-cols-2 gap-x-8 gap-y-1 text-sm">
+          <div>
+            <p class="text-slate-500 text-xs font-mono mb-1.5">core (9)</p>
+            <span class="mod mod-e">http/d1-sessions</span><span class="mod mod-e">http/headers</span><span class="mod mod-e">http/request-context</span><span class="mod mod-e">http/view-revision</span><span class="mod mod-e">extensions</span><span class="mod mod-e">db/submission-ingest</span><span class="mod mod-e">render/errors</span><span class="mod mod-e">durable-objects/page-sync</span><span class="mod mod-e">durable-objects/form-once</span>
+          </div>
+          <div>
+            <p class="text-slate-500 text-xs font-mono mb-1.5">outside core (3 + types)</p>
+            <span class="mod">routes/auth</span><span class="mod">routes/admin/index</span><span class="mod">features/routers</span><span class="mod mod-t">types†</span>
+            <p class="text-slate-500 text-xs mt-3 leading-relaxed">Note what is <em>absent</em>: no <code class="text-mint/80">db/lect</code>, no <code class="text-mint/80">publish</code>, no <code class="text-mint/80">auth/guards</code>, no <code class="text-mint/80">render/chrome</code>. The entrypoint knows about security headers, sessions, cron work and error pages. Everything else is somebody else's job.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ THE INVERSION ═══════════════ -->
+    <section id="inversion" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">The inversion, measured</h2>
+      <div class="callout max-w-4xl mb-6">
+        <code>core/extensions.ts</code> is imported by <strong class="text-white">40 modules</strong> across
+        core, routes and every feature — and it imports <strong class="text-white">nothing at runtime</strong>.
+        All six of its imports are <code>import type</code>, which TypeScript erases at build. It is
+        simultaneously the most-depended-on module in the codebase and a runtime leaf.
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="filecard p-6">
+          <p class="font-mono text-sm text-neon mb-3">Why that matters</p>
+          <p class="text-sm text-slate-400 leading-relaxed mb-3">
+            A conventional plugin registry imports the plugins to register them, so importing the registry
+            pulls in every plugin. Here the direction is reversed: core declares an empty table of optional
+            slots, and each feature calls <code class="text-mint/80">registerCoreExtensions()</code> at its
+            own module load. Core never names a feature, so nothing a feature owns can reach a bundle that
+            doesn't install it.
+          </p>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Every call site is written as an optional call with a defined fallback — no adapters means the
+            built-in publish targets, no <code class="text-mint/80">viewSource</code> means
+            <code class="text-mint/80">env.VIEWS</code>, no <code class="text-mint/80">chargePageCreate</code>
+            means free. "Not installed" is a supported state, not an error path.
+          </p>
+        </div>
+        <div class="filecard p-6">
+          <p class="font-mono text-sm text-plasma mb-3">The type cycles are fine</p>
+          <p class="text-sm text-slate-400 leading-relaxed mb-3">
+            Five import cycles exist on the compile-time graph, all running through
+            <code class="text-mint/80">extensions.ts</code> — e.g.
+            <code class="text-mint/80">extensions → pages/bulk-action → publish/index → extensions</code>.
+            Every one is broken by a type-only edge in at least one direction.
+          </p>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            On the runtime graph there are <strong class="text-slate-200">zero cycles</strong>. Extensions
+            declares its vocabulary in terms of the domain types it coordinates (a bulk action, a publish
+            adapter, a search criterion) without ever executing that code — which is exactly what an
+            interface module should look like.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ THE BOUNDARY ═══════════════ -->
+    <section id="boundary" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">The one edge out, and the guard on it</h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        Core reaches <code class="text-mint/80">src/features/</code> exactly once:
+        <code class="text-mint/80">render/chrome.ts</code> imports
+        <code class="text-mint/80">features/index.ts</code> to ask "what is installed?" and to collect each
+        feature's <code class="text-mint/80">baseProps</code> contribution. That registry is generated from
+        <code class="text-mint/80">cms.features.json</code> and survives any feature being dropped, so it is
+        a sanctioned door rather than a leak.
+      </p>
+
+      <div class="callout callout-warn max-w-4xl mb-6">
+        The interesting part is <em>why this is checked mechanically</em>. The predecessor module,
+        <code>utils/admin-render.ts</code>, became a god module by accretion — one convenient import at a
+        time, until the trash screen transitively depended on the billing engine and the search index.
+        Nothing failed when that happened, which is precisely why it kept happening.
+        <code>tools/check-boundaries.mjs</code> makes it fail.
+      </div>
+
+      <div class="filecard p-6">
+        <table class="facts">
+          <tr><td>Rule 1</td><td>The chrome may reach feature code only through the registry — verified by re-computing its import closure with the registry removed and asserting no <code class="text-mint/80">src/features/</code> file remains reachable.</td></tr>
+          <tr><td>Rule 2</td><td>Not even the registry may drag heavy machinery in. An explicit deny-list (<code class="text-mint/80">db/search</code>, <code class="text-mint/80">db/chinese</code>, <code class="text-mint/80">publish/index</code>, <code class="text-mint/80">publish/projection</code>, the search template, the Chinese dictionary) must stay outside the chrome's closure, because <em>every</em> admin render would otherwise pay for it.</td></tr>
+          <tr><td>Rule 2b</td><td>Those deny-listed paths must still exist. They have moved once already, and a rule pointing at a moved file passes forever by accident.</td></tr>
+          <tr><td>Rule 3</td><td>Nothing outside <code class="text-mint/80">src/features/</code> may reach into it — not core, not routes, not templates, not the entrypoint — except the two generated registries. <strong class="text-slate-200">Type-only imports count here</strong>, because <code class="text-mint/80">tsc</code> fails on those too; that is exactly how the plugin platform stayed undroppable while looking clean.</td></tr>
+          <tr><td>Rule 4</td><td>A feature may not import a sibling feature unless it declares the dependency in its manifest. No feature declares any today — they cooperate through <code class="text-mint/80">core/extensions.ts</code>, which is what lets each be dropped on its own.</td></tr>
+          <tr><td>Rule 5</td><td>The registry stays a list of imports plus a little validation; heavier logic there would not survive being generated.</td></tr>
+          <tr><td>Rule 5b</td><td>The generated manifest list must not reach a router, or generation would reintroduce the cycle the two-file split exists to prevent.</td></tr>
+          <tr><td>Rule 6</td><td>Feature routers stay out of the chrome's closure. A router reaches back into the chrome via <code class="text-mint/80">renderPage</code>, so importing one from the manifest registry would both re-bloat the chrome and make the graph cyclic.</td></tr>
+        </table>
+      </div>
+
+      <div class="mt-4 filecard p-6">
+        <p class="font-mono text-sm text-mint mb-3">Why features/ is two files</p>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          <code class="text-mint/80">features/index.ts</code> holds the manifests (id, nav keys,
+          <code class="text-mint/80">baseProps</code>); <code class="text-mint/80">features/routers.ts</code>
+          holds the routers. The split is not tidiness — it is the acyclicity argument. The chrome reads the
+          manifests on every render; a router imports its feature's templates and queries and reaches the
+          chrome through <code class="text-mint/80">renderPage</code>. Listing routers alongside manifests
+          would drag all of that into the chrome's graph and close the loop. Keeping them apart is what lets
+          the checker hold the chrome to a small closure.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TIER MAP ═══════════════ -->
+    <section id="tiers" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">Five tiers</h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        Derived from the runtime import graph — each tier depends only on tiers below it. All 49 core
+        modules appear here exactly once.
+      </p>
+
+      <div class="space-y-1">
+
+        <div class="tier">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-3">
+            <div>
+              <p class="tier-label">Tier 4</p>
+              <p class="text-sm font-semibold text-white">Entry</p>
+            </div>
+            <div>
+              <div><span class="mod mod-e">index.ts</span></div>
+              <p class="tier-note mt-2">Mounts routers, exports the three handlers and both Durable Object classes. Imports nine core modules.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow-down">↓</div>
+
+        <div class="tier">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-3">
+            <div>
+              <p class="tier-label">Tier 3</p>
+              <p class="text-sm font-semibold text-white">Orchestrators</p>
+            </div>
+            <div>
+              <div>
+                <span class="mod">auth/guards</span><span class="mod">render/chrome</span><span class="mod">publish/index</span><span class="mod">pages/bulk-action</span><span class="mod">db/content-config</span><span class="mod">db/submission-ingest</span><span class="mod">page-events</span>
+              </div>
+              <p class="tier-note mt-2">Compose several subsystems to serve a whole use case. These are the only core modules that coordinate across directory boundaries, and each is a single choke point: one auth chain, one prop builder, one publish fan-out, one bulk driver, one config resolver, one ingest, one lifecycle announcer.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow-down">↓</div>
+
+        <div class="tier">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-3">
+            <div>
+              <p class="tier-label">Tier 2</p>
+              <p class="text-sm font-semibold text-white">Domain</p>
+            </div>
+            <div>
+              <div>
+                <span class="mod">auth/sessions</span><span class="mod">auth/permissions</span><span class="mod">auth/role-store</span><span class="mod">auth/form-once</span><span class="mod">db/admin-queries</span><span class="mod">db/page-store</span><span class="mod">db/page-logic</span><span class="mod">db/search</span><span class="mod">db/page-type-store</span><span class="mod">db/block-type-store</span><span class="mod">db/type-admin</span><span class="mod">publish/d1</span><span class="mod">publish/r2</span><span class="mod">publish/projection</span><span class="mod">render/layout</span><span class="mod">render/sidebar</span><span class="mod">render/errors</span><span class="mod">render/view-source</span><span class="mod">i18n</span>
+              </div>
+              <p class="tier-note mt-2">One subject each, composed from services below. Cross-directory edges here are few and deliberate — <code>publish/projection</code> and <code>publish/r2</code> reach <code>db/lect</code> because a published document <em>is</em> a lect; <code>render/layout</code> reaches <code>auth/roles</code> only for a role's translation key.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow-down">↓</div>
+
+        <div class="tier">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-3">
+            <div>
+              <p class="tier-label">Tier 1</p>
+              <p class="text-sm font-semibold text-white">Services</p>
+            </div>
+            <div>
+              <div>
+                <span class="mod">http/forms</span><span class="mod">http/d1-sessions</span><span class="mod">http/view-revision</span><span class="mod">http/rate-limit</span><span class="mod">auth/jwt</span><span class="mod">auth/roles</span><span class="mod">db/settings</span><span class="mod">db/lect</span><span class="mod">db/audit</span><span class="mod">db/chinese</span><span class="mod">render/liquid</span><span class="mod">durable-objects/page-sync</span>
+              </div>
+              <p class="tier-note mt-2">Reusable machinery over the primitives. <code>db/lect</code> is the heavyweight here — 665 pure lines with a single type-only import — and it is what the whole content model rests on.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow-down">↓</div>
+
+        <div class="tier">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-3">
+            <div>
+              <p class="tier-label">Tier 0</p>
+              <p class="text-sm font-semibold text-white">Primitives &amp; contracts</p>
+            </div>
+            <div>
+              <div>
+                <span class="mod">http/crypto</span><span class="mod">http/headers</span><span class="mod">http/request-context</span><span class="mod">auth/cookies</span><span class="mod">auth/pkce</span><span class="mod">db/validation</span><span class="mod">durable-objects/form-once</span>
+                <span class="mod mod-h">extensions</span><span class="mod mod-t">http/context</span><span class="mod mod-t">publish/adapter</span><span class="mod">feature</span>
+              </div>
+              <p class="tier-note mt-2">Zero runtime dependencies, every one. The first seven import nothing relative at all; the last four are contract modules whose imports are entirely type-only. <code>http/context</code> and <code>publish/adapter</code> contain no runtime code whatsoever and are never reachable at run time — correctly, since they are pure interfaces.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════ MODULE DETAIL: TOP LEVEL ═══════════════ -->
+    <section id="m-top" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/ <span class="font-sans text-base text-slate-500 font-normal">— top level</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">Four files sit directly in <code class="text-mint/80">core/</code>, plus the schema. They are there because they belong to no single subsystem — every one of them is a cross-cutting contract.</p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">extensions.ts <span class="text-mint text-[0.65rem]">HUB</span></div>
+          <div class="row-body">
+            The table of optional slots a feature may fill, and the three functions that manage it. Everything a host screen needs from a feature goes through here.
+            <div class="deps"><span class="to">→</span> <b>db/search† · pages/bulk-action† · publish/adapter† · publish/projection† · http/context† · types†</b> <span class="text-slate-600">(all type-only — zero runtime deps)</span><br><span class="by">←</span> <b>40 modules</b> — 11 core, 6 routes, 21 features, plus index.ts and types.ts</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">feature.ts</div>
+          <div class="row-body">
+            What a feature declares about itself: id, <code>requires</code>, owned nav keys, and an optional <code>baseProps</code>. Routers are deliberately excluded — see the two-file split above.
+            <div class="deps"><span class="to">→</span> <b>http/context† · render/layout†</b><br><span class="by">←</span> <b>features/index.ts</b>, the generated manifest list, and every feature's own manifest (all type-only)</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">i18n.ts</div>
+          <div class="row-body">
+            Locale registry, translation catalogs, and UI-locale resolution. Two independent axes in one table: content languages and interface locales.
+            <div class="deps"><span class="to">→</span> <b>extensions · types</b><br><span class="by">←</span> <b>db/content-config · render/chrome</b> · 4 routes · 2 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">page-events.ts</div>
+          <div class="row-body">
+            The single choke point for page mutations: writes the audit row, fires the lifecycle hook, never throws, never blocks the response. Handlers used to call the plugin platform's dispatcher directly, which put <code>src/routes</code> on the platform's import graph.
+            <div class="deps"><span class="to">→</span> <b>db/audit · extensions · http/context†</b><br><span class="by">←</span> <b>routes/admin/pages/{crud, dashboard, lifecycle}</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">schema.sql</div>
+          <div class="row-body">
+            The core tables every build gets — pages, versions, tags, users, sessions, roles, settings, locales, audit, trash mirrors, runtime types. Feature-owned tables live in separate fragments selected by <code>cms.features.json</code>, which is the schema-side twin of the code registry in <code>feature.ts</code>.
+            <div class="deps">no imports — 273 lines of DDL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ HTTP ═══════════════ -->
+    <section id="m-http" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/http/ <span class="font-sans text-base text-slate-500 font-normal">— 8 modules</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">The most primitive layer: six of the eight have no relative imports at all. Nothing here knows about pages, users or content.</p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">context.ts <span class="text-plasma text-[0.65rem]">TYPE-ONLY</span></div>
+          <div class="row-body">One shared Hono context type. Contains no runtime code, so it is never runtime-reachable — yet 28 modules depend on it, making it the most-imported type in the codebase.
+            <div class="deps"><span class="to">→</span> <b>types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>28 modules, all type-only</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">headers.ts</div>
+          <div class="row-body">CSP construction, security headers, the canonical-host redirect and the fail-closed cross-site guard. Zero imports — pure <code>Request</code>/<code>Response</code> work.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>index.ts · features/plugins/routes/admin-proxy</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">request-context.ts</div>
+          <div class="row-body">The <code>AsyncLocalStorage</code> holding the CSP nonce. Imports only <code>node:async_hooks</code>, which is why render depth can read the nonce without parameter threading.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/layout · render/liquid · index.ts</b> · 1 feature</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">crypto.ts</div>
+          <div class="row-body">Constant-time string comparison, nothing else. Lived in the plugin proxy, which meant core/auth had to import the plugin platform to compare two strings safely — extracting it removed that edge.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>auth/form-once · features/plugins/proxy</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">forms.ts</div>
+          <div class="row-body">Form and query-string coercion. Pure functions with no DB or context dependency, which is exactly why 23 modules can import it freely — the second-widest fan-out in core.
+            <div class="deps"><span class="to">→</span> <b>cms-config</b> &nbsp;·&nbsp; <span class="by">←</span> <b>db/admin-queries · db/page-logic · db/search · render/chrome</b> · 7 routes · 11 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">d1-sessions.ts</div>
+          <div class="row-body">Wraps both database bindings in one D1 session. Imported only by <code>index.ts</code> — applied once, at the boundary, so nothing downstream repeats it.
+            <div class="deps"><span class="to">→</span> <b>types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>index.ts</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">view-revision.ts</div>
+          <div class="row-body">The cache-busting token for browser-fetched views and assets, derived from Worker version metadata. <code>cleanRevision</code> is shared with the plugin platform, which stamps its own manifests.
+            <div class="deps"><span class="to">→</span> <b>types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/chrome · index.ts · routes/auth</b> · 1 feature</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">rate-limit.ts</div>
+          <div class="row-body">IP-keyed limiter middleware. The binding is optional, so the middleware is a no-op in local dev and tests — the limiter never blocks development.
+            <div class="deps"><span class="to">→</span> <b>types</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/auth · features/media/routes/upload</b> <span class="text-slate-600">(auth + upload, the two abuse surfaces)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ AUTH ═══════════════ -->
+    <section id="m-auth" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/auth/ <span class="font-sans text-base text-slate-500 font-normal">— 9 modules</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        A clean internal chain: <code class="text-mint/80">jwt</code> → <code class="text-mint/80">sessions</code> → <code class="text-mint/80">guards</code>,
+        with <code class="text-mint/80">roles</code> feeding capability checks from the side. Only one module here reaches outside <code class="text-mint/80">auth/</code> — <code class="text-mint/80">form-once</code>, for constant-time comparison.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">guards.ts</div>
+          <div class="row-body">The middleware chain: authenticate, silently refresh, gate <code>/admin</code>, then per-route capability checks. The single most imported auth module — every admin router applies it.
+            <div class="deps"><span class="to">→</span> <b>auth/cookies · auth/jwt · auth/roles · auth/sessions · types†</b><br><span class="by">←</span> <b>18 modules</b> — 7 routes, 11 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">sessions.ts</div>
+          <div class="row-body">Refresh-token rotation with a 30-second grace window and lost-race recovery. Deliberately reachable only through <code>guards</code> and <code>routes/auth</code> — no feature touches session state directly.
+            <div class="deps"><span class="to">→</span> <b>auth/jwt · types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>auth/guards · routes/auth</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">jwt.ts</div>
+          <div class="row-body">HS256 sign/verify on Web Crypto, plus token hashing. Zero dependencies beyond the payload type — the base of the auth chain.
+            <div class="deps"><span class="to">→</span> <b>types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>auth/guards · auth/sessions · routes/auth</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">roles.ts</div>
+          <div class="row-body">The capability matrix and the database-backed role resolution, cached per isolate. Imported by <code>render/layout</code> too — but only for a role's translation key, not for authorization.
+            <div class="deps"><span class="to">→</span> <b>types</b> &nbsp;·&nbsp; <span class="by">←</span> <b>auth/guards · auth/permissions · auth/role-store · render/layout</b> · 2 routes · 5 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">permissions.ts</div>
+          <div class="row-body">The signed-in user's effective set, and the single-capability check. Split out of the admin chrome on purpose: authorization is not rendering, and a route needing one permission check should not drag in the renderer.
+            <div class="deps"><span class="to">→</span> <b>auth/roles · http/context† · types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/chrome</b> · 2 routes · 3 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">role-store.ts</div>
+          <div class="row-body">The Roles admin: custom roles, grant editing, and deletion that strips the role from every user holding it. Used only by the users-roles feature and the profile route.
+            <div class="deps"><span class="to">→</span> <b>auth/roles · types</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/admin/profile · features/users-roles</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">cookies.ts</div>
+          <div class="row-body">The <code>__Host-</code> prefixed auth cookies with legacy-name fallback. Zero relative imports.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>auth/guards · routes/auth</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">pkce.ts</div>
+          <div class="row-body">PKCE verifier, S256 challenge and state parameter. Zero imports, one consumer — the OAuth login route.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/auth</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">form-once.ts</div>
+          <div class="row-body">Server half of the double-submit guard: mint, verify, claim against a sharded Durable Object, release on failure. The only auth module reaching outside its directory.
+            <div class="deps"><span class="to">→</span> <b>http/crypto</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/chrome</b> <span class="text-slate-600">(mints per render)</span> <b>· features/plugins/routes/admin-proxy</b> <span class="text-slate-600">(claims on submit)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ DB ═══════════════ -->
+    <section id="m-db" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/db/ <span class="font-sans text-base text-slate-500 font-normal">— 14 modules</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        The widest directory, and internally layered: <code class="text-mint/80">lect</code> and <code class="text-mint/80">settings</code> at the bottom,
+        the type stores and query modules above them, and <code class="text-mint/80">content-config</code> / <code class="text-mint/80">submission-ingest</code> as the two orchestrators.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">lect.ts</div>
+          <div class="row-body">The content engine — 665 pure lines defining how a page's multilingual document is parsed, merged, decoded from a form and flattened for rendering. One type-only import; nothing else in core is this self-contained relative to its influence.
+            <div class="deps"><span class="to">→</span> <b>cms-config†</b><br><span class="by">←</span> <b>db/page-logic · publish/projection · publish/r2</b> · 5 routes/templates · 5 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">content-config.ts</div>
+          <div class="row-body">Resolves the effective config by layering base → contributors → database page types → database block types → extensions. The convergence point of the whole content-type system, and the only db module importing <code>i18n</code> (for the content-language list).
+            <div class="deps"><span class="to">→</span> <b>cms-config · db/block-type-store · db/page-type-store · extensions · i18n · types†</b><br><span class="by">←</span> <b>4 routes · 8 feature modules</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">admin-queries.ts</div>
+          <div class="row-body">Centralized D1 access — user lookups, slug uniqueness, versions, and the batched trash/restore paths. Raw SQL stays here; this module just removes the duplication of issuing it.
+            <div class="deps"><span class="to">→</span> <b>http/forms · types†</b><br><span class="by">←</span> <b>db/page-store · pages/bulk-action · render/chrome</b> · 4 routes · 4 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">search.ts</div>
+          <div class="row-body">Advanced-search parsing, blueprint path specs and SQL building. In core rather than in the search feature because two callers need it — the search screen and the jobs runner — and neither may depend on the other.
+            <div class="deps"><span class="to">→</span> <b>cms-config · db/chinese · http/forms · types†</b><br><span class="by">←</span> <b>extensions† · pages/bulk-action</b> · 1 route · 5 feature modules</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">submission-ingest.ts</div>
+          <div class="row-body">Mirrors live-only pages into draft, bounded and cursor-tracked. Also owns <code>isSubmissionMirror</code>, which is why <code>publish/index</code> imports it — the publish path must refuse mirrors before touching an adapter.
+            <div class="deps"><span class="to">→</span> <b>db/page-store · db/settings · extensions · types†</b><br><span class="by">←</span> <b>pages/bulk-action · publish/index · index.ts</b> · 1 route · 1 feature</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">settings.ts</div>
+          <div class="row-body">The key/value settings table plus the sidebar menu registry. The registry lives here rather than with the features because its key type is a literal union woven through the persisted settings.
+            <div class="deps"><span class="to">→</span> <b>types†</b><br><span class="by">←</span> <b>db/page-type-store · db/submission-ingest · render/chrome</b> · 3 routes · 3 features</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">page-logic.ts</div>
+          <div class="row-body">The layer between raw form POSTs and the lect engine: build a lect for editing, apply the structural add/delete actions, compute live-vs-draft status.
+            <div class="deps"><span class="to">→</span> <b>cms-config · db/lect · http/forms</b> &nbsp;·&nbsp; <span class="by">←</span> <b>4 routes · 3 feature modules</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">page-store.ts</div>
+          <div class="row-body">Version-and-current writes, tag attachment, sync notification, and pulling a live page into draft. The one db module that touches a Durable Object (fire-and-forget, never blocking a save).
+            <div class="deps"><span class="to">→</span> <b>db/admin-queries · types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>db/submission-ingest</b> · 3 routes · 1 feature</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">page-type-store.ts · block-type-store.ts</div>
+          <div class="row-body">Runtime-editable content types, converted into the same fragment shape a plugin produces so both flow through one merge path. <code>page-type-store</code> also owns the settings-backed extension map for read-only types.
+            <div class="deps"><span class="to">→</span> <b>cms-config† · extensions† · types†</b> (+ <b>db/settings</b> for page-type)<br><span class="by">←</span> <b>db/content-config · features/runtime-content-types</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">chinese.ts</div>
+          <div class="row-body">Simplified/Traditional conversion so a search matches either script. Its only import leaves <code>src/</code> entirely — the generated dictionary — and it is on the chrome's explicit deny-list, so no admin render ever loads ~14k code points.
+            <div class="deps"><span class="to">→</span> <b>dictionary/chinese-chars</b> &nbsp;·&nbsp; <span class="by">←</span> <b>db/search · features/plugins/api/pages</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">audit.ts</div>
+          <div class="row-body">Fire-and-forget audit logging via <code>waitUntil</code>. Imported broadly — 13 modules — because every mutating surface records one, and a logging failure can never break the mutation it records.
+            <div class="deps"><span class="to">→</span> <b>http/context†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>page-events</b> · 2 routes · 10 feature modules</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">type-admin.ts</div>
+          <div class="row-body">Shared validation and listing rules for the page-type and block-type admin screens, which manage parallel tables with identical rules.
+            <div class="deps"><span class="to">→</span> <b>http/context†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/admin/tags · features/runtime-content-types</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">validation.ts</div>
+          <div class="row-body">Name/slug rules for page create and update. Zero imports, one consumer — the smallest module in core, and correctly so.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/admin/pages/crud</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ RENDER ═══════════════ -->
+    <section id="m-render" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/render/ <span class="font-sans text-base text-slate-500 font-normal">— 6 modules</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        The most architecturally constrained directory in the codebase: <code class="text-mint/80">chrome.ts</code> is the one module with a machine-enforced import closure, because every admin page pays for whatever it pulls in.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">chrome.ts <span class="text-amber-300/70 text-[0.65rem]">GUARDED</span></div>
+          <div class="row-body">
+            Builds the props every admin page shares, in one parallel batch, and wraps <code>renderPage</code>. The only core module importing the feature registry — and the only one whose import closure is checked by a build script.
+            <div class="deps"><span class="to">→</span> <b>auth/form-once · auth/permissions · db/admin-queries · db/settings · extensions · http/forms · http/view-revision · i18n · render/sidebar · render/layout† · http/context† · features/index</b><br><span class="by">←</span> <b>4 routes · 11 feature modules</b> <span class="text-slate-600">— but must never reach db/search, db/chinese, publish/index, publish/projection or a feature router</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">layout.ts</div>
+          <div class="row-body">Emits the HTML shell and the JSON render payload, defaulting every prop so no template sees <code>undefined</code>. The widest-used render module — 23 importers, nearly all of them templates.
+            <div class="deps"><span class="to">→</span> <b>auth/roles · http/request-context · render/liquid</b><br><span class="by">←</span> <b>render/errors · render/chrome† · render/sidebar† · feature†</b> · 9 templates · 9 feature templates</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">liquid.ts</div>
+          <div class="row-body">Produces client-view descriptors — a template path plus data — instead of HTML. This one indirection is what moves Liquid execution to the browser, and every template in the codebase goes through it.
+            <div class="deps"><span class="to">→</span> <b>http/request-context</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/layout</b> · 8 templates · 10 feature modules</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">sidebar.ts</div>
+          <div class="row-body">Decides which single sidebar entry owns the current route, by longest match with plugin-root fallback. Imports <code>layout</code> for its type only, so the two do not form a runtime cycle.
+            <div class="deps"><span class="to">→</span> <b>render/layout†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>render/chrome</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">errors.ts</div>
+          <div class="row-body">The 404/500 pages, built as plain server-rendered strings with no client render step and no data dependencies — so they still work when the render pipeline is what failed. Imported directly by <code>index.ts</code>.
+            <div class="deps"><span class="to">→</span> <b>render/layout</b> &nbsp;·&nbsp; <span class="by">←</span> <b>index.ts</b></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">view-source.ts</div>
+          <div class="row-body">Resolves where Liquid templates are read from — the contributed wider source, or <code>env.VIEWS</code>. A three-line module that exists purely so no route has to know whether the plugin platform is installed.
+            <div class="deps"><span class="to">→</span> <b>extensions · types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>routes/admin/index · routes/admin/pages/crud</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PUBLISH ═══════════════ -->
+    <section id="m-publish" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/publish/ <span class="font-sans text-base text-slate-500 font-normal">— 5 modules</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        A textbook adapter layout: one interface, two built-in implementations, one registry that fans out, and a projection step applied before fan-out so every target sees the same minimized data.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">adapter.ts <span class="text-plasma text-[0.65rem]">TYPE-ONLY</span></div>
+          <div class="row-body">The publish-target contract: two required operations, two optional bulk hooks, three optional live-state reads. Pure interface — no runtime code, never runtime-reachable.
+            <div class="deps"><span class="to">→</span> <b>types†</b> &nbsp;·&nbsp; <span class="by">←</span> <b>publish/{index, d1, r2}† · extensions†</b> · 2 plugin modules†</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">index.ts</div>
+          <div class="row-body">Resolves configured targets, builds the snapshot once, fans out with <code>allSettled</code> so one broken target cannot block the others, and picks the first adapter able to answer live-state reads.
+            <div class="deps"><span class="to">→</span> <b>publish/d1 · publish/r2 · publish/projection · publish/adapter† · db/submission-ingest · extensions · types†</b><br><span class="by">←</span> <b>pages/bulk-action</b> · 5 routes · 2 features <span class="text-slate-600">— but never the chrome (deny-listed)</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">projection.ts</div>
+          <div class="row-body">Publish-time data minimization, plus the draft-side projector. Both sides matter: without projecting the draft too, every projected type would show permanent "modified since publish" drift.
+            <div class="deps"><span class="to">→</span> <b>db/lect · extensions · types†</b><br><span class="by">←</span> <b>publish/index · extensions†</b> · 2 routes · 3 feature modules</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">d1.ts · r2.ts</div>
+          <div class="row-body">The two built-in targets. <code>d1</code> upserts the published database and serves the admin's live-state reads; <code>r2</code> writes static JSON so a bucket behind a CDN can serve the site with no database at all. Both reached only through the registry — nothing imports them directly.
+            <div class="deps"><span class="to">→</span> <b>publish/adapter†</b> (+ <b>db/lect</b> for r2) &nbsp;·&nbsp; <span class="by">←</span> <b>publish/index</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PAGES ═══════════════ -->
+    <section id="m-pages" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/pages/ <span class="font-sans text-base text-slate-500 font-normal">— 1 module</span></h2>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">bulk-action.ts</div>
+          <div class="row-body">
+            One action applied to many pages. It lives in core for a specific reason: two callers need it and neither may depend on the other — the search screen runs it inline, and the jobs feature runs it one bounded slice at a time from a queue. Everything it touches is core, so it carries no job or screen concepts of its own. It reaches four subsystems, more than any other core module, which is what a cross-cutting operation looks like when it is honest about it.
+            <div class="deps"><span class="to">→</span> <b>db/admin-queries · db/search · db/submission-ingest · publish/index · extensions · types†</b><br><span class="by">←</span> <b>extensions† · features/search/routes · features/jobs/{runner, queue†}</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ DURABLE OBJECTS ═══════════════ -->
+    <section id="m-do" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2 font-mono">core/durable-objects/ <span class="font-sans text-base text-slate-500 font-normal">— 2 classes</span></h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">
+        Both are imported by <code class="text-mint/80">index.ts</code> and nothing else — the runtime looks
+        for DO classes on the entry module. Neither imports any other core module, so the coordination layer
+        is fully isolated from the request stack.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="row">
+          <div class="row-name">page-sync.ts</div>
+          <div class="row-body">One instance per page. Holds ordinary per-user LWW field registers, compacted Yjs <code>Y.Text</code> state for Markdown richtext, and presence. Reached from the request side through the <code>PAGE_SYNC</code> binding; a committed save clears the live overlay and connected clients initialize a fresh CRDT epoch from the committed Markdown.
+            <div class="deps"><span class="to">→</span> <b>types† · yjs</b> &nbsp;·&nbsp; <span class="by">←</span> <b>index.ts</b> (export) &nbsp;·&nbsp; called via the <code>PAGE_SYNC</code> binding</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-name">form-once.ts</div>
+          <div class="row-body">One of 64 shards coordinating single-use form tokens, using KV storage plus alarms rather than a SQL table. Zero imports. Reached through <code>auth/form-once.ts</code>, which does the hashing and shard selection on the Worker side.
+            <div class="deps"><span class="to">→</span> <b>—</b> &nbsp;·&nbsp; <span class="by">←</span> <b>index.ts</b> (export) &nbsp;·&nbsp; called via the <code>FORM_ONCE</code> binding</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FACTS ═══════════════ -->
+    <section id="facts" class="scroll-mt-24">
+      <h2 class="text-2xl font-bold text-white mb-2">Graph facts</h2>
+      <p class="text-slate-400 text-sm max-w-4xl mb-5">Measured from the source, distinguishing runtime imports from erased type-only ones.</p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="filecard p-6">
+          <p class="font-mono text-xs text-neon/70 uppercase tracking-widest mb-3">Hubs — most depended on</p>
+          <table class="facts">
+            <tr><td>extensions</td><td>40 importers · <span class="text-mint">0 runtime deps</span></td></tr>
+            <tr><td>http/context</td><td>29 importers · type-only, both directions</td></tr>
+            <tr><td>render/layout</td><td>23 importers · mostly templates</td></tr>
+            <tr><td>http/forms</td><td>23 importers · pure functions, no DB</td></tr>
+            <tr><td>auth/guards</td><td>18 importers · every admin router</td></tr>
+            <tr><td>db/lect</td><td>15 importers · one type-only dep</td></tr>
+            <tr><td>db/audit</td><td>13 importers · every mutating surface</td></tr>
+          </table>
+        </div>
+
+        <div class="filecard p-6">
+          <p class="font-mono text-xs text-plasma/70 uppercase tracking-widest mb-3">Leaves — zero relative imports</p>
+          <table class="facts">
+            <tr><td>http/crypto</td><td>constant-time compare</td></tr>
+            <tr><td>http/headers</td><td>CSP + cross-site guard</td></tr>
+            <tr><td>http/request-context</td><td>only <code>node:async_hooks</code></td></tr>
+            <tr><td>auth/cookies</td><td>only <code>hono/cookie</code></td></tr>
+            <tr><td>auth/pkce</td><td>Web Crypto only</td></tr>
+            <tr><td>db/validation</td><td>pure string rules</td></tr>
+            <tr><td>durable-objects/form-once</td><td>DO storage API only</td></tr>
+          </table>
+        </div>
+
+        <div class="filecard p-6">
+          <p class="font-mono text-xs text-mint/70 uppercase tracking-widest mb-3">Cycles</p>
+          <table class="facts">
+            <tr><td>runtime</td><td><span class="text-mint">none</span></td></tr>
+            <tr><td>compile-time</td><td>5, all through <code>extensions</code>, all broken by a type-only edge</td></tr>
+            <tr><td>example</td><td><code>extensions → pages/bulk-action → publish/index → extensions</code></td></tr>
+          </table>
+        </div>
+
+        <div class="filecard p-6">
+          <p class="font-mono text-xs text-amber-300/70 uppercase tracking-widest mb-3">Boundaries</p>
+          <table class="facts">
+            <tr><td>core → features</td><td>1 edge — <code>render/chrome → features/index</code></td></tr>
+            <tr><td>core → outside src</td><td>1 edge — <code>db/chinese → dictionary/</code></td></tr>
+            <tr><td>feature → feature</td><td>none; all cooperation via <code>extensions</code></td></tr>
+            <tr><td>enforcement</td><td><code>tools/check-boundaries.mjs</code>, 8 rules, type-aware</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="mt-4 callout max-w-none">
+        The property all of this protects: <code>rm -rf src/features/&lt;id&gt;</code> plus deleting its key in
+        <code>cms.features.json</code> must leave a tree that still compiles. Type-only imports count
+        toward that, because <code>tsc</code> fails on them too — which is exactly how the plugin platform
+        stayed undroppable while looking clean.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="border-t border-plasma/15 py-10">
+  <div class="max-w-[1600px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p class="font-mono text-xs text-slate-600">0xCMS — core structure &amp; dependency map</p>
+    <div class="flex gap-6 font-mono text-xs">
+      <a href="index.html" class="text-slate-500 hover:text-neon transition-colors">/overview</a>
+      <a href="features.html" class="text-slate-500 hover:text-neon transition-colors">/features</a>
+      <a href="spec.html" class="text-slate-500 hover:text-neon transition-colors">/spec</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var sections = links
+      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      .filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+
+    var visible = new Map();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
+      });
+      var best = null;
+      visible.forEach(function (ratio, id) {
+        if (!best || ratio > best.ratio) best = { id: id, ratio: ratio };
+      });
+      links.forEach(function (a) {
+        a.classList.toggle('active', !!best && a.getAttribute('href') === '#' + best.id);
+      });
+    }, { rootMargin: '-80px 0px -60% 0px', threshold: [0, 0.25, 0.5, 1] });
+
+    sections.forEach(function (s) { observer.observe(s); });
+  })();
+</script>
+
+</body>
+</html>

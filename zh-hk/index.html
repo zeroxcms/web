@@ -259,14 +259,14 @@
       <div class="reveal text-center max-w-2xl mx-auto">
         <p class="font-mono text-sm text-neon mb-3">// 01 — 簡介</p>
         <h2 class="text-4xl sm:text-5xl font-bold text-white tracking-tight">為你的內容而設的 <span class="gradient-text">協議層</span></h2>
-        <p class="mt-5 text-slate-400 text-lg">一個認真出版系統需要的所有能力，都編進單一 Worker。沒有 origin server，沒有需要看守的資料庫。預設以最小信任運作，連媒體 bucket 都是私有。</p>
+        <p class="mt-5 text-slate-400 text-lg">一個認真出版系統需要的所有能力，都編進單一 Worker。沒有 origin server，沒有需要看守的資料庫。私有資料預設分離，並為管理員及插件清楚列明信任邊界。</p>
       </div>
 
       <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-neon/10 border border-neon/30 grid place-items-center font-mono text-neon mb-5">🔐</div>
           <h3 class="text-white font-semibold text-lg mb-2">OAuth 2.1 + PKCE</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">以 Eventuai、GitHub 或 Google 登入。雙 JWT 設計：15 分鐘 access token，加上可輪換的 7 日 refresh token，並以 hash 存於 D1，方便即時撤銷。</p>
+          <p class="text-sm text-slate-400 leading-relaxed">支援 Eventuai、GitHub、Google、Microsoft 及 Apple。雙 JWT 使用 15 分鐘 access token 及可輪換的 7 日 refresh session；撤銷會即時阻止 refresh，而已簽發的 access token 會按時到期。</p>
         </div>
 
         <div class="reveal glass glass-hover rounded-2xl p-7">
@@ -284,7 +284,7 @@
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-neon/10 border border-neon/30 grid place-items-center font-mono text-neon mb-5">🛰️</div>
           <h3 class="text-white font-semibold text-lg mb-2">即時頁面同步</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">每個頁面由 Durable Object 協調多人同時編輯，團隊成員不會互相覆蓋工作。</p>
+          <p class="text-sm text-slate-400 leading-relaxed">每頁由 Durable Object 協調；Markdown richtext 使用 Yjs sequence CRDT 作字元級合併，一般欄位則使用明確的 LWW register。</p>
         </div>
 
         <div class="reveal glass glass-hover rounded-2xl p-7">
@@ -296,7 +296,7 @@
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-mint/10 border border-mint/30 grid place-items-center font-mono text-mint mb-5">🧩</div>
           <h3 class="text-white font-semibold text-lg mb-2">Worker 插件</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">Extend with separate Workers registered over HTTPS: lifecycle hooks, custom content types, fields &amp; blocks, admin pages, 發佈目標. No runtime installs, no CMS redeploy — paste a URL in the admin UI, each plugin gets its own secret.</p>
+          <p class="text-sm text-slate-400 leading-relaxed">以獨立 Worker 擴充，並明確選擇瀏覽器信任級別：僅伺服器端、opaque-origin 沙箱介面，或經審核的受信任介面。每個註冊項目都有專屬 secret。</p>
         </div>
       </div>
 
@@ -317,7 +317,7 @@
           <span><span class="tick">✔</span> 速率限制</span>
           <span><span class="tick">✔</span> 跨來源修改保護</span>
           <span><span class="tick">✔</span> Canonical host 強制檢查</span>
-          <span><span class="tick">✔</span> 角色權限控制</span>
+          <span><span class="tick">✔</span> 以能力為本的權限控制</span>
         </div>
       </div>
     </div>
@@ -466,12 +466,7 @@
               <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-500"># 隨機 32-byte 簽署 key</span>
 <span class="text-slate-600">$</span> <span class="text-slate-200">openssl rand -hex 32 | npx wrangler secret put JWT_SECRET</span></code></pre>
             </div>
-            <p class="text-sm text-slate-400 mt-4 mb-3">Plugin secret 是 <span class="text-white font-semibold">逐個插件</span> 管理，不在這裏設定：註冊插件（step ++）時 CMS 會為它建立專屬 secret，因此每個插件都可獨立輪換或撤銷。CMS 全域 <code class="text-neon">PLUGIN_SECRET</code> 現在是 <span class="text-white font-semibold">可選</span> — 只作未有專屬 secret 的插件 fallback。</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">複製</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-500"># 只作可選 CMS 全域 fallback — 逐插件 secret（step ++）會取代它</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">openssl rand -hex 32 | npx wrangler secret put PLUGIN_SECRET</span></code></pre>
-            </div>
+            <p class="text-sm text-slate-400 mt-4">Plugin secret 是 <span class="text-white font-semibold">逐個插件</span> 管理：註冊時 CMS 會建立專屬 secret，因此每個插件都可獨立輪換或撤銷。新安裝毋須設定 CMS 全域 <code class="text-neon">PLUGIN_SECRET</code>；它只保留作 legacy row 的 outbound fallback，而 <code class="text-neon">/__cms</code> inbound API 絕不接受它代替專屬 secret。</p>
           </div>
         </div>
 
@@ -535,11 +530,7 @@
               <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put GITHUB_CLIENT_SECRET</span>
 <span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put GOOGLE_CLIENT_SECRET</span></code></pre>
             </div>
-            <p class="text-sm text-slate-400 mt-4 mb-3">想一行完成？可用 stdin pipe 入值 — 但要留意它會進入 shell history（可在前面加空格，或改用 <code class="text-neon">&lt; secret.txt</code>）：</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">複製</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">echo -n </span><span class="text-mint">your_github_secret</span><span class="text-slate-200"> | npx wrangler secret put GITHUB_CLIENT_SECRET</span></code></pre>
-            </div>
+            <p class="text-sm text-slate-400 mt-4">只應在 Wrangler 的互動提示輸入 secret，或從受保護檔案讀入；不要直接把 secret 放進 shell command、<code class="text-neon">wrangler.toml</code> 或 source control。Account、database、route 及 OAuth client ID 是識別碼，不是 bearer secret。</p>
           </div>
         </div>
 
@@ -632,6 +623,7 @@
 <span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put PLUGIN_SECRET</span>
 <span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler deploy</span></code></pre>
             </div>
+            <p class="text-sm text-amber-200/80 mt-4">插件 manifest 會宣告 <code>server-only</code>、<code>sandboxed-ui</code> 或 <code>trusted-ui</code>。只有 trusted UI 擁有 CMS 同源權限；SRI 只釘住已審閱 bytes，不代表程式碼無害。請審閱 trusted UI source 並只批出所需 scope。</p>
           </div>
         </div>
       </div>

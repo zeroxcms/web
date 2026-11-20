@@ -262,14 +262,14 @@
       <div class="reveal text-center max-w-2xl mx-auto">
         <p class="font-mono text-sm text-neon mb-3">// 01 — introduction</p>
         <h2 class="text-4xl sm:text-5xl font-bold text-white tracking-tight">The protocol layer for <span class="gradient-text">your content</span></h2>
-        <p class="mt-5 text-slate-400 text-lg">Everything a serious publishing stack needs, compiled into a single Worker. No origin servers. No databases to babysit. Trustless by default — even your media bucket is private.</p>
+        <p class="mt-5 text-slate-400 text-lg">Everything a serious publishing stack needs, compiled into a single Worker. No origin servers. No databases to babysit. Private data is separated by default, with explicit trust boundaries for administrators and plugins.</p>
       </div>
 
       <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-neon/10 border border-neon/30 grid place-items-center font-mono text-neon mb-5">🔐</div>
           <h3 class="text-white font-semibold text-lg mb-2">OAuth 2.1 + PKCE</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">Sign in with Eventuai, GitHub, or Google. Dual JWTs — 15-minute access tokens plus rotatable 7-day refresh tokens, hashed in D1 for instant revocation.</p>
+          <p class="text-sm text-slate-400 leading-relaxed">Sign in with Eventuai, GitHub, Google, Microsoft, or Apple. Dual JWTs use 15-minute access tokens plus rotatable 7-day refresh sessions hashed in D1; revocation stops refresh immediately, while an issued access token expires naturally.</p>
         </div>
 
         <div class="reveal glass glass-hover rounded-2xl p-7">
@@ -287,7 +287,7 @@
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-neon/10 border border-neon/30 grid place-items-center font-mono text-neon mb-5">🛰️</div>
           <h3 class="text-white font-semibold text-lg mb-2">Realtime page sync</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">A Durable Object coordinates concurrent editors per page, so your team never overwrites each other's work.</p>
+          <p class="text-sm text-slate-400 leading-relaxed">A Durable Object coordinates each page. Markdown richtext uses a Yjs sequence CRDT for character-level merging; ordinary fields use explicit LWW registers.</p>
         </div>
 
         <div class="reveal glass glass-hover rounded-2xl p-7">
@@ -299,7 +299,7 @@
         <div class="reveal glass glass-hover rounded-2xl p-7">
           <div class="w-11 h-11 rounded-xl bg-mint/10 border border-mint/30 grid place-items-center font-mono text-mint mb-5">🧩</div>
           <h3 class="text-white font-semibold text-lg mb-2">Worker plugins</h3>
-          <p class="text-sm text-slate-400 leading-relaxed">Extend with separate Workers registered over HTTPS: lifecycle hooks, custom content types, fields &amp; blocks, admin pages, publish targets. No runtime installs, no CMS redeploy — paste a URL in the admin UI, each plugin gets its own secret.</p>
+          <p class="text-sm text-slate-400 leading-relaxed">Extend with separate Workers and an explicit browser trust level: server-only, opaque-origin sandboxed UI, or audited trusted UI. Each registration gets its own secret.</p>
         </div>
       </div>
 
@@ -320,7 +320,7 @@
           <span><span class="tick">✔</span> Rate limiting</span>
           <span><span class="tick">✔</span> Cross-origin mutation guard</span>
           <span><span class="tick">✔</span> Canonical host enforcement</span>
-          <span><span class="tick">✔</span> Role-based access</span>
+          <span><span class="tick">✔</span> Capability-based access</span>
         </div>
       </div>
     </div>
@@ -389,37 +389,20 @@
       <div class="reveal text-center">
         <p class="font-mono text-sm text-mint mb-3">// 03 — get started</p>
         <h2 class="text-4xl sm:text-5xl font-bold text-white tracking-tight">Mint your <span class="gradient-text">own instance</span></h2>
-        <p class="mt-5 text-slate-400 text-lg">From clone to edge deployment in ten steps. All you need is a Cloudflare account and <code class="font-mono text-neon text-base">wrangler</code>.</p>
+        <p class="mt-5 text-slate-400 text-lg">Clone, run <code class="font-mono text-neon text-base">npm run setup</code>, and sign in. The interactive wizard guides you through your Cloudflare deployment.</p>
       </div>
 
       <div class="mt-14 space-y-6">
 
         <div class="reveal glass rounded-2xl overflow-hidden">
           <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-plasma rounded-md px-2.5 py-1 font-bold">00</span>
-            <h3 class="text-white font-semibold">Install Wrangler</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Install Cloudflare's Workers CLI globally, confirm it is available, then sign in to your Cloudflare account.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npm install -g wrangler</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">wrangler --version</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">wrangler login</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- step template -->
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
             <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">01</span>
             <h3 class="text-white font-semibold">Clone the repo &amp; install dependencies</h3>
           </div>
           <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Grab the source from
-              <a href="https://github.com/LionRockJS/worker-cms" target="_blank" rel="noopener" class="text-neon underline decoration-neon/40 hover:decoration-neon">LionRockJS/worker-cms</a>,
-              then install.</p>
+            <p class="text-sm text-slate-400 mb-3">Start with Git, Node.js, npm, and a Cloudflare account. Clone
+              <a href="https://github.com/LionRockJS/worker-cms" target="_blank" rel="noopener" class="text-neon underline decoration-neon/40 hover:decoration-neon">LionRockJS/worker-cms</a>
+              into a new directory. Wrangler is included with the project dependencies.</p>
             <div class="relative rounded-xl bg-black/50 border border-white/5 group">
               <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
               <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">git clone https://github.com/LionRockJS/worker-cms.git</span>
@@ -429,184 +412,39 @@
           </div>
         </div>
 
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">02</span>
-            <h3 class="text-white font-semibold">Create the D1 databases</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Two isolated stores: <code class="text-plasma">cms</code> for private admin data, <code class="text-mint">cms-published</code> for live content only. Copy the printed <code class="text-neon">database_id</code> values into <code class="text-neon">wrangler.toml</code>.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 create cms</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 create cms-published</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">03</span>
-            <h3 class="text-white font-semibold">Run migrations</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Run the first pair locally, then repeat with <code class="text-neon">--remote</code> for production. Locally, <code class="text-neon">npm run db:migrate</code> applies both.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 migrations apply cms</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 migrations apply cms-published</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 migrations apply cms --remote</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 migrations apply cms-published --remote</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">04</span>
-            <h3 class="text-white font-semibold">Create the private R2 media vault and job queue</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">The bucket stays private; the Worker serves objects at <code class="text-neon">/media/&lt;key&gt;</code>. The <code class="text-plasma">MEDIA_BUCKET</code> binding ships in <code class="text-neon">wrangler.toml</code>.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler r2 bucket create worker-cms-media</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler queues create cms-admin-jobs</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">05</span>
-            <h3 class="text-white font-semibold">Configure secrets</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">⚠️ The JWT secret must be <span class="text-white font-semibold">at least 32 characters</span> — the Worker refuses to serve in production with a weaker key. Create <code class="text-neon">.dev.vars</code> for local dev.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-500"># random 32-byte signing key</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">openssl rand -hex 32 | npx wrangler secret put JWT_SECRET</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-neon rounded-md px-2.5 py-1 font-bold">06</span>
-            <h3 class="text-white font-semibold">Enable OAuth providers</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Pick your gateways in <code class="text-neon">wrangler.toml</code>, then register an OAuth app with each provider to obtain a <span class="text-white font-semibold">client ID</span> + <span class="text-white font-semibold">client secret</span>. Every provider redirects back to the same callback — your <code class="text-neon">OAUTH_REDIRECT_URI</code>:</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group mb-6">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-500"># production — must match wrangler.toml exactly</span>
-<span class="text-mint">https://&lt;your-domain&gt;/auth/callback</span>
-<span class="text-slate-500"># local dev (.dev.vars)</span>
-<span class="text-mint">http://localhost:8787/auth/callback</span></code></pre>
-            </div>
-
-            <!-- GitHub OAuth -->
-            <div class="rounded-xl border border-plasma/25 bg-plasma/5 p-5 mb-5">
-              <div class="flex items-center gap-2.5 mb-3">
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" class="text-white"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-                <h4 class="text-white font-semibold text-sm">GitHub <span class="font-mono text-xs text-slate-500 font-normal">— scopes: read:user, user:email</span></h4>
-              </div>
-              <ol class="text-sm text-slate-400 leading-relaxed list-decimal pl-5 space-y-1.5">
-                <li>Go to <a href="https://github.com/settings/developers" target="_blank" rel="noopener" class="text-neon underline decoration-neon/40 hover:decoration-neon">github.com/settings/developers</a> → <span class="text-slate-200">OAuth Apps</span> → <span class="text-slate-200">New OAuth App</span>. <span class="text-slate-500">(For an org-owned app, use <em>Settings → Developer settings</em> under the org instead.)</span></li>
-                <li>Set <span class="text-slate-200">Homepage URL</span> to your domain and <span class="text-slate-200">Authorization callback URL</span> to <code class="text-mint">https://&lt;your-domain&gt;/auth/callback</code>.</li>
-                <li>Click <span class="text-slate-200">Register application</span>. Copy the <code class="text-neon">Client ID</code>.</li>
-                <li>Click <span class="text-slate-200">Generate a new client secret</span> and copy it immediately — GitHub shows it only once.</li>
-              </ol>
-            </div>
-
-            <!-- Google OAuth -->
-            <div class="rounded-xl border border-neon/25 bg-neon/5 p-5 mb-6">
-              <div class="flex items-center gap-2.5 mb-3">
-                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 4.5 29.4 2.5 24 2.5 12.1 2.5 2.5 12.1 2.5 24S12.1 45.5 24 45.5 45.5 35.9 45.5 24c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M5.3 14.7l6.6 4.8C13.6 16 18.4 12.5 24 12.5c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.3 4.5 29.4 2.5 24 2.5 16 2.5 9 7.1 5.3 14.7z"/><path fill="#4CAF50" d="M24 45.5c5.3 0 10.1-2 13.7-5.3l-6.3-5.3c-2 1.4-4.6 2.3-7.4 2.3-5.2 0-9.6-3.3-11.2-7.9l-6.5 5C9.6 41 16.3 45.5 24 45.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.4l6.3 5.3c-.4.4 6.9-5 6.9-14.7 0-1.2-.1-2.4-.4-3.5z"/></svg>
-                <h4 class="text-white font-semibold text-sm">Google <span class="font-mono text-xs text-slate-500 font-normal">— scopes: openid, email, profile</span></h4>
-              </div>
-              <ol class="text-sm text-slate-400 leading-relaxed list-decimal pl-5 space-y-1.5">
-                <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" class="text-neon underline decoration-neon/40 hover:decoration-neon">console.cloud.google.com/apis/credentials</a> and select (or create) a project.</li>
-                <li>Configure the <span class="text-slate-200">OAuth consent screen</span> first — pick <span class="text-slate-200">External</span>, fill in app name + support email. Add your email under <span class="text-slate-200">Test users</span> while the app is unpublished.</li>
-                <li>Go to <span class="text-slate-200">Credentials</span> → <span class="text-slate-200">Create Credentials</span> → <span class="text-slate-200">OAuth client ID</span> → application type <span class="text-slate-200">Web application</span>.</li>
-                <li>Under <span class="text-slate-200">Authorized redirect URIs</span> add <code class="text-mint">https://&lt;your-domain&gt;/auth/callback</code> (and the localhost URI for dev).</li>
-                <li>Click <span class="text-slate-200">Create</span>, then copy the <code class="text-neon">Client ID</code> and <code class="text-neon">Client secret</code>.</li>
-              </ol>
-            </div>
-
-            <p class="text-sm text-slate-400 mb-3">List the gateways you registered and drop each <span class="text-white font-semibold">client ID</span> into <code class="text-neon">wrangler.toml</code>. Set <code class="text-neon">CANONICAL_ORIGIN</code> to your own domain too — the Worker enforces the canonical host and otherwise redirects to its default origin:</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">[vars]</span>
-<span class="text-plasma">ENABLED_PROVIDERS</span> <span class="text-slate-500">=</span> <span class="text-mint">"eventuai,github,google"</span>
-<span class="text-plasma">GITHUB_CLIENT_ID</span>     <span class="text-slate-500">=</span> <span class="text-mint">"&lt;github-client-id&gt;"</span>
-<span class="text-plasma">GOOGLE_CLIENT_ID</span>     <span class="text-slate-500">=</span> <span class="text-mint">"&lt;google-client-id&gt;"</span>
-<span class="text-plasma">OAUTH_REDIRECT_URI</span>   <span class="text-slate-500">=</span> <span class="text-mint">"https://&lt;your-domain&gt;/auth/callback"</span>
-<span class="text-plasma">CANONICAL_ORIGIN</span>     <span class="text-slate-500">=</span> <span class="text-mint">"https://&lt;your-domain&gt;"</span></code></pre>
-            </div>
-            <p class="text-sm text-slate-400 mt-4 mb-3">Then push the matching <span class="text-white font-semibold">client secrets</span> as encrypted secrets (never commit them). Run each command and paste the value at the prompt:</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put GITHUB_CLIENT_SECRET</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put GOOGLE_CLIENT_SECRET</span></code></pre>
-            </div>
-            <p class="text-sm text-slate-400 mt-4 mb-3">Prefer a one-liner? Pipe the value in on stdin — but note it lands in your shell history (lead with a space, or use <code class="text-neon">&lt; secret.txt</code> instead):</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">echo -n </span><span class="text-mint">your_github_secret</span><span class="text-slate-200"> | npx wrangler secret put GITHUB_CLIENT_SECRET</span></code></pre>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal glass rounded-2xl overflow-hidden">
-          <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">07</span>
-            <h3 class="text-white font-semibold">Run locally</h3>
-          </div>
-          <div class="p-6 pt-4">
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npm run dev</span>
-<span class="text-slate-500"># → http://localhost:8787</span></code></pre>
-            </div>
-          </div>
-        </div>
-
         <div class="reveal glass rounded-2xl overflow-hidden border-mint/30" style="border-color: rgba(52, 211, 153, 0.3);">
           <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">08</span>
-            <h3 class="text-white font-semibold">Ship to the edge 🚀</h3>
+            <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">02</span>
+            <h3 class="text-white font-semibold">Run the setup wizard</h3>
           </div>
           <div class="p-6 pt-4">
+            <p class="text-sm text-slate-400 mb-3">Run this in your terminal and follow the prompts for Cloudflare login, resource names, your public HTTPS origin, and OAuth providers.</p>
             <div class="relative rounded-xl bg-black/50 border border-white/5 group">
               <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npm run deploy</span></code></pre>
+              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npm run setup</span></code></pre>
             </div>
+            <p class="text-sm text-slate-400 mt-4">The wizard creates or reuses both D1 databases, the private R2 media bucket, and the admin job Queue, then updates <code class="text-neon">wrangler.toml</code>. For a fresh installation, accept the prompts to apply production migrations, deploy, generate <code class="text-neon">JWT_SECRET</code>, and upload your OAuth secrets.</p>
+            <p class="text-sm text-slate-400 mt-4">Have your OAuth app's client ID and secret ready. Choose from GitHub, Google, Microsoft, Apple, or Eventuai, and register the callback URL shown by the wizard with each provider: <code class="text-mint">https://&lt;your-domain&gt;/auth/callback</code>. For Apple, the wizard signs the client secret using your <code class="text-neon">.p8</code> key.</p>
+            <p class="text-sm text-slate-400 mt-4">For a separate CMS, choose unique resource names. Use your Worker's <code class="text-neon">workers.dev</code> URL or a custom domain you configure in Cloudflare; the wizard records the origin but does not connect a custom domain.</p>
           </div>
         </div>
 
         <div class="reveal glass rounded-2xl overflow-hidden">
           <div class="flex items-center gap-4 px-6 pt-5">
-            <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">09</span>
+            <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">03</span>
             <h3 class="text-white font-semibold">Sign in, then grant yourself admin</h3>
           </div>
           <div class="p-6 pt-4">
-            <p class="text-sm text-slate-400 mb-3">Your account only exists after you log in. With the app running — locally or on the edge — open <code class="text-neon">/auth/login</code> and sign in once through any provider to create your user row, then promote it. Roles are a comma-separated list.</p>
+            <p class="text-sm text-slate-400 mb-3">Open your deployed CMS and sign in once to create your account. New accounts start as viewers. Replace the email below with the one you signed in with, then run this from the project directory. <code class="text-neon">DB</code> selects the private CMS database configured by the wizard.</p>
             <div class="relative rounded-xl bg-black/50 border border-white/5 group">
               <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-500"># production DB — after you signed in on the deployed site</span>
-<span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 execute cms --remote \
-    --command </span><span class="text-mint">"UPDATE users SET role='admin' WHERE email='you@example.com'"</span></code></pre>
+              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 execute DB --remote \
+    --command </span><span class="text-mint">"UPDATE users SET role='admin' WHERE email='YOUR_EMAIL'"</span></code></pre>
             </div>
-            <p class="text-sm text-slate-400 mt-4 mb-3">Testing on <code class="text-neon">localhost:8787</code>? Drop <code class="text-neon">--remote</code> to hit the local DB, then sign out and back in so the new role lands in your token.</p>
-            <div class="relative rounded-xl bg-black/50 border border-white/5 group">
-              <button class="copy-btn absolute top-2.5 right-2.5 font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/5 text-slate-400 hover:text-neon hover:bg-neon/10 transition-colors">copy</button>
-              <pre class="p-4 overflow-x-auto text-sm"><code><span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler d1 execute cms \
-    --command </span><span class="text-mint">"UPDATE users SET role='admin' WHERE email='you@example.com'"</span></code></pre>
-            </div>
+            <p class="text-sm text-slate-400 mt-4">Sign out and back in to start managing your content.</p>
           </div>
         </div>
+
 
         <!-- optional: extra publish targets -->
         <div class="reveal glass rounded-2xl overflow-hidden">
@@ -648,6 +486,7 @@
 <span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler secret put PLUGIN_SECRET</span>
 <span class="text-slate-600">$</span> <span class="text-slate-200">npx wrangler deploy</span></code></pre>
             </div>
+            <p class="text-sm text-amber-200/80 mt-4">Plugin manifests declare <code>server-only</code>, <code>sandboxed-ui</code>, or <code>trusted-ui</code>. Only trusted UI runs with CMS same-origin authority; SRI pins reviewed bytes but does not make them benign. Review trusted UI source and grant only required scopes.</p>
           </div>
         </div>
       </div>

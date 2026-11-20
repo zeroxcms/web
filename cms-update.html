@@ -120,6 +120,711 @@
       </p>
     </div>
 
+    <!-- ───────────────────────── 2026-11-19 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-19</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SCOPED PAGE ACCESS &amp; LEANER ADMIN</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a1e8d7e<br>640bb3f<br>6a7d52b</code><span><span class="text-slate-200 font-medium">Scoped page ownership and access</span> adds per-page ownership and access policies outside <code>lect</code>, so restoring content cannot silently restore permissions. The access screen now finds active users as you type, supports ownership transfer, and documents the storage boundary.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6339eb5<br>bf3e5ef<br>2038a0e<br>974a879<br>8d2d51b</code><span><span class="text-slate-200 font-medium">More focused editing on every screen</span> makes schedule, tags and version history calmer by default, fixes page-access and mobile delete controls, shows the weight save action only after a change, and brings compact icon-first actions to profile and mobile toolbars.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d9c7beb<br>9a91475<br>7687d27<br>092f212</code><span><span class="text-slate-200 font-medium">Quicker, clearer content setup</span> new taxonomy, page-type and block-type forms follow their name into the slug until edited; CMS tags are searchable; config-defined taxonomies explain that they are read-only; and setup asks for the default page timezone.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">00a0297<br>0933164<br>d1c39cc<br>303b409</code><span><span class="text-slate-200 font-medium">Polished system presentation</span> System Settings supports uploaded SVG icon sprites with previews, keeps explanatory copy to Verbose mode, and applies a saved theme before the CMS loading screen.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3dfe6a1<br>07abc20<br>a15ffb5<br>0bc7458</code><span><span class="text-slate-200 font-medium">A slimmer, better-isolated Worker</span> moves embedded admin views and shared feature behaviour to their owning modules, lazy-loads Liquid, Handlebars and EJS sections, and loads Chinese search tables as a view asset—reducing bundle work without changing CMS workflows.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-18 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-18</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">MODULAR PUBLISHING &amp; SAFER SETUP</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">411fc4e</code><span><span class="text-slate-200 font-medium">Optional publishing capability</span> moves publishing into the independently selectable <code>publish</code> feature. Profiles that do not need public projection can omit its routes, views and schema, while enabled installations retain D1, R2 and plugin publish targets with publish-status and pull workflows.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4ae2d97</code><span><span class="text-slate-200 font-medium">First-administrator setup</span> setup can now declare narrowly matched initial roles for a verified first OAuth identity, letting a new CMS be administered immediately without changing roles for existing accounts or trusting unverified email claims.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8ca6a56<br>a60a09d</code><span><span class="text-slate-200 font-medium">More reliable local operations</span> standalone workerd writes its generated <code>config.capnp</code> atomically, and admin-asset tooling now has its own npm workspace for cleaner, independently managed builds.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">be2f0a5<br>bf6f2f3<br>ee6a87e</code><span><span class="text-slate-200 font-medium">Clearer project structure guidance</span> adds and refines the folder-structure reference so contributors can more quickly locate CMS source, generated output, assets and operational tooling.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-17 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-17</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">FLEXIBLE PLUGIN VIEWS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b04480a</code><span><span class="text-slate-200 font-medium">Configurable plugin view sources</span> plugin static Liquid and JSON views can now load from the plugin Worker, a private R2 cache, or self-hosted local files. Browser URLs, authorization and audit stay on the CMS origin; dynamic data and actions still go to the plugin, while missing or unsafe sources safely fall back to it.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3d3f2c</code><span><span class="text-slate-200 font-medium">Quieter file-link navigation</span> links that open or download files no longer trigger the in-app navigation loading indicator.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-15 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-15</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">RELIABLE SESSIONS &amp; LOCAL WORKER OPERATIONS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">de1a7d7<br>09e2f1b</code><span><span class="text-slate-200 font-medium">Reading keeps an active session alive</span> a visible admin page now reports quiet reading activity every five minutes, even when its window is not focused; hidden tabs still do not extend the idle deadline. After authentication, safe return handling restores the last valid <code>/admin</code> page.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">86e93c1<br>22771f6</code><span><span class="text-slate-200 font-medium">More helpful admin chrome</span> adds a sidebar control for contextual explanations and refines the sidebar/sign-out controls without changing their compact layout.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ecdc4c3</code><span><span class="text-slate-200 font-medium">Standalone workerd option</span> <code>server-workerd.mjs</code> can prepare a private <code>config.capnp</code> and run the CMS directly on workerd, with local D1, R2, Durable Objects, Queues, views, and a loopback cron socket.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-14 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-14</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">ACCOUNT CONTROL &amp; NETWORK ACCESS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1125532</code><span><span class="text-slate-200 font-medium">Self-service account disabling</span> users can permanently disable their own account from <code>/admin/profile</code>; the CMS revokes sessions, retires linked sign-in identities, clears auth cookies, and writes audit evidence.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">59f44be<br>7a775ff</code><span><span class="text-slate-200 font-medium">Role IP access policies</span> administrators can apply IPv4/IPv6 literal or CIDR allowlists to roles, with optional per-user exemption. Every restricted role must match on OAuth sign-in, refresh, and protected requests; policy changes are audited and guard against locking out the current administrator.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9d2f35f<br>702cd70<br>0737b20</code><span><span class="text-slate-200 font-medium">Language-consistent plugin pages and tighter navigation</span> plugin admin content now uses the signed-in user's language setting, while the sidebar toggle and sign-out controls have been consolidated and tightened.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-10 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-10</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PROFILE IDENTITY &amp; TRUSTED CO-EDITING</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3a72bd8</code><span><span class="text-slate-200 font-medium">Personal profile pictures</span> users can upload an image or generate an avatar from their name and selected colour at <code>/admin/profile</code>. The CMS validates image input, stores the resulting avatar as a data URL, and records each profile change as audit evidence.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">967bda3</code><span><span class="text-slate-200 font-medium">Plugin-backed co-editor access</span> a plugin may vouch for a user to join live editing only on its own page types. The CMS verifies the signed user, plugin ownership, current <code>content:write</code> authority, and a short-lived one-time grant before opening <code>PageSyncDO</code>; normal host permissions remain unchanged.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3756809</code><span><span class="text-slate-200 font-medium">Release build metadata refreshed</span> updates the generated build information for this Worker revision.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-08 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-08</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">CLEARER ACCESS &amp; PLUGIN SETUP</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5a5737f</code><span><span class="text-slate-200 font-medium">Actionable permission refusals</span> authenticated users now see the exact required permission—or accepted alternatives—when a protected HTML or JSON request is refused. Anonymous requests continue through authentication first and never disclose capability details.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9c4ac18</code><span><span class="text-slate-200 font-medium">Resilient plugin tenant-variable loading</span> the Plugin manager treats transient tenant-config responses as pending after connect or secret rotation, polls the authenticated configuration endpoint until values are available, and keeps the read auditable without storing tenant-variable values in CMS D1.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-07 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-07</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">ADMIN &amp; NAVIGATION POLISH</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">274f128<br>aebc56c</code><span><span class="text-slate-200 font-medium">Calmer, layout-stable navigation feedback</span> excludes downloads and links with a <code>target</code> from the loading bar, while busy buttons now keep their exact size, label alignment, and icon spacing as their spinner is shown.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1b47414<br>c01eda6</code><span><span class="text-slate-200 font-medium">Polished busy buttons and reliable System Settings</span> buttons without an icon now receive an inline spinner without shifting their label, while System Settings resolves its sidebar-link snippet from the assembled view path so both configurable navigation groups render correctly.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-06 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-06</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SAFER RICH TEXT &amp; COLLABORATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">804491b<br>20129f7<br>d1d8bbe<br>a37e8ef</code><span><span class="text-slate-200 font-medium">Sanitized rich-text previews and safer client updates</span> routes stored and collaborator-supplied rich-text preview HTML through DOMPurify while preserving authored source HTML. Follow-up CodeQL fixes tighten DOM writes and generated asset/build handling without changing the editor's supported workflow.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1d1fa6c</code><span><span class="text-slate-200 font-medium">External picture previews restored</span> keeps the safe <code>http</code>/<code>https</code>/<code>blob</code> protocol allowlist while allowing external image URLs to render directly; registered same-origin <code>/media/...</code> objects still use the protected preview route.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b65298a</code><span><span class="text-slate-200 font-medium">Reliable collaborator presence</span> uses <code>Map</code> for editor presence state, avoiding object-key edge cases while preserving real-time collaborator updates.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a0edf06</code><span><span class="text-slate-200 font-medium">Public local self-hosting setup</span> adds <code>npm run setup -- --local</code> and the Miniflare <code>server.mjs</code> public-origin mode, so a reverse proxy or Cloudflare Tunnel can retain HTTPS, canonical-origin, <code>__Host-</code> cookie, Origin-check, and client-IP assumptions.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-05 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-05</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">VALIDATED PLUGIN COLLABORATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">72aeff3</code><span><span class="text-slate-200 font-medium">Collaboration in plugin detail views</span> lets a bespoke plugin screen opt into the page editor's presence and field synchronization only for a validated page type owned by that plugin and a viewer with <code>content:write</code>. The host supplies identity and page context; forged plugin-provided presence is ignored.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">de04a0c</code><span><span class="text-slate-200 font-medium">More precise plugin list batches</span> permits an authenticated plugin to look up an approved list-batch query by ID and constrain it with a range filter, keeping the existing bounded, declared query contract.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-04 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-04</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">RETENTION, EVIDENCE &amp; DEPLOYMENT RELIABILITY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">883df7c<br>e882916<br>c58dd4d<br>c8ddc82</code><span><span class="text-slate-200 font-medium">Complete plugin-mutation evidence</span> makes plugin page creation, duplication, deletion, and <code>/__cms/tags/ensure</code> durable, transaction-guarded audit events, matching the existing update evidence instead of leaving contributor actions unaccounted for.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">50aa0b4</code><span><span class="text-slate-200 font-medium">Privacy retention and legal holds</span> prevents erased submissions from being ingested again, removes their published source after a confirmed purge, and adds audited record holds that block explicit and cascading purges. Retention is opt-in for trash and completed job data.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b18e9fb</code><span><span class="text-slate-200 font-medium">Auditable incident follow-through</span> delivers flagged audit signals at most once daily, records review outcomes and case references, and reports overdue reviews alongside a documented response plan and exercise.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b431a21<br>d4a6035</code><span><span class="text-slate-200 font-medium">Reliable page-tag links</span> assigns explicit IDs for <code>page_tags</code> and <code>trash_page_tags</code> writes, so bulk tagging, publishing, trash, and restore cannot silently lose a link through a same-second ID collision.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">90f06be<br>9271361<br>fccc861<br>2b5bf9e<br>b62a662</code><span><span class="text-slate-200 font-medium">Quieter ingest and safer releases</span> leaves a completed submission-ingest cursor at the end so idle cron ticks do no reads or writes, while setup and Workers Builds use a clone-safe config and first-deploy path around verified release gates.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-03 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-03</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN ASSURANCE &amp; OPERATIONAL RESILIENCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1517d0e<br>e04957b<br>cb77dcd<br>4cc92b7<br>06f5676</code><span><span class="text-slate-200 font-medium">Auditable plugin administration</span> records registration, configuration, identity/capability approvals, pricing, automatic identities, state lifecycle changes, and sequence advances as durable evidence. Plugin navigation can now require a declared plugin permission, and the Audit Log link requires <code>audit:read</code>.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8c1e660</code><span><span class="text-slate-200 font-medium">Reliable plugin submissions</span> fixes structured <code>lect</code> normalization so plugin-submitted content preserves its expected values.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">11b3777</code><span><span class="text-slate-200 font-medium">Durable plugin page updates</span> records contributor page updates as transaction-guarded evidence, completing the audit trail for the write-back mutation path.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2b2aa23<br>9641381<br>eca78e6<br>f21a6b1</code><span><span class="text-slate-200 font-medium">Release, supply-chain and recovery assurance</span> adds upgrade/rollback and export/restore drills, an asset and supplier register with automated inventory checks, and disruption tests that refuse D1-dependent admin and media operations during an outage instead of failing open.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2b89927</code><span><span class="text-slate-200 font-medium">Stronger identity assessment</span> verifies JWT algorithm and token-type checks, immediate authority changes, account removal, and JWT secret rotation through focused identity-assurance coverage.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-02 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-02</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DURABLE MUTATION EVIDENCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0837bd7<br>38aa132</code><span><span class="text-slate-200 font-medium">Version-bound classification evidence</span> records classification and access-policy mutations with their effective policy version. Classification generations are persisted and rechecked so a policy change cannot leave a newly written event attributed to a stale policy.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3c4ad8<br>5656af1<br>de0d298</code><span><span class="text-slate-200 font-medium">Auditable identity and authority decisions</span> makes OAuth account/link/profile changes and session lifecycle events durable evidence, records named host authentication denials, and rechecks a delegated manager's current authority inside role and user mutations.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2c385b7<br>714b8a8<br>45cf496</code><span><span class="text-slate-200 font-medium">Evidence-backed content administration</span> binds draft edits, history changes, page reorders, bounded bulk actions, and taxonomy/tag mutations to transaction-guarded audit evidence. Failed checks refuse the mutation rather than leaving an unaccounted change.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-01 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-01</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PRIVACY, SESSION CONTROL &amp; RELEASE ASSURANCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">537870c</code><span><span class="text-slate-200 font-medium">Server-side PII withholding</span> masks names, email addresses, phone numbers, and contact-list values before they leave the Worker unless the viewer holds <code>pii:reveal</code>. Authorized cleartext access remains auditable, while the browser toggle is now only a convenience for an already-authorized viewer.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5db2885</code><span><span class="text-slate-200 font-medium">Idle session termination</span> expires a session when it has not refreshed within <code>SESSION_IDLE_TTL</code> (eight hours by default), in addition to its existing refresh and absolute limits. Invalid settings fall back safely; regulated deployments must state an explicit usable inactivity policy.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f4f5a63<br>98f950b</code><span><span class="text-slate-200 font-medium">Release verification ownership</span> adds CI verification, dependency and CodeQL scanning, and review ownership rules. Example publish-plugin tests now live with their plugin rather than the CMS host, keeping each test suite with the code it verifies.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-30 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-30</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">REGULATED-DATA CONTROLS &amp; AUDIT REVIEW</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">52bc79b<br>aaaa908<br>4ac2128<br>cde4702<br>ac27e68<br>e68fd29</code><span><span class="text-slate-200 font-medium">Classified audit trail and review</span> records authentication, sensitive reads, regulated writes, and critical CMS actions with container-aware classification. The optional <code>/admin/audit</code> reader adds policy management and review signals; sealed, hash-chained gzipped NDJSON segments can archive to R2 with retention pruning only after a successful seal. <code>npm run setup</code> can provision the archive bucket.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">055a467<br>2e49890</code><span><span class="text-slate-200 font-medium">Fail-closed publication containment</span> refuses to publish a page classified as <code>phi</code>, including pages whose taxonomy association is regulated, and keeps Plugin API and batch paths inside the same protection. If classification or required containment writes are unavailable, disclosure is refused rather than guessed safe.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2e6965e</code><span><span class="text-slate-200 font-medium">Withheld regulated media</span> prevents <code>phi</code>-classified R2 prefixes from being served at public <code>/media/...</code> or <code>/media-preview/...</code> URLs, even from the edge cache. Deliberately authorized staff use the audited, no-store <code>/admin/media/...</code> route with <code>media:regulated</code>.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-29 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-29</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN PERMISSIONS &amp; PROFILE POLISH</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f9719a3</code><span><span class="text-slate-200 font-medium">Role-scoped plugin permissions</span> forwards only the signed-in user's permissions declared by each plugin in <code>x-cms-user.permissions</code>, across proxied admin pages, custom views, and background jobs. Non-admin roles can now use their granted plugin capabilities without exposing host permissions; administrators receive every permission that plugin declares.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6559ce6</code><span><span class="text-slate-200 font-medium">Editable display names</span> adds a validated display-name form at <code>/admin/profile</code>, records the change in the audit log, and preserves a user's chosen name when they later sign in through OAuth. Provider data still seeds accounts whose name is empty.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">37acb1b<br>fe142ac</code><span><span class="text-slate-200 font-medium">Viewer and role-label fixes</span> lets viewers load their translated safe dashboard and profile correctly after registration, and reliably shows custom role labels when no translation key is configured.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">defc4aa</code><span><span class="text-slate-200 font-medium">Tablet sidebar layout</span> keeps the admin sidebar header and footer from shrinking and lets its controls wrap cleanly, avoiding clipped navigation on tablet-sized screens.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-28 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-28</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN API &amp; ADMIN CUSTOMIZATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9775b3e</code><span><span class="text-slate-200 font-medium">Plugin sequences and page filters</span> add host-owned atomic counters at <code>/__cms/sequences/:key</code> for collision-free document numbers, plus top-level <code>lect</code> scalar and inclusive range filters on <code>GET /__cms/pages</code>. Sequence state is isolated per authenticated plugin, survives re-registration, and follows an approved identity re-pin.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b2c058a</code><span><span class="text-slate-200 font-medium">Approve all requested page types</span> adds a single action in Plugin management to approve every pending declared <code>readTypes</code>, <code>writeTypes</code>, and blueprint page-type scope while retaining the existing approval audit attribution.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">613860f</code><span><span class="text-slate-200 font-medium">Localized sidebar labels</span> lets administrators override built-in, Settings, and plugin sidebar labels per enabled UI language from System settings. Empty values retain the standard translated label, and saved labels are bounded and validated.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0e1008c<br>2410f81</code><span><span class="text-slate-200 font-medium">Toolchain maintenance</span> refreshes Worker, Hono, Yjs, Wrangler, TypeScript, and Vitest dependencies, including the current Cloudflare Vitest plugin and audit fixes.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-24 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-24</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">OAUTH SIGN-IN</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1d71a5a</code><span><span class="text-slate-200 font-medium">Linked-identity sign-in resilience</span> lets an existing linked OAuth identity sign in even when its provider email is now used by another CMS account. The linked account keeps its own email and ownership unchanged while its profile name and avatar can still refresh, preventing a false <code>email_in_use</code> login failure without merging accounts.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-23 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-23</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">CREDITS VISIBILITY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dc35dc2</code><span><span class="text-slate-200 font-medium">Configurable Credits display</span> adds a System setting to show or hide the optional Credits feature. Hiding it removes credit wallets, panels, summaries, and plugin credit-management links from the admin UI, while balances, pricing, charging, and plugin integrations continue to operate unchanged.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-09-16 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-09-16</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">BUILD INFO</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">35899e0</code><span><span class="text-slate-200 font-medium">Visible deployment revision</span> adds a generated, public-safe short Git revision to the login view, so administrators can identify the exact Worker build before signing in. <code>npm run build</code> now creates <code>src/generated/build-info.ts</code> from <code>WORKERS_CI_COMMIT_SHA</code>, the checked-out commit, or <code>dev</code> when neither is available.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-09-08 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-09-08</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SECURITY HARDENING</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">Revocable access sessions</span> bind every access token to a live session and current user role, so logout, deletion, and role demotion take effect immediately. Refresh sessions now have a seven-day rolling expiry with a 30-day absolute lifetime.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">Public-media and plugin-file isolation</span> requires a <code>media_files</code> registration before either public media route serves an object; plugin API files remain private even when a key overlaps public media. Authorization runs before thumbnail-cache lookup.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">Host-approved plugin capabilities</span> make concrete blueprint access, trusted plugin UI, and plugin file prefixes administrator decisions. New and existing plugins default to sandboxed UI unless trusted UI is explicitly approved.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">Safer live editing and request handling</span> requires the exact Origin and a live session for WebSockets, rechecks idle sockets, and adds bounded request, upload, plugin-file, state, asset, and network-fetch limits.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-24 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;24</h2>
+        <span class="font-mono text-xs text-slate-500">5 commits &middot; safer viewer onboarding and runtime appearance controls</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">New accounts now begin with least-privilege viewer access, while administrators can personalise the CMS interface with a saved primary colour and system-font stack. The viewer landing page and credit profile flow also receive focused usability fixes.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ea01114</code><span><span class="text-slate-200 font-medium">Least-privilege viewer dashboard</span> provisions every new OAuth account as a <code class="text-neon">viewer</code>, regardless of provider role claims. Signed-in viewers can load <code class="text-neon">/admin</code>, their profile, and authenticated view assets while content and mutation routes remain capability-protected.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9799a53</code><span><span class="text-slate-200 font-medium">Translated viewer landing page</span> routes the viewer dashboard strings through the client-view translation catalogue so its welcome, privacy, and app guidance text follows the selected UI locale.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">85a4918</code><span><span class="text-slate-200 font-medium">Viewer status icon</span> adds the missing <code class="text-neon">lock-closed</code> SVG symbol used by the viewer dashboard.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c50a022</code><span><span class="text-slate-200 font-medium">Zero-balance credit profile</span> hides wallet transfer and shared-pool donation controls when a user has no credit balance, avoiding actions that cannot succeed.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">323b1e5</code><span><span class="text-slate-200 font-medium">Runtime font and primary-colour settings</span> adds validated primary-colour and font choices to System settings. The saved appearance reskins admin accent states and the login screen with CSS variables, including accessible foreground ink and dark/light colour ramps, without a redeploy.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-23 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;23</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; preserved plugin access in fresh installs</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">New CMS installations now retain the existing access model for plugin administration when their role permissions are created from the consolidated baseline migration.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4ae1cfb</code><span><span class="text-slate-200 font-medium">Plugin-access baseline migration</span> adds an idempotent <code class="text-neon">plugin:access</code> grant for roles that already carried a plugin-defined permission, matching the existing-install migration while leaving new databases with no plugin permissions unchanged.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-22 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;22</h2>
+        <span class="font-mono text-xs text-slate-500">3 commits &middot; safer plugin identity, scalable bulk actions and streamlined Apple setup</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">The plugin platform now pins each manifest identity to its registered Worker and restricts plugin-defined permissions to that identity’s namespace. Bulk publish and unpublish actions replace per-page database and target work with bounded set-based batches, and the setup wizard can now create and upload Apple’s rotating client-secret JWT.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">28bf7fe</code><span><span class="text-slate-200 font-medium">Pinned plugin identities and namespaced permissions</span> binds a manifest ID to one registry row on first use, refuses duplicate or changed identities until an administrator re-approves them, and revokes prior capability approvals on an approved rename. Plugin permissions must use that plugin’s <code class="text-neon">&lt;manifest-id&gt;:&lt;capability&gt;</code> namespace; non-admin access to plugin pages also requires the CMS-side <code class="text-neon">plugin:access</code> permission.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2853f8e</code><span><span class="text-slate-200 font-medium">Set-based bulk publishing</span> batches submission-mirror checks, D1 publish writes, tag catalogues and publish-target work for bulk publish and unpublish actions. This avoids the previous N+1 request pattern and keeps larger bounded slices within Worker and D1 subrequest limits.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b0156d3</code><span><span class="text-slate-200 font-medium">Apple setup creates its client secret</span> moves ES256 JWT creation into <code class="text-neon">npm run setup</code> when Apple is enabled, validates the downloaded <code class="text-neon">.p8</code> key and IDs, derives the key ID from <code class="text-neon">AuthKey_&lt;key-id&gt;.p8</code> when possible, and keeps the standalone generator for renewal before Apple’s six-month limit.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-16 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;16</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; reliable plugin updates and type slugs</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin page saves now report success reliably after D1 update triggers run, while runtime page and block type slugs can retain underscores for clearer integration-friendly identifiers.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8b91af0</code><span><span class="text-slate-200 font-medium">Reliable plugin page updates</span> treats a zero-row write as the only version conflict for <code class="text-neon">PUT /__cms/pages/:id</code>, preventing a false <code class="text-neon">409</code> after a D1 trigger or index write has successfully saved the page. The runtime type normaliser also preserves <code class="text-neon">_</code> in page and block type slugs.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-14 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;14</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; live weight feedback after reordering</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Page-list reordering now refreshes each affected draft weight in place and immediately shows when that ordering differs from the live page, so editors can publish the changed order without losing their place in the list.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3e4f6b</code><span><span class="text-slate-200 font-medium">Live weight synchronisation</span> returns the final weights for the visible reordered window, updates the dashboard controls without a reload, and reveals the existing publish-to-sync action whenever a draft weight diverges from its published value.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-13 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;13</h2>
+        <span class="font-mono text-xs text-slate-500">2 commits &middot; drag-and-drop page and navigation ordering</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Editors can now arrange a single page type directly from its dashboard list, while administrators can drag-sort the main and Settings sidebar links. Both flows retain precise weight controls for fine tuning.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">231c688</code><span><span class="text-slate-200 font-medium">Safe page-list reordering</span> adds handle-only drag and drop for an unfiltered, single-page-type list. The server verifies the rendered window is still current, caps sequences at 5,000 pages, renumbers with gaps for manual adjustments, and records an audit event.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">31618e4</code><span><span class="text-slate-200 font-medium">Drag-sortable sidebar settings</span> replaces the settings tables with reusable drag controls for main and Settings navigation items, including visibility, icon, and weight configuration while preserving the System anti-lockout guard.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-12 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;12</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; page-title-aware bulk replacement</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Bulk search-and-replace now treats a page title as first-class editable content, so a consistent rename can update both page names and matching structured fields in one reviewed operation.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">73cb7f1</code><span><span class="text-slate-200 font-medium">Page-name bulk replacement</span> includes <code class="text-neon">page.name</code> in the replacement preview and updates it alongside matching lect text. Changed pages retain their version history and lifecycle update events, even when only the name changes.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-11 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;11</h2>
+        <span class="font-mono text-xs text-slate-500">5 commits &middot; safer viewer access, reviewed text replacement and Apple sign-in</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Signed-in viewers now land on a safe dashboard rather than being locked out of the CMS shell. Editors can preview a bounded set of proposed text replacements before confirming a bulk change, and Apple is enabled as a production OAuth provider with a local client-secret generator.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">138949f</code><span><span class="text-slate-200 font-medium">Viewer dashboard and previewed bulk replacement</span> lets permission-less signed-in users reach <code class="text-neon">/admin</code> and their profile while keeping every protected editor route closed. Advanced Search gains a Search &amp; Replace flow that previews up to 100 pages and 500 changes before confirmation, supports selected or filtered scopes, and reuses the bounded bulk-action path.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8005766</code><span><span class="text-slate-200 font-medium">Apple sign-in enabled</span> adds <code class="text-neon">apple</code> to <code class="text-neon">ENABLED_PROVIDERS</code>, configures the CMS Services ID, and supplies <code class="text-neon">npm run apple:client-secret</code> to generate the Apple client-secret JWT from the team, key, and Services ID details.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-10 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;10</h2>
+        <span class="font-mono text-xs text-slate-500">4 commits &middot; safer plugins and conflict-free co-editing</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Collaboration now merges concurrent rich-text changes at character level, while the plugin platform gains explicit browser trust boundaries, host-managed file storage, and operator-managed tenant configuration. Read-only roles are also kept out of editable page forms.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2fc061b</code><span><span class="text-slate-200 font-medium">Yjs CRDT collaboration and plugin trust levels</span> replace whole-field rich-text conflicts with per-field <code class="text-neon">Y.Text</code> documents in <code class="text-neon">PageSyncDO</code>. Plugins now declare <code class="text-neon">server-only</code>, <code class="text-neon">sandboxed-ui</code>, or <code class="text-neon">trusted-ui</code>; sandboxed UI runs in an opaque-origin iframe while server-only plugins cannot expose admin UI.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4eebc7e</code><span><span class="text-slate-200 font-medium">Scoped plugin file API</span> adds authenticated <code class="text-neon">/__cms/files</code> access to the CMS R2 media bucket. A plugin must declare a path prefix and an administrator must approve it; overlapping prefixes are reserved globally, and list/read/write/delete operations remain bounded and <code class="text-neon">no-store</code>.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3cf00a4</code><span><span class="text-slate-200 font-medium">Tenant variables in the plugin manager</span> lets operators view and update manifest-declared tenant variables through the authenticated plugin configuration endpoint, with values scoped to the canonical CMS tenant.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">06d80df</code><span><span class="text-slate-200 font-medium">Read-only editor guard</span> redirects users without <code class="text-neon">content:write</code> from <code class="text-neon">/admin/pages/:id/edit</code> to the equivalent read view, preserving the original query string and keeping collaboration assets out of review-only sessions.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-09 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;09</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; safer tenant-specific plugin setup</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugins can now declare which deployment variables belong in a newly connected CMS tenant. The enrollment handshake carries names only; the plugin SDK copies matching non-empty values after the one-time ticket is redeemed, keeping each tenant’s setup isolated without exposing secrets on the wire.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">181003a</code><span><span class="text-slate-200 font-medium">Validated tenant KV variables</span> adds manifest <code class="text-neon">tenantVars</code>/<code class="text-neon">tenant_vars</code> support for automatic plugin enrollment. Names must be unique uppercase identifiers and cannot collide with SDK connection fields; existing tenant-specific overrides remain in place when a connection is rotated.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-08 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;08</h2>
+        <span class="font-mono text-xs text-slate-500">2 commits &middot; clearer tag sync and faster external content loading</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">The Tags screen now shows publication-sync feedback only when a sync has actually succeeded or failed, keeping the normal management view free from empty status banners.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ea445da</code><span><span class="text-slate-200 font-medium">Accurate sync-status banners</span> makes the Liquid tags view distinguish blank query values from real messages, so success and error banners do not appear on an ordinary visit.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">008e974</code><span><span class="text-slate-200 font-medium">Batched plugin page resources</span> adds authenticated <code class="text-neon">POST /__cms/pages/list-batch</code> for loading up to 20 independently sorted page-type lists in one D1 batch. Plugins can optionally group each bounded result by a tag taxonomy, including untagged pages, while page-type access and request limits remain enforced.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-07 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;07</h2>
+        <span class="font-mono text-xs text-slate-500">6 commits &middot; safer bulk tag management and published catalogues</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Editors can now apply or remove tags across many pages from the dashboard and advanced search. The workflow respects the existing page and tag records, updates only pages that actually change, and makes taxonomy maintenance more practical for large content sets.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5c32545</code><span><span class="text-slate-200 font-medium">Bulk tag assignment</span> adds an <code class="text-neon">Add tags</code> action for selected pages or a filtered result set, with tags grouped by taxonomy. It skips existing links, records normal page-update lifecycle events, and uses the existing bounded bulk-action path.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f7f66b4</code><span><span class="text-slate-200 font-medium">Bulk tag removal</span> adds the matching <code class="text-neon">Remove tags</code> action. Pages without a selected tag are safely skipped, while changed pages receive an accurate update time and lifecycle notification.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a7a3c7c</code><span><span class="text-slate-200 font-medium">Reliable new-tag form</span> lets the tag editor derive a usable slug when one is omitted, avoiding a server error during tag creation.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">060e0ba</code><span><span class="text-slate-200 font-medium">Deletion-safe tag changes</span> confirms requested tag records still exist while a bulk removal runs, preventing stale selections from affecting page-tag links.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">48ead8f</code><span><span class="text-slate-200 font-medium">Published tag catalogue</span> mirrors complete tag records to D1 and plugin publish targets, not just page-tag links. Creating, editing, reordering, moving, deleting, or renaming a tag or taxonomy now keeps public readers in sync; the Tags admin also provides a bounded <code class="text-neon">Sync published</code> backfill for existing sites.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f6a48a4</code><span><span class="text-slate-200 font-medium">Consolidated published migration</span> folds the published-tag schema into the baseline migration, keeping fresh published D1 installs aligned with the catalogue.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-05 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;05</h2>
+        <span class="font-mono text-xs text-slate-500">4 CMS commits &middot; configurable language defaults and clearer admin feedback</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Language configuration is now a first-class content setting, so the CMS can use the enabled locale that fits a site rather than a fixed default. The page workspace and dashboard also gained more precise status, translation and publishing feedback, while rich-text fields are easier to scan and edit.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">24737ff</code><span><span class="text-slate-200 font-medium">Configurable default content language</span> adds a Languages-admin selector backed by <code class="text-neon">content.default_language</code>. The selected enabled locale flows through content configuration, tag labels and admin APIs, and the CMS protects it from being disabled or deleted.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">17e7ceb</code><span><span class="text-slate-200 font-medium">More legible page editing</span> improves field-label layout, shows the current draft/live/scheduled/ended state beside page identity, supplies a safe default field renderer, and adds live word and character counts to <code class="text-neon">richtext/md</code>.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">59213c2</code><span><span class="text-slate-200 font-medium">Publishing-aware page weights</span> keeps dashboard weight changes clearly separate from live content, warns when the live weight differs from the draft, and offers an explicit publish path to synchronise it.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">32af684</code><span><span class="text-slate-200 font-medium">Translated page-list and editor chrome</span> localises page-list headings, counts and scheduled/ended status copy, and uses the active UI language for editor titles and save-and-publish controls.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-04 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;04</h2>
+        <span class="font-mono text-xs text-slate-500">4 commits &middot; a calmer, more adaptable page editor</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">The page editor has been reorganised around the page identity and the work at hand. Metadata, collaborators and publishing controls now have clearer homes, while structured content can stay compact without losing editing or reordering controls. The supporting client renderer keeps those behaviours consistent after a client-side render.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9845567</code><span><span class="text-slate-200 font-medium">Focused editing layout</span> elevates the page name, <code class="text-neon">slug</code> and page type, groups page settings more deliberately, and improves the responsive editor and sidebar details for smaller screens.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7934d68</code><span><span class="text-slate-200 font-medium">Compact publishing and collaboration controls</span> gives publishing schedule and actions a dedicated collapsible panel, places collaborator management beside page attribution, and keeps the editor's structured-field copy/paste tools readily available.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a40b624</code><span><span class="text-slate-200 font-medium">Remembered structured-editor sections</span> makes item groups and individual items collapsible, persisting their open state per page in the browser. The client-rendered path now supplies stable keys too, so dynamic renders retain the same experience; flash URLs are also cleaned after display.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b4741e7</code><span><span class="text-slate-200 font-medium">Dependency maintenance</span> refreshes the project's checked dependencies to keep the Worker toolchain current.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-03 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;03</h2>
+        <span class="font-mono text-xs text-slate-500">5 commits &middot; resilient page creation and composable admin views</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin page creation now remains reliable for long generated slugs, while the Liquid admin shell gains safer rendering and reusable, configuration-driven page chrome. Core templates and shared view sections are consolidated under <code class="text-neon">src/core</code>, leaving feature-owned screens beside their optional capabilities.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5baecce</code><span><span class="text-slate-200 font-medium">Long-slug-safe collision checks</span> replaces <code class="text-neon">LIKE</code> matching with indexed lexical ranges when plugin page creation checks generated <code class="text-neon">slug</code> suffixes. Long titles, such as shipment EDM subjects, no longer exceed D1's pattern limit.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f79f605</code><span><span class="text-slate-200 font-medium">Safe Liquid layout rendering</span> validates the layout syntax and keeps <code class="text-neon">body</code> explicitly raw only at the trusted render boundary, while exposing standard header and layout content slots.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">664febb</code><span><span class="text-slate-200 font-medium">Shared admin page chrome</span> introduces reusable <code class="text-neon">page-header</code> and <code class="text-neon">form-actions</code> sections, then drives headings, back links and actions through template configuration across core and feature views. This removes duplicated markup while retaining each screen's route-specific controls.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c3f549</code><span><span class="text-slate-200 font-medium">Core template ownership</span> moves always-on TypeScript templates from <code class="text-neon">src/templates</code> to <code class="text-neon">src/core/templates</code>, making the core-versus-feature boundary explicit in both Worker code and view assembly.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-02 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;02</h2>
+        <span class="font-mono text-xs text-slate-500">10 commits &middot; aligned content stores and droppable admin views</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">The private CMS and published D1 databases now share the same page and tag-table vocabulary, while draft version selection is derived from immutable history instead of a mutable pointer. The admin view tree now follows the same core-plus-feature profile boundary as Worker code and schema, so disabled capabilities no longer ship their screens or translations.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">20fbcec</code><span><span class="text-slate-200 font-medium">Aligned D1 page tables</span> standardizes both CMS and published stores on <code class="text-neon">pages</code> and <code class="text-neon">page_tags</code>, with explicit migration scripts for existing databases. The database boundary, rather than divergent table names, now separates draft/admin content from published reads.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3fb342b</code><span><span class="text-slate-200 font-medium">History-derived active version</span> removes <code class="text-neon">draft_pages.current_page_version_id</code>; the newest immutable <code class="text-neon">page_versions</code> record defines the active draft. The companion migration also removes the draft-page parent cascade so child records are handled deliberately.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c331c8a</code><span><span class="text-slate-200 font-medium">Profiled admin views</span> moves each optional feature's Liquid templates, browser assets and locale fragments beside its code, then assembles only enabled views into <code class="text-neon">dist/views</code>. Wrangler now runs the build before deployment, preventing missing generated assets in CI and direct deploys.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3a080a6</code><span><span class="text-slate-200 font-medium">Refined admin chrome</span> adds a sidebar toggle and improves credit-balance wrapping, keeping the responsive admin navigation compact without losing access to controls.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-31 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;31</h2>
+        <span class="font-mono text-xs text-slate-500">2 commits &middot; host-owned plugin state</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugins can now retain a CMS-specific connection or preference without putting that host-owned data in the plugin Worker. The new state contract keeps each CMS tenant's record within its own D1 database and removes it when the plugin is cleanly unregistered.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b7bddfa</code><span><span class="text-slate-200 font-medium">Host-owned plugin state</span> adds authenticated <code class="text-neon">GET</code>, <code class="text-neon">PUT</code> and <code class="text-neon">DELETE /__cms/state</code> endpoints for opaque JSON values, namespaced by the caller's manifest ID. Keys, value size and per-plugin entry count are bounded; state is cleaned up with the plugin and is explicitly not a secrets store.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c337f31</code><span><span class="text-slate-200 font-medium">State API guide</span> documents the <code class="text-neon">/__cms/state</code> routes, host-versus-plugin ownership model, limits and the safe handling of missing migrations for plugin authors and operators.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-30 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;30</h2>
+        <span class="font-mono text-xs text-slate-500">5 commits &middot; multi-currency billing and resilient plugin enrollment</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Credits are now a self-contained, multi-currency feature: operators can price actions in ordinary credits or premium diamonds without tying the CMS core to billing. Plugin enrollment also recovers cleanly when a tenant was already cached before KV configuration became available.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">fd39484</code><span><span class="text-slate-200 font-medium">Diamond wallets</span> adds a separate <code class="text-neon">diamond</code> currency alongside credits. Each currency has its own user wallet, shared pool and append-only ledger; a diamond-priced action cannot spend ordinary credits, and plugins can declare which wallet a cost uses.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6b3250b</code><span><span class="text-slate-200 font-medium">Droppable credit engine</span> moves currencies, billing contracts and the credits implementation behind the generated feature-service registry. Profiles can install credits independently, while profiles without it keep priced actions free and avoid importing billing into core.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">63034b6</code><span><span class="text-slate-200 font-medium">Cached tenant recovery</span> reconnects an auto-enrolled plugin tenant when its cached record has no KV configuration, so an operator can complete tenant setup without first manually clearing the cached enrollment.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-26 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;26</h2>
+        <span class="font-mono text-xs text-slate-500">24 commits &middot; composable feature profiles and a clearer core architecture</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">0xCMS is now organised around a stable core and independently selectable feature slices. A single profile generates the Worker registries and fresh-install schema, while explicit extension points keep optional plugins, publishing, administration and infrastructure from becoming hidden core dependencies.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7c07f96</code><span><span class="text-slate-200 font-medium">Generated feature profiles</span> makes <code class="text-neon">cms.features.json</code> the source of truth for enabled features. The build generates registries and assembles schema fragments, so a fresh deployment includes only its selected feature code and tables.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3f2a6f2</code><span><span class="text-slate-200 font-medium">Dependency-safe profiles</span> rejects a profile when a selected feature depends on one that is switched off, rather than leaving a deployment to fail later at runtime.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">046137e</code><span><span class="text-slate-200 font-medium">Core-to-feature boundaries</span> moves shared rendering, HTTP, authentication, Durable Objects and publishing beneath <code class="text-neon">src/core/</code>, with extension points used by feature slices instead of reverse imports.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">eba1701</code><span><span class="text-slate-200 font-medium">Self-contained platform slices</span> consolidates the plugin platform under <code class="text-neon">src/features/plugins/</code>, alongside the other optional capabilities, and documents the resulting layout for operators and contributors.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e5dac63</code><span><span class="text-slate-200 font-medium">Clearer runtime content types</span> renames the database-managed content-type feature to <code class="text-neon">runtime-content-types</code> and moves generated registries to <code class="text-neon">src/generated/</code>, keeping build output distinct from optional features.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">60725ed</code><span><span class="text-slate-200 font-medium">Optional background jobs</span> makes the jobs slice independently droppable. With it installed, long plugin actions and search bulk actions use durable queue work; without it, the CMS safely falls back to bounded synchronous handling.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">47ca3c7</code><span><span class="text-slate-200 font-medium">Profile-aware menu settings</span> hides controls for features excluded from a build and preserves their saved sidebar state, so re-enabling a feature does not unexpectedly leave its navigation switched off.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-25 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;25</h2>
+        <span class="font-mono text-xs text-slate-500">12 commits &middot; portable editor values and streamlined plugin tenancy</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Editors can move a complete set of structured values between pages or languages without rebuilding a form by hand. Compatible multi-tenant plugins can now be connected from the CMS through a short-lived, single-use enrollment exchange, while the platform groundwork moves schema and feature ownership into clearly bounded slices.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8cf70b7</code><span><span class="text-slate-200 font-medium">Copy and paste page fields</span> adds a structured-editor clipboard for all lect-encoded settings, content, blocks and items. It remaps the current language on paste, reports unmatched target fields, confirms replacement, and offers manual clipboard fallbacks when browser permissions are unavailable.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">44a1bd1</code><span><span class="text-slate-200 font-medium">Automatic plugin tenant connection</span> lets plugins declaring <code class="text-neon">autoTenant</code> complete CMS tenancy setup from the admin UI. A five-minute, hashed single-use ticket is bound to the registered HTTPS URL; only the plugin can redeem it once through <code class="text-neon">/__cms/tenant/claim</code> for its pairwise secret.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e4f4245</code><span><span class="text-slate-200 font-medium">Feature-owned schema fragments</span> assembles migrations from the SQL fragments beside each feature, with tests that verify every supported profile can execute and be removed without breaking the rest of the Worker.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-23 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;23</h2>
+        <span class="font-mono text-xs text-slate-500">4 commits &middot; richer fields, drag sorting and resilient plugin localization</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">The structured editor gains reusable field choices for uploads and scored responses, while item order can now be rearranged directly with a drag handle. Rich text keeps its inline formatting reliable next to punctuation and CJK content, and plugins without translation catalogs no longer trigger missing-locale requests.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">708ae42</code><span><span class="text-slate-200 font-medium">Reliable rich text and drag sorting</span> preserves word joiners when converting Markdown so inline emphasis stays intact beside punctuation and CJK text. Client-rendered item groups now include accessible drag handles that update their existing weight fields before save.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">98e022e</code><span><span class="text-slate-200 font-medium">File, range and rating page fields</span> adds reusable <code class="text-neon">file</code>, <code class="text-neon">range</code> and <code class="text-neon">rating</code> snippets. Files upload under <code class="text-neon">/media/files/</code>; ranges provide labelled discrete choices; ratings provide keyboard-accessible star choices with a no-JavaScript fallback.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4922f52</code><span><span class="text-slate-200 font-medium">Optional plugin navigation locales</span> keeps manifest labels intact for plugins that do not opt into <code class="text-neon">i18n</code>, rather than looking up translation keys which do not exist.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5da8296</code><span><span class="text-slate-200 font-medium">Opt-in plugin locale requests</span> passes the manifest <code class="text-neon">i18n</code> setting through plugin client views, so locale JSON is fetched only from plugins that provide a catalog.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-22 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;22</h2>
+        <span class="font-mono text-xs text-slate-500">1 commit &middot; safer local plugin previews</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin pages served from a local CMS can now show images from a local development server, without relaxing the production policy.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c4dde2b</code><span><span class="text-slate-200 font-medium">Local plugin image CSP</span> builds the full-document plugin <code class="text-neon">img-src</code> policy from the current CMS URL. Only <code class="text-neon">localhost</code> and <code class="text-neon">127.0.0.1</code> CMS pages permit loopback HTTP images; production retains the stricter <code class="text-neon">'self' data: https:</code> policy.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-21 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;21</h2>
+        <span class="font-mono text-xs text-slate-500">2 commits &middot; faster media previews and dependency maintenance</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Media pickers now generate compact previews at the edge without exposing the private media bucket. The new path keeps the existing safety behaviour and reliably serves the original file whenever a thumbnail cannot be made.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2c3bec6</code><span><span class="text-slate-200 font-medium">Images-bound media thumbnails</span> changes <code class="text-neon">/media-preview/*</code> to create cached 100×100 WebP cover thumbnails from private R2 objects through the Cloudflare Images binding. Missing bindings or objects, non-image and oversized files, and decode failures safely fall back to the original object while retaining media security headers.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">46d92eb</code><span><span class="text-slate-200 font-medium">Dependency lock refresh</span> updates <code class="text-neon">package-lock.json</code> to keep the resolved package set current.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-19 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;19</h2>
+        <span class="font-mono text-xs text-slate-500">4 commits &middot; Markdown rich-text editing and client build maintenance</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Content authors now have a richer Markdown workflow in the page editor. The new field keeps rich text, Markdown and stored HTML in sync, while the supporting client bundle and dependencies have been documented and streamlined.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9f1548e</code><span><span class="text-slate-200 font-medium">Markdown rich-text editor</span> adds the <code class="text-neon">richtext/md</code> page field with synchronized rich-text, Markdown and HTML modes. The default page and block body fields now use it, with bundled client assets, translated controls and safe restoration of previously double-escaped HTML.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9cd2f10</code><span><span class="text-slate-200 font-medium">Clearer Markdown editing</span> switches the dark Markdown textarea to white text for better contrast and readability.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">319f203</code><span><span class="text-slate-200 font-medium">Documented client bundling</span> documents the esbuild pipeline for rich-text browser code and updates the Worker tooling dependencies.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4a59337</code><span><span class="text-slate-200 font-medium">Lean internal API surface</span> removes unused admin, role and publishing exports without changing runtime behaviour.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-18 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;18</h2>
+        <span class="font-mono text-xs text-slate-500">4 commits &middot; plugin setup helpers, localized fields and consolidated schema</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin operators can now copy their registration secret and tenant KV connection values straight from the CMS, with clear temporary success feedback. The release also makes shared page-field snippets translation-aware and consolidates credit subscriptions into the initial CMS schema.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b271f8e</code><span><span class="text-slate-200 font-medium">Tenant KV setup helpers</span> adds copyable Tenant KV key/value details beside each plugin's shared secret, making Worker configuration faster and less error-prone.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">63a300f</code><span><span class="text-slate-200 font-medium">Copy success feedback</span> gives plugin-form copy buttons a localized <em>Copied!</em> state, Clipboard API support and a textarea fallback.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3c8ef68</code><span><span class="text-slate-200 font-medium">Localized page-field snippets</span> lets text, email, number, textarea, picture, select and switch fields resolve translated labels, placeholders and option labels through i18n keys while retaining plain-text fallbacks.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e297eaa</code><span><span class="text-slate-200 font-medium">Consolidated credit-subscription schema</span> folds <code class="text-neon">credit_subscriptions</code> into <code class="text-neon">0001_initial_schema.sql</code>, leaving a single baseline migration for new CMS installs.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-17 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;17</h2>
+        <span class="font-mono text-xs text-slate-500">18 commits &middot; recurring credits, localized administration, bulk workflows and deployment hardening</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Expanded the CMS into a more international, subscription-ready platform: admins can work in their chosen language and timezone, plugins can bill recurring credits, and configuration- or plugin-owned page types can be safely extended without changing their base definitions. This release also tightens the Worker’s rendering and request boundaries and improves the installation path.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6932e40</code><span><span class="text-slate-200 font-medium">Recurring plugin credits and type extensions</span> adds <code class="text-neon">credit_subscriptions</code>, scheduled advance/arrears billing, ledger integration, and Plugin API subscription/usage endpoints. Admins can also append blocks and taxonomies to configuration- or plugin-defined page types while their owned definitions remain protected.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f77e725</code><span><span class="text-slate-200 font-medium">Localized admin and timezone settings</span> localizes the admin UI with database-backed locale overrides, makes the system timezone configurable, and carries the selected locale consistently through admin, auth, profile and settings flows.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">25f30cc</code><span><span class="text-slate-200 font-medium">Localized plugin management</span> brings plugin assets, credits, limits and page-type management into the same translated admin experience.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0ab2945</code><span><span class="text-slate-200 font-medium">Profile language selector</span> adds a compact language control to the admin profile menu, retaining the locale across return paths and logout.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dfdc453</code><span><span class="text-slate-200 font-medium">Sharper editor and dashboard workflows</span> improves responsive dashboard/plugin actions and editor layouts, with clearer translated controls and page-reference behaviour.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">431709e</code><span><span class="text-slate-200 font-medium">Reliable privacy controls</span> keeps privacy toggles correctly positioned in scrollable admin tables and moves recurring-credit migration coverage into the current schema path.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">927432a</code><span><span class="text-slate-200 font-medium">Safer rendering and origin configuration</span> hardens rendered and proxied plugin content, while making canonical-origin enforcement opt-in for deployments that require it.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9e78ac2</code><span><span class="text-slate-200 font-medium">Auth and SSRF hardening</span> strengthens authentication and server-side request checks with expanded security regression coverage.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d00661a</code><span><span class="text-slate-200 font-medium">Interactive Cloudflare setup</span> adds an installation script to guide Cloudflare configuration; <code class="text-neon">a6ba4e8</code>, <code class="text-neon">bc4498a</code> and <code class="text-neon">6b8c4dc</code> refresh dependencies, client rendering and migration-contract coverage.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f8407fe</code><span><span class="text-slate-200 font-medium">Bulk dashboard editing and richer translation tools</span> adds selectable page rows and bulk actions, page-type filtering, a searchable parent-tag picker, and translation management that compares bundled locale values with database overrides.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">bacbe74</code><span><span class="text-slate-200 font-medium">Reliable bulk search types</span> resolves page types directly from D1 for dashboard bulk advanced searches, including types no longer present in the active blueprint; <code class="text-neon">6e4876b</code> localizes the related confirmation dialogs.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">31f2aa4</code><span><span class="text-slate-200 font-medium">Cleaner trash and tag actions</span> moves page-type context into linked trash-list badges and replaces the tag table's text edit link with an accessible icon action.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-16 · SECURITY REVIEW ───────────────────────── -->
+    <section class="mb-16 border border-amber-300/25 bg-amber-300/5 rounded-2xl p-7 sm:p-9">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;16 · security review</h2>
+        <span class="font-mono text-xs text-amber-200/70">pre-open-source hardening</span>
+      </div>
+      <p class="text-slate-300 mb-6 leading-relaxed">
+        Completed a code-level review of authentication, authorization, plugins, structured input, response caching, and dependencies before the host-source announcement. The fixes are covered by regression tests; this is a security review, not a certification or substitute for an independent penetration test.
+      </p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Delegation boundaries</span> prevent user and role managers from granting or assigning authority beyond their own, and draft/search/trash reads now require an appropriate content capability.</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Dedicated Plugin API credentials</span> make <code class="text-neon">/__cms</code> fail closed for legacy rows without a row secret; the global fallback is never accepted inbound.</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Apple identity verification</span> now checks the RS256 signature, JWK <code class="text-neon">kid</code>, issuer, audience, expiry, and OAuth nonce.</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Hostile-input hardening</span> rejects malformed or oversized plugin manifests and removes prototype-mutating keys from plugin config and stored lect JSON.</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Verification</span> completed with 535 tests, a clean TypeScript check, and zero known npm advisories in both production and complete dependency trees.</span></li>
+      </ul>
+      <p class="mt-6 text-sm text-amber-100/70">Remaining trust boundary: proxied plugin pages and approved plugin JavaScript run on the CMS origin. Install only audited plugins and grant the minimum assets and delegated scopes required.</p>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-16 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;16</h2>
+        <span class="font-mono text-xs text-slate-500">7 commits &middot; language administration, credit visibility and durable form protection</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Added a runtime language and translation administration surface, made plugin pricing and limits easier for every admin to inspect, and strengthened request consistency and duplicate-submit handling across the Worker.</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6479917</code><span><span class="text-slate-200 font-medium">Language and translation administration</span> adds <code class="text-neon">/admin/settings/languages</code> and <code class="text-neon">/admin/settings/translations</code> for managing locales, fallback order, content/UI enablement, and database-backed translation overrides. It also tightens admin and Plugin API authorization checks.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5aefef7</code><span><span class="text-slate-200 font-medium">Credit summary</span> adds a read-only <code class="text-neon">/admin/settings/credits</code> overview of enabled plugin charges, effective prices and usage limits.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">78c568f</code><span><span class="text-slate-200 font-medium">Limits at a glance</span> expands that summary with effective quota limits and scopes, and lets all signed-in admins view it while showing configuration links only to plugin managers.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4c33c6b</code><span><span class="text-slate-200 font-medium">Durable duplicate-submit protection</span> moves single-use <code class="text-neon">_cms_once</code> form-token claims from D1 to sharded Durable Objects, serializing matching submissions without D1 contention and retaining safe retry release behavior.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5a976da</code><span><span class="text-slate-200 font-medium">Consistent D1 request sessions</span> starts each Worker request, queue job and scheduled task on a primary D1 session so later reads can observe earlier writes while safely using current replicas.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2eeaaf4</code><span><span class="text-slate-200 font-medium">Simpler fresh installs</span> folds the migration history into complete initial private and published schemas, making a new 0xCMS database setup a single baseline step.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0824f92</code><span><span class="text-slate-200 font-medium">Plugin registration guidance</span> refreshes runtime plugin registration configuration and documentation, including the distinct inbound and outbound secret boundaries.</span></li>
+      </ul>
+    </section>
+
     <!-- ───────────────────────── 2026-07-16 ───────────────────────── -->
     <section class="mb-16">
       <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
@@ -1125,7 +1830,7 @@
     <!-- footer note -->
     <div class="glass rounded-xl p-5 text-center">
         <p class="font-mono text-xs text-slate-500">
-          Generated from the 0xCMS Worker commit log &middot; last updated 2026&#8209;07&#8209;14
+          Generated from the 0xCMS Worker commit log &middot; last updated 2026&#8209;07&#8209;26
         </p>
 
     </div>

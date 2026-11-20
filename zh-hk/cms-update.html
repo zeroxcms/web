@@ -120,6 +120,711 @@
       </p>
     </div>
 
+    <!-- ───────────────────────── 2026-11-19 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-19</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">有範圍的頁面存取與更精簡的後台</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a1e8d7e<br>640bb3f<br>6a7d52b</code><span><span class="text-slate-200 font-medium">有範圍的頁面擁有權及存取</span> 新增逐頁擁有權及存取 policy，並存放在 <code>lect</code> 之外，因此還原內容時不會暗中還原權限。存取畫面現可在輸入時尋找 active user、支援轉移擁有權，並記錄此儲存邊界。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6339eb5<br>bf3e5ef<br>2038a0e<br>974a879<br>8d2d51b</code><span><span class="text-slate-200 font-medium">每個畫面都更專注地編輯</span> 排程、標籤及版本歷史預設更簡潔；修正頁面存取及流動裝置的刪除 control；只有 weight 變更後才顯示儲存 action，profile 及流動工具列亦採用精簡的 icon-first action。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d9c7beb<br>9a91475<br>7687d27<br>092f212</code><span><span class="text-slate-200 font-medium">更快捷清晰的內容設定</span> 新建 taxonomy、page type 及 block type 時，slug 會跟隨 name 直到手動修改；CMS tag 可搜尋；config-defined taxonomy 會清楚說明為唯讀；setup 亦會詢問預設頁面時區。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">00a0297<br>0933164<br>d1c39cc<br>303b409</code><span><span class="text-slate-200 font-medium">更精緻的系統呈現</span> System Settings 支援上載及預覽 SVG icon sprite，只在 Verbose mode 顯示說明文字，並會在 CMS loading screen 前套用已儲存的 theme。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3dfe6a1<br>07abc20<br>a15ffb5<br>0bc7458</code><span><span class="text-slate-200 font-medium">更精簡、隔離更清晰的 Worker</span> 把內嵌後台 view 及共用 feature 行為移至各自擁有的 module，lazy-load Liquid、Handlebars 及 EJS section，並把中文搜尋表作為 view asset 載入，在不改變 CMS 工作流程下減少 bundle 工作量。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-18 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-18</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">模組化發佈與更安全的設定</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">411fc4e</code><span><span class="text-slate-200 font-medium">可選的發佈功能</span> 發佈現已移至可獨立選用的 <code>publish</code> feature。不需要公開 projection 的 profile 可略去其 routes、views 和 schema；已啟用的安裝則保留 D1、R2 和 plugin 發佈目標，以及發佈狀態和 pull 工作流程。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4ae2d97</code><span><span class="text-slate-200 font-medium">首位 administrator 設定</span> setup 現可為已驗證的首個 OAuth identity 宣告精準對應的初始角色，讓新的 CMS 可即時管理，同時不會改動既有帳戶角色，亦不會信任未驗證的電郵 claim。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8ca6a56<br>a60a09d</code><span><span class="text-slate-200 font-medium">更可靠的本機營運</span> standalone workerd 現會以 atomic 方式寫入生成的 <code>config.capnp</code>；後台 asset tooling 亦已拆分為獨立 npm workspace，方便更清晰地管理及建立。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">be2f0a5<br>bf6f2f3<br>ee6a87e</code><span><span class="text-slate-200 font-medium">更清晰的專案結構指引</span> 新增並改良 folder-structure 參考文件，讓 contributor 更快找到 CMS source、generated output、assets 及營運 tooling。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-17 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-17</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">彈性的 PLUGIN VIEW</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b04480a</code><span><span class="text-slate-200 font-medium">可設定的 plugin view 來源</span> plugin 的靜態 Liquid 和 JSON view 現可從 plugin Worker、私有 R2 cache 或 self-hosted 本機檔案載入。Browser URL、authorization 和 audit 一律留在 CMS origin；dynamic data 和 actions 仍會送往 plugin，而缺少或不安全的來源會安全地 fallback 至 plugin。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3d3f2c</code><span><span class="text-slate-200 font-medium">更安靜的檔案連結導覽</span> 開啟或下載檔案的連結不再觸發 app 內的導覽 loading indicator。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-15 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-15</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">可靠的 SESSION 與本機 WORKER 營運</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">de1a7d7<br>09e2f1b</code><span><span class="text-slate-200 font-medium">閱讀期間保持有效 session</span> 可見的後台頁面現會每五分鐘回報靜默閱讀活動，即使視窗未取得焦點亦然；隱藏的 tab 仍不會延長 idle deadline。完成 authentication 後，安全的 return 處理會還原至最後一個有效的 <code>/admin</code> 頁面。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">86e93c1<br>22771f6</code><span><span class="text-slate-200 font-medium">更有幫助的後台 chrome</span> 側欄新增顯示 contextual explanation 的控制項，並改良側欄及 sign-out 控制項，同時保持精簡版面。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ecdc4c3</code><span><span class="text-slate-200 font-medium">獨立的 workerd 選項</span> <code>server-workerd.mjs</code> 可準備私有的 <code>config.capnp</code>，並直接以 workerd 執行 CMS，支援本機 D1、R2、Durable Objects、Queues、views 及 loopback cron socket。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-14 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-14</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">帳戶控制與網絡存取</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1125532</code><span><span class="text-slate-200 font-medium">自行停用帳戶</span> 使用者現可在 <code>/admin/profile</code> 永久停用自己的帳戶；CMS 會撤銷 session、停用已連結的 sign-in identity、清除 auth cookie，並寫入 audit evidence。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">59f44be<br>7a775ff</code><span><span class="text-slate-200 font-medium">角色 IP 存取政策</span> administrator 可為角色套用 IPv4/IPv6 literal 或 CIDR allowlist，並可按使用者設定豁免。OAuth sign-in、refresh 及受保護 request 必須符合每個受限制角色；政策變更會留下 audit，並防止目前 administrator 把自己鎖在系統外。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9d2f35f<br>702cd70<br>0737b20</code><span><span class="text-slate-200 font-medium">語言一致的 plugin 頁面及更緊湊的導覽</span> plugin 後台內容現會使用已登入使用者的語言設定；側欄 toggle 與 sign-out 控制項亦已整合及收緊。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-10 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-10</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">個人檔案身分與受信任協同編輯</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3a72bd8</code><span><span class="text-slate-200 font-medium">個人 profile 圖片</span> 使用者現可在 <code>/admin/profile</code> 上載圖片，或按名字及所選顏色產生 avatar。CMS 會驗證圖片輸入，將 avatar 儲存為 data URL，並把每次 profile 修改記錄為 audit evidence。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">967bda3</code><span><span class="text-slate-200 font-medium">由 plugin 支援的協作者存取</span> plugin 只可為其擁有的 page type 證明使用者可加入即時編輯。CMS 會在開啟 <code>PageSyncDO</code> 前驗證已簽署的使用者、plugin 擁有權、目前的 <code>content:write</code> 權限及短期的一次性 grant；一般 host permission 維持不變。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3756809</code><span><span class="text-slate-200 font-medium">已更新 release build metadata</span> 為此 Worker revision 更新生成的 build information。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-08 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-08</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">更清晰的存取控制與插件設定</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5a5737f</code><span><span class="text-slate-200 font-medium">可採取行動的權限拒絕訊息</span> 已登入使用者的受保護 HTML 或 JSON request 被拒絕時，現會看到所需的確切 permission 或可接受的 alternatives。匿名 request 仍會先經 authentication 處理，絕不洩露 capability 詳情。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9c4ac18</code><span><span class="text-slate-200 font-medium">更穩健的 plugin tenant-variable 載入</span> Plugin manager 在 connect 或 secret rotation 後會把暫時性的 tenant-config response 視為等待中，輪詢經驗證的設定 endpoint 直至 values 可用；讀取會保留 audit 記錄，而 tenant-variable values 不會寫入 CMS D1。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-07 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-07</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">後台與導覽修飾</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">274f128<br>aebc56c</code><span><span class="text-slate-200 font-medium">更平穩、不改版面的導覽回饋</span> download 及帶有 <code>target</code> 的連結不再顯示 loading bar；busy button 顯示 spinner 時亦會保留原有大小、文字對齊及 icon 間距。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1b47414<br>c01eda6</code><span><span class="text-slate-200 font-medium">更完善的 busy button 與可靠的 System Settings</span> 沒有 icon 的 button 現會加入 inline spinner 而不移動文字；System Settings 則會從已組裝的 view path 尋找 sidebar-link snippet，兩個可設定的導覽群組均能正確顯示。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-06 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-06</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SAFER RICH TEXT &amp; COLLABORATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">804491b<br>20129f7<br>d1d8bbe<br>a37e8ef</code><span><span class="text-slate-200 font-medium">更安全的 rich-text 預覽及 client 更新</span> 已儲存或由協作者提供的 rich-text 預覽 HTML 現會先經 DOMPurify 處理，同時保留原來編寫的 source HTML。後續 CodeQL 修正亦收緊 DOM 寫入及生成的 asset/build 處理，不改變 editor 支援的工作流程。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1d1fa6c</code><span><span class="text-slate-200 font-medium">外部圖片預覽已還原</span> 保留安全的 <code>http</code>/<code>https</code>/<code>blob</code> protocol allowlist，並讓外部 image URL 可直接顯示；已登記的同源 <code>/media/...</code> 物件仍會使用受保護的 preview route。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b65298a</code><span><span class="text-slate-200 font-medium">可靠的協作者 presence</span> editor 的 presence state 改用 <code>Map</code>，避免 object key 的邊界情況，同時保留即時協作者更新。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a0edf06</code><span><span class="text-slate-200 font-medium">公開本機 self-hosting 設定</span> 加入 <code>npm run setup -- --local</code> 及 Miniflare <code>server.mjs</code> public-origin mode，讓 reverse proxy 或 Cloudflare Tunnel 可維持 HTTPS、canonical-origin、<code>__Host-</code> cookie、Origin check 及 client-IP 假設。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-05 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-05</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">VALIDATED PLUGIN COLLABORATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">72aeff3</code><span><span class="text-slate-200 font-medium">plugin detail view 的協同編輯</span> bespoke plugin screen 現可選擇接入 page editor 的 presence 及 field synchronization，但只適用於已驗證、由該 plugin 擁有的 page type，以及持有 <code>content:write</code> 的檢視者。host 提供身分及 page context；plugin 偽造的 presence 會被忽略。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">de04a0c</code><span><span class="text-slate-200 font-medium">更精確的 plugin list batch</span> 已驗證的 plugin 現可按 ID 取用已核准的 list-batch query，並以 range filter 收窄結果，同時維持既有有上限、已宣告的 query contract。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-04 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-04</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">RETENTION, EVIDENCE &amp; DEPLOYMENT RELIABILITY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">883df7c<br>e882916<br>c58dd4d<br>c8ddc82</code><span><span class="text-slate-200 font-medium">完整的 plugin 修改證據</span> plugin 頁面建立、複製、刪除及 <code>/__cms/tags/ensure</code> 現會產生耐久、受 transaction guard 保護的 audit event，與既有的更新證據看齊，不再遺漏 contributor action。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">50aa0b4</code><span><span class="text-slate-200 font-medium">私隱保留與 legal hold</span> 已清除的 submission 不會再被 ingest 回來，確認 purge 後會移除其已發佈來源；新增有 audit 的 record hold，可阻止明確及級聯 purge。回收筒及已完成 job 的 retention 預設為關閉。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b18e9fb</code><span><span class="text-slate-200 font-medium">可審核的事故跟進</span> 被標記的 audit signal 最多每日傳送一次，系統會記錄 review outcome 及 case reference，並連同已記錄的 response plan 和演練報告逾期 review。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b431a21<br>d4a6035</code><span><span class="text-slate-200 font-medium">可靠的 page-tag link</span> <code>page_tags</code> 及 <code>trash_page_tags</code> 寫入現會指定 ID，因此 bulk tag、發佈、回收筒及還原不會因同一秒的 ID collision 而暗中遺失 link。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">90f06be<br>9271361<br>fccc861<br>2b5bf9e<br>b62a662</code><span><span class="text-slate-200 font-medium">更安靜的 ingest 與更安全的 release</span> submission ingest 完成後會把 cursor 留在末端，讓閒置 cron tick 不作讀寫；setup 和 Workers Builds 則採用不會覆寫 clone 設定的 config，並在已驗證的 release gate 下支援首次 deploy。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-03 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-03</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN ASSURANCE &amp; OPERATIONAL RESILIENCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1517d0e<br>e04957b<br>cb77dcd<br>4cc92b7<br>06f5676</code><span><span class="text-slate-200 font-medium">可審核的插件管理</span> 會把註冊、設定、身分／能力核准、定價、自動身分、state lifecycle 變更及 sequence 推進記錄為耐久證據。插件導覽項目現可要求已宣告的插件權限，而 Audit Log 連結則要求 <code>audit:read</code>。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8c1e660</code><span><span class="text-slate-200 font-medium">可靠的插件提交</span> 修正結構化 <code>lect</code> normalization，讓插件提交的內容能保留預期的值。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">11b3777</code><span><span class="text-slate-200 font-medium">耐久的 plugin 頁面更新</span> 會把 contributor 的頁面更新記錄為受 transaction guard 保護的 evidence，補齊 write-back mutation path 的 audit trail。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2b2aa23<br>9641381<br>eca78e6<br>f21a6b1</code><span><span class="text-slate-200 font-medium">Release、供應鏈與復原保證</span> 加入 upgrade／rollback 及 export／restore drill、附自動 inventory check 的資產及供應商 register，以及 disruption test；D1 發生 outage 時，依賴 D1 的後台及媒體操作會被拒絕，不會 fail open。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2b89927</code><span><span class="text-slate-200 font-medium">更嚴謹的身分評估</span> 透過聚焦的 identity-assurance coverage，驗證 JWT algorithm 及 token-type 檢查、即時套用的權限變更、帳戶移除，以及 JWT secret rotation。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-02 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-02</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DURABLE MUTATION EVIDENCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0837bd7<br>38aa132</code><span><span class="text-slate-200 font-medium">綁定版本的分類證據</span> 會以生效中的 policy version 記錄 classification 及 access-policy 修改。系統會持久保存並重新檢查 classification generation，避免 policy 變更後仍以過時政策為新寫入的 event 歸因。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3c4ad8<br>5656af1<br>de0d298</code><span><span class="text-slate-200 font-medium">可審核的身分及權限決定</span> OAuth 帳戶／連結／profile 修改及 session lifecycle 現有耐久證據；系統會記錄具名的 host authentication denial，並在角色及使用者修改中重新核實受委派管理員目前的權限。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2c385b7<br>714b8a8<br>45cf496</code><span><span class="text-slate-200 font-medium">有證據支持的內容管理</span> draft 編輯、歷史變更、頁面重排、有上限的 bulk action 及 taxonomy/tag 修改，均會綁定至受 transaction guard 保護的 audit evidence。檢查失敗時會拒絕修改，避免出現無法交代的變更。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-01 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-01</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PRIVACY, SESSION CONTROL &amp; RELEASE ASSURANCE</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">537870c</code><span><span class="text-slate-200 font-medium">伺服器端 PII 資料遮蔽</span> 除非檢視者持有 <code>pii:reveal</code>，否則姓名、電郵地址、電話號碼及聯絡人清單值會在離開 Worker 前遮蔽。已獲授權的明文存取仍可供 audit，而瀏覽器上的切換功能現在只為已獲授權的檢視者提供便利。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5db2885</code><span><span class="text-slate-200 font-medium">閒置 session 終止</span> 除既有的 refresh 及絕對時限外，session 如未能在 <code>SESSION_IDLE_TTL</code> 內刷新（預設八小時）便會失效。無效設定會安全地使用 fallback；受規管部署必須明確設定可用的閒置時限政策。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f4f5a63<br>98f950b</code><span><span class="text-slate-200 font-medium">Release verification 責任歸屬</span> 加入 CI verification、dependency 及 CodeQL scanning，並規定 review ownership。範例 publish-plugin tests 現跟隨 plugin 存放而非留在 CMS host，讓每個 test suite 與其驗證的程式碼放在一起。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-30 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-30</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">REGULATED-DATA CONTROLS &amp; AUDIT REVIEW</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">52bc79b<br>aaaa908<br>4ac2128<br>cde4702<br>ac27e68<br>e68fd29</code><span><span class="text-slate-200 font-medium">分類 audit trail 與檢閱</span> 記錄驗證、敏感資料讀取、受規管寫入及關鍵 CMS 動作，並按 container 分類。可選的 <code>/admin/audit</code> reader 提供政策管理及檢閱訊號；可把 hash-chain 封存的 gzip NDJSON segment 寫入 R2，且只會在 seal 成功後按 retention 清理。<code>npm run setup</code> 可建立 archive bucket。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">055a467<br>2e49890</code><span><span class="text-slate-200 font-medium">Fail-closed 發佈封鎖</span> 拒絕發佈被分類為 <code>phi</code> 的頁面，包括帶有受規管 taxonomy 關聯的頁面；Plugin API 及 batch path 同樣受保護。如分類或所需的 containment write 不可用，系統會拒絕披露而非猜測為安全。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2e6965e</code><span><span class="text-slate-200 font-medium">封鎖受規管媒體公開存取</span> 防止被分類為 <code>phi</code> 的 R2 prefix 經公開 <code>/media/...</code> 或 <code>/media-preview/...</code> URL 提供，即使 edge cache 已有內容亦然。經刻意授權的職員要透過帶 audit、<code>no-store</code> 的 <code>/admin/media/...</code> route，並持有 <code>media:regulated</code> 才可存取。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-29 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-29</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN PERMISSIONS &amp; PROFILE POLISH</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f9719a3</code><span><span class="text-slate-200 font-medium">按角色範圍轉送的 plugin 權限</span> 會透過 <code>x-cms-user.permissions</code>，只轉送每個 plugin 已宣告、且目前登入使用者獲授的權限，涵蓋經代理的後台頁面、自訂 view 及背景工作。非 admin 角色現在可使用已獲授的 plugin capability，而不會洩露 host 權限；administrator 則會取得該 plugin 宣告的全部權限。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6559ce6</code><span><span class="text-slate-200 font-medium">可編輯的顯示名稱</span> 在 <code>/admin/profile</code> 加入經驗證的顯示名稱表單，變更會寫入 audit log；使用者日後以 OAuth 登入時，系統亦會保留其自選名稱。只有名稱為空白的帳戶才會由 provider 資料填入。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">37acb1b<br>fe142ac</code><span><span class="text-slate-200 font-medium">Viewer 與角色標籤修正</span> 讓 viewer 註冊後可正確載入已翻譯的安全 dashboard 和個人檔案，並在未設定 translation key 時可靠地顯示自訂角色標籤。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">defc4aa</code><span><span class="text-slate-200 font-medium">Tablet 側欄版面</span> 後台側欄的 header 和 footer 不會再被壓縮，控制項亦可整齊換行，避免 tablet 尺寸螢幕上的導覽被裁切。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-28 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-28</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PLUGIN API &amp; ADMIN CUSTOMIZATION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9775b3e</code><span><span class="text-slate-200 font-medium">Plugin sequence 與頁面篩選</span> 在 <code>/__cms/sequences/:key</code> 新增由 host 管理的 atomic counter，用於不會碰撞的文件編號；<code>GET /__cms/pages</code> 亦加入頂層 <code>lect</code> scalar 及包含端點的 range 篩選。Sequence state 按已驗證的 plugin 隔離、會保留於重新註冊後，並會隨已核准的 identity re-pin 移動。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b2c058a</code><span><span class="text-slate-200 font-medium">一次過核准所請求的頁面類型</span> Plugin management 新增一項操作，可一併核准所有尚待處理、由 <code>readTypes</code>、<code>writeTypes</code> 及 blueprint 宣告的頁面類型 scope，同時保留既有的核准 audit attribution。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">613860f</code><span><span class="text-slate-200 font-medium">本地化側欄標籤</span> 管理員現可從 System settings，按每種已啟用的 UI language 覆寫內建、Settings 及 plugin 的側欄標籤。留空會保留原有翻譯標籤，而儲存的標籤會受長度限制及驗證。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0e1008c<br>2410f81</code><span><span class="text-slate-200 font-medium">工具鏈維護</span> 更新 Worker、Hono、Yjs、Wrangler、TypeScript 及 Vitest dependencies，包括目前的 Cloudflare Vitest plugin 與 audit fixes。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-24 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-24</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">OAUTH SIGN-IN</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">1d71a5a</code><span><span class="text-slate-200 font-medium">已連結身分的穩定登入</span> 即使 OAuth provider 回傳的電郵現已被另一個 CMS 帳戶使用，現有已連結的 OAuth 身分仍可登入。已連結帳戶會保留原有電郵及擁有權，profile 名稱及 avatar 仍可更新；系統不會合併帳戶，亦不會錯誤顯示 <code>email_in_use</code> 登入失敗。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-10-23 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-10-23</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">CREDITS VISIBILITY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dc35dc2</code><span><span class="text-slate-200 font-medium">可設定的 Credits 顯示</span> System settings 新增選項，可顯示或隱藏可選用的 Credits feature。隱藏後會由後台 UI 移除 credit wallet、panel、summary 及 plugin credit 管理連結；餘額、定價、扣賬及 plugin integrations 則維持原有運作。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-09-16 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-09-16</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">BUILD INFO</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">35899e0</code><span><span class="text-slate-200 font-medium">顯示部署 revision</span> 在登入 view 加入由系統產生、可公開顯示的簡短 Git revision，讓管理員登入前即可辨認確實的 Worker build。<code>npm run build</code> 現會從 <code>WORKERS_CI_COMMIT_SHA</code>、目前 checkout 的 commit 或兩者皆不可用時的 <code>dev</code> 建立 <code>src/generated/build-info.ts</code>。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-09-08 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-09-08</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SECURITY HARDENING</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">可撤銷的存取 session</span> 會把每個 access token 綁定到有效 session 及目前使用者角色，因此登出、刪除帳戶或調低角色權限會即時生效。Refresh session 現設有七日滾動期限及 30 日絕對期限。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">公開媒體與 plugin 檔案隔離</span> 規定兩條公開媒體 route 均須有 <code>media_files</code> 登記才會提供物件；即使 key 與公開媒體重疊，plugin API 檔案仍保持私有。授權檢查會在 thumbnail cache lookup 前執行。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">由 host 核准的 plugin 能力</span> 將具體 blueprint 存取、trusted plugin UI 及 plugin file prefix 交由 administrator 決定。除非明確核准 trusted UI，新舊 plugin 一律預設 sandboxed UI。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c2d27ac</code><span><span class="text-slate-200 font-medium">更安全的即時編輯及 request 處理</span> WebSocket 必須有完全相符的 Origin 及有效 session，會重新檢查 idle socket，並為 request、upload、plugin file、state、asset 和 network fetch 設定上限。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-24 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;24</h2>
+        <span class="font-mono text-xs text-slate-500">5 個 commits &middot; 更安全的 viewer 啟用流程及執行時外觀控制</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">新帳戶現會以最小權限的 viewer 身分建立；管理員則可用已儲存的主色及系統字體 stack 個人化 CMS 介面。Viewer 登入後的頁面及 credit 個人檔案流程亦獲針對性的可用性修正。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ea01114</code><span><span class="text-slate-200 font-medium">最小權限的 viewer dashboard</span> 每個新 OAuth 帳戶不論 provider 的 role claim，都會建立為 <code class="text-neon">viewer</code>。已登入 viewer 可載入 <code class="text-neon">/admin</code>、個人檔案及已驗證的 view assets，但內容及修改 route 仍受 capability 保護。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9799a53</code><span><span class="text-slate-200 font-medium">已翻譯的 viewer 登入後頁面</span> Viewer dashboard 的字串現經 client-view translation catalogue 處理，歡迎、私隱及 app 指引文字會跟隨所選 UI locale。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">85a4918</code><span><span class="text-slate-200 font-medium">Viewer 狀態 icon</span> 加入 viewer dashboard 所用而原先遺漏的 <code class="text-neon">lock-closed</code> SVG symbol。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c50a022</code><span><span class="text-slate-200 font-medium">零餘額 credit 個人檔案</span> 使用者沒有 credit 餘額時，wallet 轉帳及捐贈至 shared pool 的控制項會隱藏，避免顯示無法成功的操作。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">323b1e5</code><span><span class="text-slate-200 font-medium">執行時字體及主色設定</span> System settings 新增經驗證的主色及字體選項。已儲存的外觀會透過 CSS variables 為後台強調狀態及登入頁換色，包含可讀的前景墨色與深色／淺色調色階，毋須重新部署。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-23 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;23</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 保留新安裝的 plugin 存取權</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">新的 CMS 安裝現會在整合後的 baseline migration 建立 role permissions 時，保留既有的 plugin 後台存取模式。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4ae1cfb</code><span><span class="text-slate-200 font-medium">Plugin 存取 baseline migration</span> 為已擁有 plugin-defined permission 的角色加入可重複執行的 <code class="text-neon">plugin:access</code> 授權，與既有安裝使用的 migration 一致；新 database 沒有 plugin permission 時則不會產生變更。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-22 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;22</h2>
+        <span class="font-mono text-xs text-slate-500">3 個 commits &middot; 更安全的 plugin 身分、更可擴展的批量操作及簡化 Apple 設定</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin 平台現在會把每個 manifest 身分釘選至已註冊的 Worker，並把 plugin 自訂權限限制在該身分的 namespace。批量發佈及取消發佈以有上限的 set-based batch 取代逐頁資料庫及 target 操作；setup wizard 現亦可建立並上載 Apple 會輪換的 client-secret JWT。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">28bf7fe</code><span><span class="text-slate-200 font-medium">釘選 plugin 身分及 namespaced 權限</span> 首次使用時會把 manifest ID 綁定到單一 registry row；重複或已變更的身分會被拒絕，直至 administrator 重新核准，而核准改名後原有 capability approval 會被撤銷。Plugin 權限必須使用該 plugin 的 <code class="text-neon">&lt;manifest-id&gt;:&lt;capability&gt;</code> namespace；非 admin 存取 plugin 頁面時，亦必須具備 CMS 端的 <code class="text-neon">plugin:access</code> 權限。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2853f8e</code><span><span class="text-slate-200 font-medium">Set-based 批量發佈</span> 批量發佈及取消發佈會以 batch 處理 submission-mirror 檢查、D1 發佈寫入、tag catalogue 及 publish target 工作。這會避免舊有的 N+1 request pattern，讓較大的有上限操作範圍仍可符合 Worker 及 D1 的 subrequest limit。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b0156d3</code><span><span class="text-slate-200 font-medium">Apple setup 會建立 client secret</span> 啟用 Apple 時，<code class="text-neon">npm run setup</code> 現會建立 ES256 JWT，驗證下載的 <code class="text-neon">.p8</code> key 及 ID，並會在可行時從 <code class="text-neon">AuthKey_&lt;key-id&gt;.p8</code> 推斷 key ID。獨立產生器仍可用於 Apple 六個月期限前的 renewal。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-16 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;16</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 更可靠的 plugin 更新及類型 slug</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">D1 update trigger 執行後，plugin 的頁面儲存現在會可靠地回報成功；runtime page 及 block type 的 slug 亦可保留底線，讓整合用識別碼更清晰。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8b91af0</code><span><span class="text-slate-200 font-medium">可靠的 plugin 頁面更新</span> <code class="text-neon">PUT /__cms/pages/:id</code> 現在只會把零行寫入視為 version conflict，避免 D1 trigger 或 index write 已成功儲存頁面後仍錯誤回傳 <code class="text-neon">409</code>。Runtime type normaliser 亦會保留 page 及 block type slug 內的 <code class="text-neon">_</code>。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-14 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;14</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 重排後即時顯示已發佈 weight 狀態</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">重新排序頁面列表後，系統會即時更新每個受影響頁面的草稿 weight，並立即顯示它是否與已發佈頁面不同，讓 editor 不用離開列表也可發佈新的次序。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a3e4f6b</code><span><span class="text-slate-200 font-medium">已發佈 weight 同步提示</span> 會回傳目前可見重排範圍的最終 weight、毋須重載 dashboard 即可更新控制項，並在草稿 weight 與已發佈值不同時顯示原有的發佈同步 action。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-13 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;13</h2>
+        <span class="font-mono text-xs text-slate-500">2 個 commits &middot; 拖曳排序頁面及導覽</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Editor 現可直接在單一頁面類型的 dashboard 列表排列頁面；管理員亦可拖曳排序主要及 Settings 側欄連結。兩個流程都保留精確的 weight 控制，方便微調。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">231c688</code><span><span class="text-slate-200 font-medium">安全的頁面列表重排</span> 為未套用狀態篩選的單一頁面類型列表加入僅限拖曳手柄的 drag-and-drop。Server 會驗證所見範圍仍然是最新、把序列上限設為 5,000 頁、以保留手動調整空間的間隔重新編號，並記錄 audit event。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">31618e4</code><span><span class="text-slate-200 font-medium">可拖曳排序的側欄設定</span> 以可重用的拖曳控制取代設定表格，用於主要及 Settings 導覽項目，同時提供顯示狀態、icon 及 weight 設定，並保留 System 的防鎖死保護。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-12 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;12</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 支援頁面標題的批量取代</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">批量搜尋及取代現在會把頁面標題視為可編輯內容，讓一致的改名可在一次經檢閱的操作中，同時更新頁面名稱及相符的結構化欄位。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">73cb7f1</code><span><span class="text-slate-200 font-medium">頁面名稱批量取代</span> 會在取代預覽中加入 <code class="text-neon">page.name</code>，並與相符的 lect 文字一併更新。即使只改動名稱，頁面仍會保留版本歷史及 lifecycle update event。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-11 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;11</h2>
+        <span class="font-mono text-xs text-slate-500">5 個 commits &middot; 更安全的 viewer 存取、可檢閱文字取代及 Apple 登入</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">已登入的 viewer 現會進入安全的 dashboard，不再完全被 CMS shell 擋住。Editor 可在確認批量變更前，先預覽有上限的文字取代結果；Apple 亦已啟用為 production OAuth provider，並附有本機 client-secret 產生工具。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">138949f</code><span><span class="text-slate-200 font-medium">Viewer dashboard 及可預覽的批量取代</span> 讓沒有任何權限的已登入使用者可進入 <code class="text-neon">/admin</code> 及個人檔案，同時仍關閉所有受保護的 editor route。Advanced Search 新增 Search &amp; Replace 流程，確認前最多預覽 100 個頁面及 500 項改動，支援 selected 或 filtered scope，並重用有上限的 bulk-action path。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8005766</code><span><span class="text-slate-200 font-medium">啟用 Apple 登入</span> 把 <code class="text-neon">apple</code> 加入 <code class="text-neon">ENABLED_PROVIDERS</code>、設定 CMS Services ID，並提供 <code class="text-neon">npm run apple:client-secret</code>，以 team、key 及 Services ID 資料產生 Apple client-secret JWT。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-10 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;10</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 commits &middot; 更安全的插件與無衝突協同編輯</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">協同編輯現在會在字元層級合併並行的 rich text 變更；同時插件平台加入明確的瀏覽器信任邊界、由 host 管理的檔案儲存，以及由 operator 管理的 tenant 設定。唯讀角色亦不會再進入可編輯的頁面表單。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2fc061b</code><span><span class="text-slate-200 font-medium">Yjs CRDT 協同編輯及插件信任級別</span> 在 <code class="text-neon">PageSyncDO</code> 以逐欄 <code class="text-neon">Y.Text</code> document 取代整欄 richtext 衝突。插件現可宣告 <code class="text-neon">server-only</code>、<code class="text-neon">sandboxed-ui</code> 或 <code class="text-neon">trusted-ui</code>；sandboxed UI 在 opaque-origin iframe 內運行，而 server-only 插件不能提供 admin UI。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4eebc7e</code><span><span class="text-slate-200 font-medium">受範圍限制的插件檔案 API</span> 新增經驗證的 <code class="text-neon">/__cms/files</code>，讓插件存取 CMS R2 media bucket。插件必須宣告 path prefix，並由 administrator 核准；重疊的 prefix 會全域保留，list/read/write/delete 操作亦設有上限並使用 <code class="text-neon">no-store</code>。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3cf00a4</code><span><span class="text-slate-200 font-medium">Plugin manager 的 tenant variables</span> 讓 operator 可透過經驗證的插件設定 endpoint 檢視及更新 manifest 宣告的 tenant variables，值會限定於 canonical CMS tenant。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">06d80df</code><span><span class="text-slate-200 font-medium">唯讀編輯器 guard</span> 把沒有 <code class="text-neon">content:write</code> 的使用者，由 <code class="text-neon">/admin/pages/:id/edit</code> 轉至對應的 read view，保留原有 query string，亦不會在只供檢視的 session 載入協同編輯 assets。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-09 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;09</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 更安全的租戶專屬插件設定</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">插件現可宣告新連接 CMS tenant 時所需的部署變數。enrollment handshake 只會傳送變數名稱；插件 SDK 在一次性 ticket 兌換後才複製相符且非空白的值，讓每個 tenant 的設定保持隔離，同時不會在傳輸中暴露 secret。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">181003a</code><span><span class="text-slate-200 font-medium">經驗證的 tenant KV 變數</span> 為自動插件 enrollment 加入 manifest <code class="text-neon">tenantVars</code>/<code class="text-neon">tenant_vars</code> 支援。名稱必須是唯一的大寫 identifier，且不可與 SDK connection field 衝突；connection rotation 時既有的 tenant 專屬 override 會保留不變。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-08 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;08</h2>
+        <span class="font-mono text-xs text-slate-500">2 個 commits &middot; 更清晰的標籤同步及更快的外部內容載入</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Tags 畫面現在只會在確實同步成功或失敗時顯示發佈同步訊息，平常管理標籤時不再出現空白的狀態提示。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ea445da</code><span><span class="text-slate-200 font-medium">準確的同步狀態 banner</span> 令 Liquid tags view 可分辨空白 query value 與真正訊息，所以一般開啟頁面時不會誤顯示成功或錯誤 banner。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">008e974</code><span><span class="text-slate-200 font-medium">批量取得插件頁面資源</span> 新增經驗證的 <code class="text-neon">POST /__cms/pages/list-batch</code>，以一個 D1 batch 載入最多 20 個各自排序的頁面類型清單。插件可選擇按 tag taxonomy 為每個有上限的結果分組，並可包括未標記頁面，同時維持頁面類型存取及 request limit 的限制。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-07 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;07</h2>
+        <span class="font-mono text-xs text-slate-500">6 個 commits &middot; 更穩妥的批次索引管理及已發佈目錄</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">編輯者現在可從 dashboard 及進階搜尋，為多個頁面批次新增或移除索引。流程會尊重既有的頁面及索引記錄，只更新實際有變動的頁面，令處理大量內容時的分類管理更方便。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5c32545</code><span><span class="text-slate-200 font-medium">批次新增索引</span> 為已選頁面或已篩選結果加入 <code class="text-neon">Add tags</code> action，並按分類法分組顯示索引。系統會略過既有關聯、照常記錄 page-update lifecycle event，並沿用現有具上限的批次 action 路徑。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f7f66b4</code><span><span class="text-slate-200 font-medium">批次移除索引</span> 加入對應的 <code class="text-neon">Remove tags</code> action。沒有所選索引的頁面會安全略過；已變更頁面則會獲得正確的更新時間及 lifecycle notification。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a7a3c7c</code><span><span class="text-slate-200 font-medium">可靠的新索引表單</span> 如未填寫 slug，索引編輯器會自動產生可用 slug，避免建立索引時發生 server error。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">060e0ba</code><span><span class="text-slate-200 font-medium">刪除安全的索引變更</span> 批次移除進行期間，系統會確認所選索引記錄仍然存在，避免過時選擇影響頁面與索引的關聯。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">48ead8f</code><span><span class="text-slate-200 font-medium">已發佈標籤目錄</span> 現在會把完整 tag 記錄鏡像到 D1 及插件發佈目標，而不只同步頁面與 tag 的關聯。建立、編輯、重排、移動、刪除或改名 tag／taxonomy 時，公開讀取端亦會同步；Tags 後台另提供具上限的 <code class="text-neon">Sync published</code> backfill，供既有網站使用。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f6a48a4</code><span><span class="text-slate-200 font-medium">整合已發佈 migration</span> 把 published-tag schema 併入 baseline migration，令新的 published D1 安裝與目錄保持一致。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-05 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;05</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 CMS commits &middot; 可設定的預設語言及更清晰的後台回饋</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">語言設定現已成為一項一等的內容設定，CMS 可採用最切合網站的已啟用 locale，而非固定預設值。頁面工作區和 dashboard 亦加強了狀態、翻譯及發佈回饋；rich-text 欄位則更易閱讀和編輯。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">24737ff</code><span><span class="text-slate-200 font-medium">可設定的預設內容語言</span> 在 Languages 後台加入由 <code class="text-neon">content.default_language</code> 支援的選擇器。所選的已啟用 locale 會套用到內容設定、tag label 及後台 API，CMS 亦會防止它被停用或刪除。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">17e7ceb</code><span><span class="text-slate-200 font-medium">更易閱讀的頁面編輯</span> 改善 field label 版面，在頁面身分資料旁顯示目前 draft／live／scheduled／ended 狀態，提供安全的預設 field renderer，並為 <code class="text-neon">richtext/md</code> 加入即時字數和字元數。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">59213c2</code><span><span class="text-slate-200 font-medium">發佈狀態感知的頁面 weight</span> 清楚分隔 dashboard 的 weight 修改與 live 內容，當 live weight 與 draft 不同時發出提示，並提供明確的發佈路徑以同步兩者。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">32af684</code><span><span class="text-slate-200 font-medium">已翻譯的頁面列表及編輯器 chrome</span> 把頁面列表 heading、數量及 scheduled／ended 狀態文字本地化，並以目前 UI 語言顯示 editor title 和 save-and-publish control。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-04 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;04</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 commits &middot; 更從容、適應性更高的頁面編輯器</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">頁面編輯器現以頁面身分及當前工作為核心重新編排。Metadata、協作者和發佈 control 各有更清晰的位置；結構化內容亦可保持精簡，同時保留編輯和重排 control。配套 client renderer 會在 client-side render 後維持一致的行為。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9845567</code><span><span class="text-slate-200 font-medium">聚焦的編輯版面</span> 將頁面名稱、<code class="text-neon">slug</code> 及頁面類型放到更突出的層次，重新整理頁面設定的分組，並改善較小螢幕的 responsive 編輯器及 sidebar 細節。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7934d68</code><span><span class="text-slate-200 font-medium">精簡的發佈及協作 control</span> 為發佈時間表和 action 設立獨立的可摺疊 panel，把協作者管理放到頁面 attribution 旁邊，並讓編輯器的結構化欄位 copy/paste 工具隨時可用。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">a40b624</code><span><span class="text-slate-200 font-medium">記住狀態的結構化編輯器 section</span> item group 和個別 item 現可摺疊，並在 browser 按頁面保存開合狀態。client-rendered 路徑亦會提供穩定 key，讓動態 render 後保留相同體驗；顯示 flash 後亦會清理 URL。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b4741e7</code><span><span class="text-slate-200 font-medium">依賴項目維護</span> 更新專案鎖定的 dependencies，讓 Worker toolchain 保持最新。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-03 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;03</h2>
+        <span class="font-mono text-xs text-slate-500">5 個 commits &middot; 更穩健的頁面建立與可組合的後台 views</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin 建立頁面時現可穩妥處理較長的生成 <code class="text-neon">slug</code>；Liquid 後台 shell 亦加入更安全的 render 方式及可重用、由設定驅動的 page chrome。Core template 和共用 view section 已整合至 <code class="text-neon">src/core</code>，feature 擁有的畫面則保留在相應的可選能力旁邊。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5baecce</code><span><span class="text-slate-200 font-medium">長 slug 安全的衝突檢查</span> Plugin 建立頁面時，檢查生成 <code class="text-neon">slug</code> suffix 的方式由 <code class="text-neon">LIKE</code> 改為可利用索引的 lexical range。較長的標題，例如 shipment EDM subject，不會再超過 D1 的 pattern limit。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f79f605</code><span><span class="text-slate-200 font-medium">安全的 Liquid layout render</span> 驗證 layout syntax，並只在受信任的 render boundary 明確以 raw 輸出 <code class="text-neon">body</code>，同時提供標準的 header 及 layout content slot。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">664febb</code><span><span class="text-slate-200 font-medium">共用後台 page chrome</span> 新增可重用的 <code class="text-neon">page-header</code> 及 <code class="text-neon">form-actions</code> section，並在 core 和 feature view 中以 template 設定驅動 heading、back link 及 action。既能減少重複 markup，亦保留各畫面的 route-specific control。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c3f549</code><span><span class="text-slate-200 font-medium">Core template ownership</span> 把必備的 TypeScript template 由 <code class="text-neon">src/templates</code> 移至 <code class="text-neon">src/core/templates</code>，令 Worker 程式碼及 view assembly 的 core／feature 邊界更明確。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-08-02 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;08&#8209;02</h2>
+        <span class="font-mono text-xs text-slate-500">10 個 commits &middot; 對齊的內容 store 與可移除的後台 views</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">私有 CMS 與已發佈的 D1 資料庫現共用相同的頁面和 tag table 名稱；draft version 則由不可變的歷史記錄推導，而非依賴可變 pointer。後台 view tree 亦採用與 Worker 程式碼及 schema 相同的 core＋feature profile 邊界，因此關閉的能力不會再隨 bundle 帶出其畫面或翻譯。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">20fbcec</code><span><span class="text-slate-200 font-medium">對齊的 D1 頁面資料表</span> 把 CMS 及 published store 統一為 <code class="text-neon">pages</code> 和 <code class="text-neon">page_tags</code>，並為既有資料庫提供明確 migration scripts。Draft／admin 內容與 published reads 現由資料庫邊界區分，而非不同的資料表名稱。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3fb342b</code><span><span class="text-slate-200 font-medium">由歷史推導 active version</span> 移除 <code class="text-neon">draft_pages.current_page_version_id</code>；最新的不可變 <code class="text-neon">page_versions</code> 記錄會定義 active draft。相關 migration 亦移除 draft page 的 parent cascade，讓 child records 得到刻意處理。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c331c8a</code><span><span class="text-slate-200 font-medium">按 profile 組裝的後台 views</span> 把每個可選 feature 的 Liquid templates、browser assets 及 locale fragments 放回其程式碼旁邊，再只把已啟用的 views 組裝到 <code class="text-neon">dist/views</code>。Wrangler 現會在 deploy 前執行 build，避免 CI 或直接 deploy 時缺少生成的 assets。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3a080a6</code><span><span class="text-slate-200 font-medium">更精簡的後台 chrome</span> 加入側欄切換按鈕並改善 credit 餘額換行，讓 responsive 後台導覽保持緊湊，同時不會失去 controls。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-31 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;31</h2>
+        <span class="font-mono text-xs text-slate-500">2 個 commits &middot; 由 host 擁有的 plugin state</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin 現可保存只屬於某個 CMS 的連接資料或偏好，而毋須把這些由 host 擁有的資料放到 plugin Worker。新的 state contract 會把每個 CMS tenant 的記錄留在其自身的 D1 資料庫，並在 plugin 被正常解除註冊時一併移除。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b7bddfa</code><span><span class="text-slate-200 font-medium">由 host 擁有的 plugin state</span> 新增已驗證的 <code class="text-neon">GET</code>、<code class="text-neon">PUT</code> 及 <code class="text-neon">DELETE /__cms/state</code> endpoints，用於按呼叫方 manifest ID 命名空間劃分的不透明 JSON 值。Key、value 大小及每個 plugin 的項目數量均有限制；state 會隨 plugin 清理，且明確不應用作 secrets store。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c337f31</code><span><span class="text-slate-200 font-medium">State API 指引</span> 為 plugin 作者及 operator 記錄 <code class="text-neon">/__cms/state</code> routes、host 與 plugin 的資料擁有權、限制，以及安全處理未完成 migration 的方式。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-30 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;30</h2>
+        <span class="font-mono text-xs text-slate-500">5 個 commits &middot; 多貨幣收費及更穩健的 plugin enrollment</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Credit 現已成為可獨立選用的多貨幣 feature：operator 可用一般 credit 或 premium diamond 為動作定價，而無需讓 CMS core 依賴收費邏輯。當 tenant 在 KV 設定可用前已被快取，plugin enrollment 亦能順利復原。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">fd39484</code><span><span class="text-slate-200 font-medium">Diamond wallet</span> 在 credit 以外加入獨立的 <code class="text-neon">diamond</code> 貨幣。每種貨幣各有 user wallet、shared pool 及只追加的 ledger；以 diamond 定價的動作不能花費一般 credit，plugin 亦可宣告每項收費使用哪個 wallet。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6b3250b</code><span><span class="text-slate-200 font-medium">可移除的 credit engine</span> 把 currencies、billing contracts 及 credits 實作放到生成的 feature-service registry 後面。Profile 可獨立安裝 credits；未安裝時，定價動作會維持免費，core 亦不會 import billing。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">63034b6</code><span><span class="text-slate-200 font-medium">已快取 tenant 的復原</span> 當自動 enrollment 的 plugin tenant 快取記錄尚未有 KV 設定時，系統會重新連接它，operator 無需先手動清除快取即可完成 tenant 設定。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-26 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;26</h2>
+        <span class="font-mono text-xs text-slate-500">24 個 commits &middot; 可組合 feature profile 與更清晰的 core 架構</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">0xCMS 現以穩定的 core 與可獨立選用的 feature slice 組成。單一 profile 會生成 Worker registry 及全新安裝所需的 schema，而明確的 extension point 令可選的 plugin、發佈、後台與基礎設施不會變成隱藏的 core 依賴。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7c07f96</code><span><span class="text-slate-200 font-medium">生成 feature profile</span> 以 <code class="text-neon">cms.features.json</code> 作為已啟用 feature 的唯一來源。Build 會生成 registry 並組合 schema fragment，令全新部署只包含所選 feature 的程式碼和資料表。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3f2a6f2</code><span><span class="text-slate-200 font-medium">保障 dependency 的 profile</span> 當所選 feature 依賴已關閉的 feature 時會拒絕該 profile，不會留待部署在 runtime 才失敗。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">046137e</code><span><span class="text-slate-200 font-medium">core 與 feature 的邊界</span> 把共用 render、HTTP、authentication、Durable Objects 及 publishing 整理至 <code class="text-neon">src/core/</code>，feature slice 則透過 extension point 運作，不再反向 import。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">eba1701</code><span><span class="text-slate-200 font-medium">完整的平台 slice</span> 把 plugin platform 整合至 <code class="text-neon">src/features/plugins/</code>，與其他可選能力並列，並為 operator 和 contributor 記錄新的結構。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e5dac63</code><span><span class="text-slate-200 font-medium">更清晰的 runtime content types</span> 把資料庫管理的 content-type feature 改名為 <code class="text-neon">runtime-content-types</code>，並將生成的 registry 移到 <code class="text-neon">src/generated/</code>，清楚區分 build output 與可選 feature。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">60725ed</code><span><span class="text-slate-200 font-medium">可選的背景工作</span> 令 jobs slice 可獨立移除。安裝時，長時間 plugin 動作及 search 批量操作會使用耐久的 queue 工作；未安裝時，CMS 會安全地回退至有界的同步處理。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">47ca3c7</code><span><span class="text-slate-200 font-medium">配合 profile 的選單設定</span> 隱藏已由 build 排除的 feature 控制項，並保留其 sidebar 的已儲存狀態，因此日後重新啟用 feature 時不會意外令導覽維持關閉。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-25 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;25</h2>
+        <span class="font-mono text-xs text-slate-500">12 個 commits &middot; 可攜的 editor 值與簡化的 plugin tenant 設定</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Editor 現可在不同頁面或語言之間搬移整套結構化值，毋須逐項重建 form。支援的 multi-tenant plugin 亦可透過短暫、單次使用的 enrollment exchange 從 CMS 連接；同時平台把 schema 和 feature ownership 整理到界線清晰的 slice。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">8cf70b7</code><span><span class="text-slate-200 font-medium">複製及貼上 page fields</span> 為 structured editor 加入覆蓋所有 lect-encoded settings、content、blocks 及 items 的 clipboard。貼上時會套用目前語言、報告目標中沒有對應的 field、確認取代操作，並在 browser permission 不可用時提供手動 clipboard fallback。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">44a1bd1</code><span><span class="text-slate-200 font-medium">自動連接 plugin tenant</span> 宣告 <code class="text-neon">autoTenant</code> 的 plugin 可由 admin UI 完成 CMS tenant 設定。五分鐘有效、只存 hash 的單次 ticket 會綁定已註冊 HTTPS URL；只有 plugin 可透過 <code class="text-neon">/__cms/tenant/claim</code> 一次性兌換其 pairwise secret。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e4f4245</code><span><span class="text-slate-200 font-medium">由 feature 擁有的 schema fragment</span> Migration 會由各 feature 旁的 SQL fragment 組合而成，並有測試驗證每個支援的 profile 均可執行，以及移除 feature 後不會破壞其餘 Worker。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-23 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;23</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 commits &middot; 更豐富的欄位、拖曳排序及穩健的 plugin 本地化</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">結構化編輯器加入可重用的上載和評分欄位選項，item 次序亦可直接以拖曳手柄調整。Rich text 在標點符號及 CJK 文字旁的 inline 格式更可靠，而沒有 translation catalog 的 plugin 亦不再發出遺失 locale 的 request。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">708ae42</code><span><span class="text-slate-200 font-medium">可靠的 rich text 及拖曳排序</span> 在轉換 Markdown 時保留 word joiner，令 inline emphasis 在標點符號及 CJK 文字旁仍能維持正確。Client-rendered item group 現設有可存取的拖曳手柄，儲存前會更新既有的 weight 欄位。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">98e022e</code><span><span class="text-slate-200 font-medium">file、range 及 rating page fields</span> 新增可重用的 <code class="text-neon">file</code>、<code class="text-neon">range</code> 及 <code class="text-neon">rating</code> snippets。檔案會上載至 <code class="text-neon">/media/files/</code>；range 提供附標籤的離散選項；rating 提供可用鍵盤操作的星級選擇，並保留無 JavaScript fallback。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4922f52</code><span><span class="text-slate-200 font-medium">可選的 plugin nav locale</span> 令沒有選擇 <code class="text-neon">i18n</code> 的 plugin 保留 manifest label，不會再查詢不存在的 translation key。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5da8296</code><span><span class="text-slate-200 font-medium">按選擇要求 plugin locale</span> 把 manifest 的 <code class="text-neon">i18n</code> 設定傳入 plugin client view，只有提供 catalog 的 plugin 才會請求 locale JSON。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-22 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;22</h2>
+        <span class="font-mono text-xs text-slate-500">1 個 commit &middot; 更安全的本機 plugin 預覽</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">由本機 CMS 提供的 plugin 頁面現在可顯示本機開發 server 的圖片，同時不會放寬 production policy。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c4dde2b</code><span><span class="text-slate-200 font-medium">本機 plugin 圖片 CSP</span> 由目前 CMS URL 建立完整文件 plugin 的 <code class="text-neon">img-src</code> policy。只有在 <code class="text-neon">localhost</code> 或 <code class="text-neon">127.0.0.1</code> 提供 CMS 頁面時才容許 loopback HTTP 圖片；production 繼續使用較嚴格的 <code class="text-neon">'self' data: https:</code> policy。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-21 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;21</h2>
+        <span class="font-mono text-xs text-slate-500">2 個 commits &middot; 更快的媒體預覽及 dependency 維護</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">媒體選擇器現在可在 edge 產生精簡預覽，同時不會公開私有媒體 bucket。新路徑保留既有的安全行為，任何無法產生縮圖的情況都會可靠地提供原始檔案。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2c3bec6</code><span><span class="text-slate-200 font-medium">使用 Images binding 的媒體縮圖</span> 將 <code class="text-neon">/media-preview/*</code> 改為經 Cloudflare Images binding，從私有 R2 object 產生並快取 100×100 WebP cover 縮圖。若 binding 或 object 不存在、檔案並非圖片或過大，或解碼失敗，系統會安全地回退至原始 object，並保留 media security headers。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">46d92eb</code><span><span class="text-slate-200 font-medium">更新 dependency lock</span> 更新 <code class="text-neon">package-lock.json</code>，令已解析的 package set 保持最新。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-19 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;19</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 commits &middot; Markdown rich-text 編輯及 client build 維護</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">內容作者現在可在頁面編輯器使用更完整的 Markdown workflow。新的欄位會同步 rich text、Markdown 與已儲存的 HTML，而相關 client bundle 和 dependencies 亦已整理及記錄。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9f1548e</code><span><span class="text-slate-200 font-medium">Markdown rich-text 編輯器</span> 新增 <code class="text-neon">richtext/md</code> page field，提供同步的 rich-text、Markdown 及 HTML 模式。預設 page 和 block 的 body 欄位現已使用它，並附有 bundled client asset、已翻譯 controls，以及對過往 double-escaped HTML 的安全還原。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9cd2f10</code><span><span class="text-slate-200 font-medium">更清晰的 Markdown 編輯</span> 把深色 Markdown textarea 改用白色文字，提升對比度和可讀性。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">319f203</code><span><span class="text-slate-200 font-medium">記錄 client bundling</span> 記錄 rich-text browser code 的 esbuild pipeline，並更新 Worker tooling dependencies。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4a59337</code><span><span class="text-slate-200 font-medium">精簡內部 API surface</span> 移除未使用的 admin、role 和 publishing exports，不改變 runtime behaviour。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-18 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;18</h2>
+        <span class="font-mono text-xs text-slate-500">4 個 commits &middot; plugin 設定輔助、本地化欄位及整合 schema</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">Plugin operator 現可直接在 CMS 複製註冊 secret 和 tenant KV 連線資料，並會看見清晰的暫時成功提示。今次更新亦讓共用 page-field snippet 支援翻譯，並把 credit subscription 整合到 CMS 初始 schema。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b271f8e</code><span><span class="text-slate-200 font-medium">Tenant KV 設定輔助</span> 在每個 plugin 的 shared secret 旁加入可複製的 Tenant KV key/value，令 Worker 設定更快、更不易出錯。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">63a300f</code><span><span class="text-slate-200 font-medium">複製成功提示</span> 為 plugin form 的複製按鈕加入已本地化的 <em>Copied!</em> 狀態、Clipboard API 支援及 textarea fallback。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3c8ef68</code><span><span class="text-slate-200 font-medium">本地化 page-field snippet</span> 讓 text、email、number、textarea、picture、select 和 switch 欄位可從 i18n key 取得已翻譯的 label、placeholder 及 option label，同時保留純文字 fallback。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e297eaa</code><span><span class="text-slate-200 font-medium">整合 credit-subscription schema</span> 把 <code class="text-neon">credit_subscriptions</code> 併入 <code class="text-neon">0001_initial_schema.sql</code>，讓新的 CMS 安裝只需一個 baseline migration。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-17 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;17</h2>
+        <span class="font-mono text-xs text-slate-500">18 個 commits &middot; 週期 credit、本地化後台、批量 workflow 及部署加固</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">CMS 進一步成為更適合國際化和訂閱模式的平台：admin 可按選用語言和時區工作，plugin 可收取週期 credit，而由設定或 plugin 擁有的 page type 可安全擴展，毋須修改其基礎定義。這個版本亦收緊 Worker 的渲染及 request 邊界，並改善安裝流程。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6932e40</code><span><span class="text-slate-200 font-medium">週期 plugin credit 與類型擴展</span> 新增 <code class="text-neon">credit_subscriptions</code>、排程式預繳／後付 billing、ledger integration，以及 Plugin API subscription/usage endpoints。admin 亦可為設定或 plugin 定義的 page type 追加 blocks 和 taxonomies，同時保護其原有定義。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f77e725</code><span><span class="text-slate-200 font-medium">本地化 admin 及 timezone 設定</span> 以 database-backed locale overrides 本地化 admin UI，讓 system timezone 可設定，並在 admin、auth、profile 和 settings flows 一致保留選用 locale。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">25f30cc</code><span><span class="text-slate-200 font-medium">本地化 plugin management</span> 令 plugin assets、credits、limits 及 page-type management 同樣使用已翻譯的 admin 體驗。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0ab2945</code><span><span class="text-slate-200 font-medium">Profile language selector</span> 在 admin profile menu 加入精簡的語言控制，並在 return paths 和 logout 後保留 locale。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dfdc453</code><span><span class="text-slate-200 font-medium">更清晰的 editor 與 dashboard workflow</span> 改善 responsive dashboard/plugin actions 及 editor layouts，提供更清楚的已翻譯 controls 和 page-reference 行為。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">431709e</code><span><span class="text-slate-200 font-medium">可靠的 privacy controls</span> 令 privacy toggles 在可捲動的 admin tables 中保持正確位置，並把 recurring-credit migration coverage 移至現時 schema path。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">927432a</code><span><span class="text-slate-200 font-medium">更安全的 rendering 及 origin configuration</span> 加固 rendered 及 proxy plugin content，並把 canonical-origin enforcement 改為按部署需要選擇啟用。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9e78ac2</code><span><span class="text-slate-200 font-medium">Auth 及 SSRF 加固</span> 收緊 authentication 和 server-side request checks，並擴大 security regression coverage。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d00661a</code><span><span class="text-slate-200 font-medium">互動式 Cloudflare setup</span> 新增 installation script 引導設定 Cloudflare；<code class="text-neon">a6ba4e8</code>、<code class="text-neon">bc4498a</code> 和 <code class="text-neon">6b8c4dc</code> 則更新 dependencies、client rendering 和 migration-contract coverage。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f8407fe</code><span><span class="text-slate-200 font-medium">批量 dashboard 編輯及更完整翻譯工具</span> 新增可選取的頁面列和批量動作、page-type 篩選、可搜尋的 parent-tag picker，以及可對照內建 locale 值與 database override 的翻譯管理。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">bacbe74</code><span><span class="text-slate-200 font-medium">可靠的批量搜尋類型處理</span> dashboard 的批量進階搜尋會直接從 D1 解析 page type，包括已不在現行 blueprint 的類型；<code class="text-neon">6e4876b</code> 則本地化相關 confirmation dialog。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">31f2aa4</code><span><span class="text-slate-200 font-medium">更精簡的 trash 及 tag 動作</span> 把 page-type context 移入可點擊的 trash-list badge，並以可存取的 icon action 取代 tag table 的文字 edit link。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-16 · SECURITY REVIEW ───────────────────────── -->
+    <section class="mb-16 border border-amber-300/25 bg-amber-300/5 rounded-2xl p-7 sm:p-9">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;16 · 安全審查</h2>
+        <span class="font-mono text-xs text-amber-200/70">開放 host source 前加固</span>
+      </div>
+      <p class="text-slate-300 mb-6 leading-relaxed">
+        在公佈 host source 前，完成 authentication、authorization、plugins、structured input、response caching 及 dependencies 的程式碼層面審查。修正均有 regression tests；這是安全審查，不是認證，亦不能取代獨立 penetration test。
+      </p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">委派邊界</span> 阻止 user／role manager 授予或指派超出自己權限的能力；draft、search 及 trash 讀取亦要求合適 content capability。</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Plugin API 專屬憑證</span> 令沒有 row secret 的 legacy plugin 對 <code class="text-neon">/__cms</code> fail closed；全域 fallback 永不接受作 inbound authentication。</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">Apple 身分驗證</span> 現會檢查 RS256 signature、JWK <code class="text-neon">kid</code>、issuer、audience、expiry 及 OAuth nonce。</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">惡意輸入加固</span> 拒絕不合法或過大的 plugin manifest，並從 plugin config 及儲存的 lect JSON 移除可改動 prototype 的 keys。</span></li>
+        <li class="flex gap-3"><span class="text-mint shrink-0">✓</span><span><span class="text-slate-200 font-medium">驗證結果</span> 535 項 tests 通過、TypeScript check clean，production 及完整 dependency tree 均有 0 個已知 npm advisory。</span></li>
+      </ul>
+      <p class="mt-6 text-sm text-amber-100/70">剩餘信任邊界：代理的插件頁面及已核准的 plugin JavaScript 會在 CMS origin 執行。只安裝已審核插件，並只批出最低所需的 assets 及 delegated scopes。</p>
+    </section>
+
+    <!-- ───────────────────────── 2026-07-16 ───────────────────────── -->
+    <section class="mb-16">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
+        <h2 class="font-mono text-2xl font-bold text-white">2026&#8209;07&#8209;16</h2>
+        <span class="font-mono text-xs text-slate-500">7 個 commits &middot; 語言後台、credit 可見性及耐久表單保護</span>
+      </div>
+      <p class="text-slate-300 mb-8 leading-relaxed">新增可在執行時管理語言及翻譯的後台介面，讓所有 admin 更易檢視 plugin 價格和 limits，並加強 Worker 的請求一致性及重複提交防護。</p>
+      <ul class="space-y-3 text-sm text-slate-400">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6479917</code><span><span class="text-slate-200 font-medium">語言及翻譯管理</span> 新增 <code class="text-neon">/admin/settings/languages</code> 及 <code class="text-neon">/admin/settings/translations</code>，可管理 locales、fallback 次序、content/UI 啟用狀態，以及由資料庫支援的 translation overrides；同時收緊 admin 及 Plugin API 的 authorization checks。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5aefef7</code><span><span class="text-slate-200 font-medium">Credit summary</span> 新增唯讀的 <code class="text-neon">/admin/settings/credits</code> 總覽，顯示已啟用 plugin 的 charges、有效價格及 usage limits。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">78c568f</code><span><span class="text-slate-200 font-medium">一覽 limits</span> 在總覽加入有效 quota limits 及 scope；所有已登入 admin 都可查看，而設定連結只會向 plugin manager 顯示。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4c33c6b</code><span><span class="text-slate-200 font-medium">耐久的重複提交防護</span> 把單次使用 <code class="text-neon">_cms_once</code> form token 的 claim 由 D1 移至分片 Durable Objects，為相同提交作序列化而不造成 D1 contention，並保留安全 retry 的 release 行為。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5a976da</code><span><span class="text-slate-200 font-medium">一致的 D1 request session</span> 每個 Worker request、queue job 及 scheduled task 均由 primary D1 session 開始，使之後的 read 可看見之前的 write，同時安全使用足夠新的 replicas。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2eeaaf4</code><span><span class="text-slate-200 font-medium">簡化全新安裝</span> 將 migration history 合併為完整的初始 private 及 published schema，令新的 0xCMS database setup 只需一個 baseline step。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0824f92</code><span><span class="text-slate-200 font-medium">Plugin registration 指引</span> 更新 runtime plugin registration 的 configuration 及 documentation，包括 inbound 與 outbound secret 之間清晰的界線。</span></li>
+      </ul>
+    </section>
+
     <!-- ───────────────────────── 2026-07-16 ───────────────────────── -->
     <section class="mb-16">
       <div class="flex items-baseline justify-between flex-wrap gap-2 mb-6">
@@ -1106,7 +1811,7 @@
     <!-- footer note -->
     <div class="glass rounded-xl p-5 text-center">
         <p class="font-mono text-xs text-slate-500">
-          由 0xCMS Worker commit log 產生 &middot; 最後更新 2026&#8209;07&#8209;14
+          由 0xCMS Worker commit log 產生 &middot; 最後更新 2026&#8209;07&#8209;26
         </p>
 
     </div>

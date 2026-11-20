@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>0xCMS — Core API Specification</title>
+  <meta name="description" content="Function-by-function specification of the 0xCMS core: the Worker entry point (src/index.ts) and every module under src/core — extension points, feature registry, HTTP middleware, auth, database access, lect engine, rendering, publishing, and Durable Objects." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#05010f',
+            panel: '#0b0620',
+            neon: '#22d3ee',
+            plasma: '#a855f7',
+            mint: '#34d399',
+          },
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <style>
+    body { background-color: #05010f; }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .gradient-text {
+      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .glass {
+      background: rgba(15, 8, 36, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(168, 85, 247, 0.18);
+    }
+
+    ::selection { background: rgba(168, 85, 247, 0.45); color: #fff; }
+    html { scrollbar-color: #4c1d95 #05010f; }
+    html, body { overflow-x: hidden; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Function list ───────────────────────────────────── */
+    .fn {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.15rem 1.5rem;
+      padding: 0.6rem 0;
+      border-top: 1px solid rgba(168, 85, 247, 0.10);
+    }
+    @media (min-width: 900px) {
+      .fn { grid-template-columns: minmax(0, 23rem) 1fr; padding: 0.5rem 0; }
+    }
+    .fn:first-of-type { border-top: 0; }
+    .fn-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: rgba(34, 211, 238, 0.92);
+      overflow-wrap: anywhere;
+    }
+    .fn-desc { font-size: 0.855rem; line-height: 1.6; color: #94a3b8; }
+    .fn-desc em { color: #cbd5e1; font-style: normal; }
+    .fn-desc code {
+      font-size: 0.76rem;
+      color: rgba(52, 211, 153, 0.9);
+      background: rgba(52, 211, 153, 0.07);
+      padding: 0.02rem 0.28rem;
+      border-radius: 0.25rem;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.02rem 0.34rem;
+      border-radius: 0.28rem;
+      vertical-align: 1px;
+      margin-left: 0.35rem;
+      white-space: nowrap;
+    }
+    .t-int { background: rgba(148, 163, 184, 0.10); border: 1px solid rgba(148, 163, 184, 0.22); color: #94a3b8; }
+    .t-type { background: rgba(168, 85, 247, 0.10); border: 1px solid rgba(168, 85, 247, 0.28); color: #c4a4f5; }
+    .t-hook { background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.28); color: #6ee7b7; }
+    .t-const { background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.25); color: #fcd34d; }
+
+    .filecard { border: 1px solid rgba(168, 85, 247, 0.16); border-radius: 1rem; background: rgba(15, 8, 36, 0.5); }
+    .filepath {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      color: #fff;
+      font-weight: 700;
+    }
+    .filepath .dir { color: rgba(168, 85, 247, 0.75); font-weight: 400; }
+
+    .toc a { display: block; padding: 0.2rem 0; color: #64748b; transition: color .2s; }
+    .toc a:hover { color: #22d3ee; }
+    .toc a.active { color: #22d3ee; }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 0.4rem;
+      background: rgba(34, 211, 238, 0.06);
+      border: 1px solid rgba(34, 211, 238, 0.18);
+      color: rgba(34, 211, 238, 0.85);
+    }
+
+    .callout {
+      border-left: 2px solid rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.05);
+      padding: 0.75rem 1rem;
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.855rem;
+      line-height: 1.65;
+      color: #a5b4c4;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-300 antialiased overflow-x-hidden">
+
+<!-- ───────────────────────── NAV ───────────────────────── -->
+<header class="fixed top-0 inset-x-0 z-50 bg-void/80 backdrop-blur border-b border-plasma/15">
+  <nav class="max-w-[1600px] mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2.5 group">
+      <span class="relative grid place-items-center w-9 h-9 rounded-lg bg-gradient-to-br from-neon/20 to-plasma/20 border border-plasma/40">
+        <span class="font-mono font-bold text-neon text-sm">0x</span>
+      </span>
+      <span class="font-mono font-bold text-lg text-white tracking-tight">0x<span class="gradient-text">CMS</span></span>
+    </a>
+    <div class="hidden md:flex items-center gap-7 font-mono text-sm">
+      <a href="index.html#features" class="text-slate-400 hover:text-neon transition-colors">/overview</a>
+      <a href="features.html" class="text-slate-400 hover:text-neon transition-colors">/features</a>
+      <a href="spec.html" class="text-neon">/spec</a>
+      <a href="index.html#architecture" class="text-slate-400 hover:text-neon transition-colors">/architecture</a>
+    </div>
+  </nav>
+</header>
+
+<!-- ───────────────────────── HERO ───────────────────────── -->
+<section class="relative pt-28 pb-12 grid-bg">
+  <div class="glow-orb w-[36rem] h-[36rem] bg-plasma/40 -top-40 -left-32"></div>
+  <div class="glow-orb w-[30rem] h-[30rem] bg-neon/30 top-10 right-0"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-5 sm:px-8">
+    <p class="font-mono text-xs tracking-[0.25em] text-neon/70 uppercase mb-4">Core API Specification</p>
+    <h1 class="text-4xl sm:text-5xl font-bold text-white leading-tight max-w-4xl">
+      Every function in <span class="gradient-text">src/index.ts</span> and <span class="gradient-text">src/core</span>
+    </h1>
+    <p class="mt-5 max-w-3xl text-slate-400 leading-relaxed">
+      The core is what remains when every optional feature is dropped: the Worker entry point, the
+      extension points features plug into, and the ten subsystems below. Nothing here imports a
+      feature — the dependency only ever runs the other way, which is what makes a feature droppable.
+      Each entry below states what the function is <em class="text-slate-200 not-italic">for</em>, not
+      just what it returns.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-2.5">
+      <span class="chip">1 entry point</span>
+      <span class="chip">49 modules</span>
+      <span class="chip">~7,300 lines</span>
+      <span class="chip">308 entries</span>
+      <span class="chip">2 Durable Objects</span>
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-4 text-[0.7rem] font-mono text-slate-500">
+      <span><span class="tag t-int" style="margin-left:0">internal</span> module-private helper</span>
+      <span><span class="tag t-type" style="margin-left:0">type</span> contract, no runtime code</span>
+      <span><span class="tag t-hook" style="margin-left:0">ext</span> extension point a feature may fill</span>
+      <span><span class="tag t-const" style="margin-left:0">const</span> exported constant / table</span>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-[1600px] mx-auto px-5 sm:px-8 pb-24 flex gap-10">
+
+  <!-- ───────────────────────── TOC ───────────────────────── -->
+  <aside class="hidden xl:block w-56 shrink-0">
+    <nav class="toc sticky top-24 font-mono text-[0.78rem] leading-relaxed border-l border-plasma/20 pl-4">
+      <p class="text-slate-600 uppercase tracking-widest text-[0.62rem] mb-2">Contents</p>
+      <a href="#entry">index.ts</a>
+      <a href="#extensions">core/extensions</a>
+      <a href="#feature">core/feature</a>
+      <a href="#page-events">core/page-events</a>
+      <a href="#i18n">core/i18n</a>
+      <a href="#http">core/http</a>
+      <a href="#auth">core/auth</a>
+      <a href="#db">core/db</a>
+      <a href="#lect">core/db/lect</a>
+      <a href="#render">core/render</a>
+      <a href="#publish">core/publish</a>
+      <a href="#pages">core/pages</a>
+      <a href="#do">core/durable-objects</a>
+    </nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 space-y-16">
+
+    <!-- ═══════════════════════ ENTRY POINT ═══════════════════════ -->
+    <section id="entry" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">src/index.ts</h2>
+        <span class="text-xs font-mono text-slate-600">200 lines</span>
+      </div>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        The Worker entry point. Mounts the auth and admin routers, lets installed features contribute
+        public routers, and exports the three Cloudflare handlers (<code class="text-mint/80">fetch</code>,
+        <code class="text-mint/80">queue</code>, <code class="text-mint/80">scheduled</code>) plus both
+        Durable Object classes. The <code class="text-mint/80">queue</code> and
+        <code class="text-mint/80">scheduled</code> handlers are part of the entrypoint and cannot be
+        contributed by a feature, so they dispatch through extension points instead.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="filepath mb-1">index.ts</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">app.use('*', …) <span class="tag t-int">middleware</span></div>
+            <div class="fn-desc">The single global middleware, running four gates in order before any route sees the request: <em>(1)</em> refuses to serve at all if <code>JWT_SECRET</code> is missing or under 32 characters — a weak HMAC secret lets anyone forge an admin token, so serving is worse than failing (local dev only warns); <em>(2)</em> enforces the canonical host when <code>CANONICAL_ORIGIN</code> is set; <em>(3)</em> rejects cross-origin mutations, skipping <code>/__cms/*</code> (server-to-server, authenticated by <code>PLUGIN_SECRET</code>, so it sends no Origin) and the OAuth callback POST; <em>(4)</em> generates a per-request CSP nonce, runs the rest of the request inside that AsyncLocalStorage context, and stamps security + no-store cache headers onto the response.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">isLocalHost(hostname) <span class="tag t-int">internal</span></div>
+            <div class="fn-desc">True for <code>localhost</code>, <code>127.0.0.1</code> and both IPv6 loopback spellings — the exemption that lets local development run without HTTPS, a canonical origin, or a production-strength secret.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">GET /views/*</div>
+            <div class="fn-desc">Serves Liquid templates and locale JSON to the browser from the <code>VIEWS</code> asset binding, because the CMS renders client-side. Rejects path traversal, fixes the content type the asset server gets wrong for <code>.json</code>/<code>.liquid</code>, and caches for a day (cache-busted by the view revision query).</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">GET /assets/*</div>
+            <div class="fn-desc">Serves compiled CSS and the client-side JS bundles from the same binding, correcting the <code>.js</code> content type and applying the same day-long cache.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">GET /login · /favicon.ico · /</div>
+            <div class="fn-desc">Three trivial terminals: a shortcut redirect to <code>/auth/login</code>, a 204 for the favicon so browsers stop asking, and a root redirect to login for installs with no public site handler mounted.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">app.notFound(…) / app.onError(…)</div>
+            <div class="fn-desc">Render the 404 and 500 pages through <code>errorPage()</code> — plain server-rendered HTML rather than the client-rendered admin shell, so an error page still works when the render pipeline is what broke.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">default.fetch(request, env, ctx)</div>
+            <div class="fn-desc">The Worker's HTTP handler. Its only job beyond delegating to Hono is wrapping <code>env</code> in <code>withD1Sessions()</code>, so every query in the request shares one sequentially-consistent D1 session.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">default.queue(batch, env)</div>
+            <div class="fn-desc">Queue consumer. Hands each message to whoever registered <code>handleQueueMessage</code> (today the jobs feature). With nothing registered every message is simply acknowledged — the correct behaviour for a build with no durable job runner.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">default.scheduled(controller, env, ctx)</div>
+            <div class="fn-desc">Cron tick. Runs one bounded batch of submission ingest (published DB → draft pages), then whatever cron work a feature registered via <code>runScheduled</code> (today the recurring credit sweep). Logs only when something actually happened.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">export PageSyncDO, FormOnceDO</div>
+            <div class="fn-desc">Re-exports both Durable Object classes from the entry module, which is where the runtime looks for them.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ EXTENSIONS ═══════════════════════ -->
+    <section id="extensions" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/extensions.ts</h2>
+        <span class="text-xs font-mono text-slate-600">466 lines · the inversion</span>
+      </div>
+      <div class="callout max-w-4xl mb-6">
+        This file is why features are droppable. Core used to reach into <code>src/plugins</code>
+        directly — the chrome asked it for sidebar entries, publish asked it for targets — so core
+        would not compile without the plugin platform. Now core only <em>declares</em> what it will
+        call if someone provides it. A feature registers an implementation at module load, before any
+        request is served. Nothing registered means the extension point is inert, which is exactly
+        what a build without that feature should do.
+      </div>
+
+      <div class="filecard p-6 mb-4">
+        <div class="filepath mb-1"><span class="dir">core/</span>extensions.ts <span class="text-slate-600 font-normal text-xs">— registry</span></div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">registerCoreExtensions(extensions)</div>
+            <div class="fn-desc">Called once at module load by whichever feature provides these. <em>Merges</em> rather than replaces, so more than one feature can contribute different slots.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">coreExtensions()</div>
+            <div class="fn-desc">The currently registered extension table, read-only. Returns an empty object when no feature provides anything — every call site is written as an optional call with a defined fallback.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">resetCoreExtensions()</div>
+            <div class="fn-desc">Test seam: drops every registration so a test can assert core's unregistered behaviour.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filecard p-6 mb-4">
+        <div class="filepath mb-1">CoreExtensions — content &amp; navigation slots</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">sidebarNav(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Sidebar entries appended to the ones core declares. The plugin platform contributes one per installed plugin's nav declaration.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">contentTypes(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Content-type fragments (blueprints, blocks, taxonomies) merged <em>between</em> the compiled base config and the database layer — so a database page type still overrides a contributed one.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">contentTypeContributors(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Who else declares content types, so the admin type listings can show a "source" column without core knowing what a plugin is.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">localeCatalog(env, localeCode) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">UI-string catalogs merged <em>under</em> the core ones, so a contributed string can never override a CMS string or a database override.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">viewSource(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">A wider Liquid template source that resolves feature-owned templates after the CMS's own assets. Core falls back to <code>env.VIEWS</code>, so an install without a contributor still renders every core template.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">contributedPermissions(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Permission strings declared outside the built-in set, so the role editor can offer them as checkboxes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filecard p-6 mb-4">
+        <div class="filepath mb-1">CoreExtensions — page lifecycle &amp; publishing</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">publishAdapters(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Publish targets beyond the built-in d1/r2 adapters — one per plugin whose manifest declares <code>publishTarget</code>.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">lectRules(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Per-page-type rules for what survives publication (data minimisation). See <code>publish/projection.ts</code>.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">notifyPageEvent(env, user, event, pages) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Announces a page create/submission/update/publish/unpublish/delete. Contractually must never throw or block the response.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">autoPublishesPageType(env, pageType) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Whether saving this page type republishes it automatically. Core only ever auto-republishes a page that is already live.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">pageEditView(c, context) / pageReadView(c, context) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Lets whoever owns a page type render its own create/edit form (and read-only twin) instead of core's generic editor. Returning null means "core, render your own".</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">checkCreateLimits(env, candidates) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Per-type create quotas. Resolves to a ready-to-show message when a candidate is refused, or null when every candidate may be created.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">limitSummaries(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Declared quotas resolved to their effective values, for the cross-contributor summary screen. Whoever owns the quotas still enforces them.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filecard p-6 mb-4">
+        <div class="filepath mb-1">CoreExtensions — billing, jobs &amp; API identity</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">chargePageCreate(c, pageType) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Charges the signed-in user for creating one page, <em>before</em> the row is inserted. Returns either a <code>refund()</code> to run if the insert then fails, or a ready-to-show error. Unregistered means every page is free.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">chargePageCreates(env, input) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">The batch form: charges a named payer for several page types at once, with a partial <code>refund(amount)</code> for when only some of the batch was written. Distinguishes "unknown user" from "insufficient balance" so callers can word the failure correctly.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">creditContributors(env) / creditContributor(env, id) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Everyone declaring priced actions, and one by id. Whoever <em>prices</em> them reads this instead of the platform that <em>hosts</em> them, so billing and the plugin platform install independently.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">creditPricing(env, contributorId) / saveCreditPricing(…) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Reads and writes one contributor's editable price rows. A blank submitted value unsets the price so the declared default applies again; unrecognised keys are ignored.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">runScheduled(env) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Cron work owned by a feature, driven from the Worker's <code>scheduled()</code> handler. Returns a line to log, or null when there was nothing to do.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">handleQueueMessage(env, body) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Handles one queue message; false means it belongs to something else. Unregistered means this Worker has no durable job runner, so a stray message is simply acknowledged.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">enqueueAdminAction(c, input) / enqueueBulkAction(c, input) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Records an admin request or a bulk page action to replay in the background. Returning false (or being unregistered) tells the caller to do the work inline — no durable runner, or no queue binding.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">runPluginAction(env, job) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Performs a queued <code>plugin_admin_action</code> job by forwarding the recorded request to the plugin that owns it. Throwing fails the job.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">authenticateApiCaller(c) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Authenticates an inbound contributor API request. Returns the caller identity, or a Response to send back verbatim. Unregistered means the endpoint has no way to identify callers and must 404.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">actingUserId(c) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">The user a contributor is acting on behalf of, read from the request headers — so a plugin's write is attributed to a person, not to the plugin.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">adminScreenProps(c, target) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Extra template props for an admin screen owned by someone else (the profile and users screens host a credits panel they must not import). Screen keys are the contract; a contributor that doesn't recognise one returns nothing.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">importExportHrefs(env, pageType?) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Where the dashboard's Import/Export buttons and the search CSV export point. Empty hrefs hide the controls — what an install without the owning feature gets.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filecard p-6">
+        <div class="filepath mb-1">Wire-shape contracts <span class="tag t-type">type</span></div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">ContributedNavItem, ContributedContentTypes, ContentTypeContributorInfo</div>
+            <div class="fn-desc">Structural on purpose. Core must not know what a plugin <em>is</em>, so a contributor projects whatever it has down to a display name and a slug map.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">EditViewContext / ReadViewContext</div>
+            <div class="fn-desc">Everything a plugin-owned editor needs: mode, POST target, back link, active language, the signed-in user's UI locale and text direction, the page fields, and the saved-version list for an optional version picker.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">ContributedCreditDef, CreditContributor, CreditPricingRow</div>
+            <div class="fn-desc">A declared cost as written in a manifest — remote input, so whoever prices it validates every field. <code>pricablePageTypes</code> is the guard that stops a contributor pricing content it doesn't own; a missing or zero default means free, so a freshly deployed manifest never silently starts charging.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">CmsAdminJobMessage, QueuedAdminAction, QueuedBulkAction, PluginActionJob</div>
+            <div class="fn-desc">The queue message body and the two recorded-work shapes. Core declares them because the <code>queue()</code> handler and the queue binding are part of the entrypoint; only the <em>handling</em> can be contributed.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">PageEvent, PageEventPage, ApiCallerIdentity, ContributedPermission, ContributedLimitSummary, ImportExportHrefs, AdminScreen, PageCreateCandidate, PageCreateChargeResult, CreditChargeOutcome, CreditChargeKind, CreditBillingMode</div>
+            <div class="fn-desc">The remaining vocabulary shared across the extension points — lifecycle event names, the page subset a listener is given, and the result shapes callers branch on.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ FEATURE ═══════════════════════ -->
+    <section id="feature" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/feature.ts</h2>
+        <span class="text-xs font-mono text-slate-600">52 lines</span>
+      </div>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        What an optional feature declares about itself. Deliberately light: an id, its dependencies, the
+        sidebar keys it owns, and its slice of the admin chrome. <em class="text-slate-300 not-italic">Routers are
+        deliberately not here</em> — the chrome reads this registry on every render, and a router pulls in
+        the feature's templates, queries and (via <code>renderPage</code>) the chrome itself, which
+        would make the import graph both fat and cyclic.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="filepath mb-1"><span class="dir">core/</span>feature.ts</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">CmsFeature.id / .requires / .navKeys <span class="tag t-type">type</span></div>
+            <div class="fn-desc">The id matches the feature id in <code>cms.features.json</code> (which selects the schema fragments). <code>navKeys</code> names the sidebar entries this feature owns — they are hidden when it is not installed.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">CmsFeature.baseProps(c) <span class="tag t-hook">ext</span></div>
+            <div class="fn-desc">Extra props merged into <em>every</em> admin render. Runs in parallel with the chrome's own queries, so it must stay a bounded, cheap lookup — this is how the credits feature gets its sidebar balance in without the chrome importing billing.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">assertFeatureRegistry(features)</div>
+            <div class="fn-desc">Fails fast on an inconsistent registry — a duplicate id, or a feature whose declared dependency was removed. Runs at module load, so a broken build profile surfaces on the first request rather than on whichever page happens to touch the missing feature.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ PAGE EVENTS ═══════════════════════ -->
+    <section id="page-events" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/page-events.ts</h2>
+        <span class="text-xs font-mono text-slate-600">40 lines</span>
+      </div>
+      <div class="filecard p-6">
+        <div class="filepath mb-1"><span class="dir">core/</span>page-events.ts</div>
+        <p class="text-sm text-slate-500 mt-1 mb-3">The choke point every page mutation flows through: the audit trail, and the one place that tells listeners a page changed.</p>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">announcePageEvent(c, event, page)</div>
+            <div class="fn-desc">Fire-and-forget: writes the audit row, then notifies whoever registered <code>notifyPageEvent</code>. Never throws and never blocks the response — a listener failure is logged, not propagated. Falls back to a detached promise when there is no <code>ExecutionContext</code> (unit tests). Handlers used to call the plugin platform's dispatch directly, which put <code>src/routes</code> on the platform's import graph and made it impossible to drop.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ I18N ═══════════════════════ -->
+    <section id="i18n" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/i18n.ts</h2>
+        <span class="text-xs font-mono text-slate-600">245 lines</span>
+      </div>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        Two separate axes: <em class="text-slate-300 not-italic">content languages</em> (which languages
+        a page can be authored in; <code class="text-mint/80">mis</code> — "uncoded" — is the default,
+        meaning language-neutral) and <em class="text-slate-300 not-italic">UI locales</em> (the admin
+        interface language). Both live in the same <code class="text-mint/80">locales</code> table,
+        flagged independently.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="filepath mb-1"><span class="dir">core/</span>i18n.ts</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">normalizeLocaleCode(value)</div>
+            <div class="fn-desc">Lowercases, converts <code>_</code> to <code>-</code>, and validates against a BCP-47 shape. Throws rather than returning a fallback — every write path goes through here, so a malformed code must never reach the table.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">listLocales(env)</div>
+            <div class="fn-desc">Every locale row in display order (weight, then label, then code).</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">localeRegistry(env)</div>
+            <div class="fn-desc">One query, three answers: all locales, the content-enabled codes, and the UI-enabled records. The chrome and the config resolver both need different slices of this and shouldn't query twice.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">saveLocale(env, input, existingCode?)</div>
+            <div class="fn-desc">Upserts a locale with three invariants baked in: the default content language is always content-enabled and never UI-enabled; a locale cannot fall back to itself; and you cannot disable the last remaining UI locale (which would leave the admin untranslatable).</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">deleteLocale(env, codeValue)</div>
+            <div class="fn-desc">Deletes a locale, refusing for the default content language and for any row marked <code>builtin</code>.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">listLocaleMessages(env, localeCode)</div>
+            <div class="fn-desc">The database string overrides for one locale, key-ordered for the translation editor.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">saveLocaleMessage(env, locale, key, value, updatedBy?)</div>
+            <div class="fn-desc">Upserts one translation override. Rejects values containing <code>{{</code>, <code>{%</code> or angle brackets: catalog strings are interpolated into client-rendered Liquid, so a translation must be plain text or it becomes a template-injection vector.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">deleteLocaleMessage(env, locale, key)</div>
+            <div class="fn-desc">Drops one override so the bundled string applies again.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">resolveUiLocale(c)</div>
+            <div class="fn-desc">Picks the admin interface locale for this request: the cookie first, then <code>Accept-Language</code> in order, matching exact codes before falling back to the base language (<code>zh-hk</code> → <code>zh</code>). Ends at the configured default, or the first enabled locale.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">setUiLocaleCookie(c, locale)</div>
+            <div class="fn-desc">Persists the user's explicit locale choice for a year, Secure only over HTTPS.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">buildTranslationCatalog(env, code, includePluginCatalogs?)</div>
+            <div class="fn-desc">Builds the flat key→string map for a locale by walking its fallback chain (cycle-guarded, always ending at the default) and layering, per link: contributed plugin strings, then bundled CMS strings, then database overrides. That order is the guarantee that a plugin can never shadow a CMS string, and an operator's override always wins.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">loadBundledLocaleCatalog(env, localeCode)</div>
+            <div class="fn-desc">Only the strings shipped in a core locale JSON file — no fallbacks, no database layer. Used by the translation editor to show what the shipped value was.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">uiTranslator(c)</div>
+            <div class="fn-desc">Server-side counterpart of the client's <code>| t</code> filter, for the handful of templates that build HTML strings in the Worker instead of rendering Liquid client-side. Returns <code>(key, fallback) =&gt; string</code>.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">bundledCatalog(env, code) <span class="tag t-int">internal</span></div>
+            <div class="fn-desc">Fetches and flattens one locale JSON asset, treating a missing file or malformed JSON as an empty catalog rather than an error.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">flattenMessages(value, prefix?, output?)</div>
+            <div class="fn-desc">Flattens a nested catalog object into dotted keys (<code>nav.pages</code>), which is the form both the server lookup and the client filter use.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">truthy(v) · finiteInteger(v) · acceptLanguages(v) <span class="tag t-int">internal</span></div>
+            <div class="fn-desc">Checkbox-to-0/1 coercion, safe integer parsing for weights, and splitting an <code>Accept-Language</code> header into ordered tags with the q-values stripped.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ HTTP ═══════════════════════ -->
+    <section id="http" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/http/</h2>
+        <span class="text-xs font-mono text-slate-600">8 modules · request plumbing</span>
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/http/</span>headers.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Security headers and the fail-closed cross-site guard.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">buildContentSecurityPolicy(nonce, opts?)</div>
+              <div class="fn-desc">Composes the CSP: nonce-gated scripts (no <code>unsafe-inline</code>), <code>frame-ancestors 'none'</code>, <code>base-uri 'none'</code>, <code>object-src 'none'</code>. <code>allowWasm</code> is the one opt-in — the QR scanner's WebAssembly module needs <code>'wasm-unsafe-eval'</code>, which <code>script-src</code> gates.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withSecurityHeaders(response, cspNonce?)</div>
+              <div class="fn-desc">Stamps Referrer-Policy, nosniff and HSTS unconditionally, then applies CSP, Permissions-Policy and X-Frame-Options <em>only if the route didn't set its own</em>. That conditional is deliberate: the media sandbox sets a stricter CSP, the check-in kiosk enables the camera, and the plugin proxy allows same-origin framing for previews.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withSensitiveCacheHeaders(response, request)</div>
+              <div class="fn-desc">Forces <code>no-store</code> on <code>/admin</code>, <code>/auth</code> and <code>/__cms</code> so authenticated HTML never lands in a shared cache or the back-button cache.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">canonicalHostResponse(request, canonicalOrigin)</div>
+              <div class="fn-desc">308-redirects safe methods to the canonical origin and 404s everything else — a state-changing request arriving on a non-canonical hostname is not something to helpfully redirect. Localhost is exempt.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">rejectCrossOriginMutation(request, allowed?)</div>
+              <div class="fn-desc">Applies the cross-site check to unsafe methods only, leaving GET/HEAD/OPTIONS alone.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">rejectCrossSiteRequest(request, allowed?)</div>
+              <div class="fn-desc">The same check applied to <em>every</em> method, for endpoints where even a read must be same-origin.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">checkCrossSite(request, allowedOrigins) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Fail-closed: a request passes only when at least one browser signal <em>positively</em> identifies it as same-origin — a matching Origin, a matching Referer, or <code>Sec-Fetch-Site: same-origin</code>. <code>same-site</code> is not trusted (a sibling subdomain may be attacker-controlled) and neither is <code>none</code> (a top-level navigation should never be a mutation). Headerless clients must send an Origin.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">forbiddenResponse(request, error) · wantsJsonResponse(request) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Builds the 403 in the shape the caller expects — JSON for the upload and API paths or an explicit <code>Accept</code>, plain text otherwise — with a machine-readable <code>X-CMS-Error</code> slug either way.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isLocalHost(h) · isAllowedReferer(referer, origins) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Loopback detection, and Referer-origin matching that treats an unparsable URL as a failure rather than an exception.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">DEFAULT_PERMISSIONS_POLICY <span class="tag t-const">const</span></div>
+              <div class="fn-desc">Camera, microphone and geolocation all denied — the baseline a route must explicitly override to use a device capability.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/http/</span>forms.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Pure form-data and query-string coercion. No DB, no Hono context beyond structural typing — which is what lets the whole admin import it freely.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">str(v) · strParam(v) · nullableStr(v) · num(v, fallback?)</div>
+              <div class="fn-desc">The four primitives. <code>str</code> trims and turns a <code>File</code> or missing value into <code>''</code>; <code>nullableStr</code> turns empty into SQL <code>NULL</code>; <code>num</code> parses with a caller-chosen fallback instead of yielding <code>NaN</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">dashboardPageSize(v) · dashboardPageNumber(v) · dashboardStatusFilter(v)</div>
+              <div class="fn-desc">Clamp the pagination inputs into safe ranges (1–100, ≥1) and narrow the status filter to <code>''|draft|live</code>, so a hand-edited query string can't ask for a million rows.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">dashboardPageHref(routeBase, page, pageSize, extra?)</div>
+              <div class="fn-desc">Builds a pagination link, dropping null/empty extras so the URL stays clean.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">userIdFromContext(c)</div>
+              <div class="fn-desc">The signed-in user's numeric id from the JWT <code>sub</code> claim (0 when unparsable).</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">editorsFromForm(form)</div>
+              <div class="fn-desc">Parses the editors combobox's comma-separated ids, keeping only digit strings and de-duplicating — returns null for empty so the column stays NULL rather than <code>''</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">slugify(value)</div>
+              <div class="fn-desc">Lowercases and collapses everything non-alphanumeric to single hyphens, trimming the ends.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">languageFromRequest(c, form?, config?)</div>
+              <div class="fn-desc">Resolves the editing language from the form's <code>_language</code> field, then the query string, then the default — and validates it against the configured list, so an unknown language falls back instead of writing an orphan translation.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">safeAdminReturnPath(path, fallback?)</div>
+              <div class="fn-desc">Open-redirect guard: a submitted return path is honoured only if it starts with <code>/admin</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">appendQuery(url, query)</div>
+              <div class="fn-desc">Appends a pre-encoded query fragment using <code>?</code> or <code>&amp;</code> as appropriate.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/http/</span>request-context.ts &amp; <span class="dir">core/http/</span>crypto.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">requestContext <span class="tag t-const">const</span></div>
+              <div class="fn-desc">An <code>AsyncLocalStorage</code> carrying per-request values, so deep call sites (template rendering) can read the CSP nonce without threading a parameter through every render function.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">generateCspNonce()</div>
+              <div class="fn-desc">16 cryptographically random bytes, base64 with padding stripped — one per request.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">currentCspNonce()</div>
+              <div class="fn-desc">The nonce for the current request, or <code>''</code> outside a request context (so rendering in a test doesn't throw).</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">timingSafeEqualStr(a, b)</div>
+              <div class="fn-desc">Constant-time string comparison for secrets and tokens: XORs every byte and returns the accumulated difference, so a failure doesn't leak the common prefix length through timing. Lived in the plugin proxy, which meant core/auth had to import the plugin platform just to compare two strings safely.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/http/</span>d1-sessions.ts · <span class="dir">core/http/</span>rate-limit.ts · <span class="dir">core/http/</span>view-revision.ts · <span class="dir">core/http/</span>context.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">withD1Sessions(env)</div>
+              <div class="fn-desc">Wraps both database bindings in one <code>first-primary</code> D1 session per request or background job. Starting on the primary preserves the CMS's existing freshness guarantee, while later reads in the same session may be served by a sufficiently current replica — read-your-writes without paying primary latency for every query.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">rateLimitByIP(getLimiter)</div>
+              <div class="fn-desc">Middleware factory keyed on <code>CF-Connecting-IP</code>, returning 429 with <code>Retry-After</code>. The binding is optional: when absent (local dev, tests) the middleware is a no-op, so the limiter never blocks development. Limits are per-colo, which is enough for brute-force and abuse throttling on auth and upload endpoints.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">viewRevision(env)</div>
+              <div class="fn-desc">The cache-busting token appended to every browser-fetched view and asset. Prefers the Worker version metadata (id, tag, timestamp), then an explicit override, then <code>'dev'</code> — so a deploy invalidates client-side templates without a manual bump.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">cleanRevision(value)</div>
+              <div class="fn-desc">Strips anything that would need escaping in a query string. Shared with the plugin platform, which stamps plugin assets from its own manifests.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">AppContext <span class="tag t-type">type</span></div>
+              <div class="fn-desc">The one shared Hono context type (<code>Env</code> bindings + <code>Variables</code>) that every admin handler and extension point is typed against.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ AUTH ═══════════════════════ -->
+    <section id="auth" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/auth/</h2>
+        <span class="text-xs font-mono text-slate-600">8 modules · OAuth 2.1 + dual JWT + RBAC</span>
+      </div>
+      <div class="callout max-w-4xl mb-6">
+        The model: OAuth 2.1 with PKCE for login, then a short-lived access JWT (15 min) in an
+        httpOnly cookie plus a long-lived refresh JWT (7 days) whose <code>jti</code> is stored
+        hashed in the <code>sessions</code> table — so a session can be revoked server-side even
+        though the token itself is stateless.
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>jwt.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">HS256 JWTs on the Web Crypto API — no external dependency.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">signJWT(payload, secret)</div>
+              <div class="fn-desc">Signs a payload, stamping the fixed issuer/audience and <code>iat</code>. The caller supplies <code>exp</code>, because access and refresh tokens have very different lifetimes.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">verifyJWT(token, secret)</div>
+              <div class="fn-desc">Returns the payload or null — never throws. Verifies six things in order: three parts, the declared algorithm is exactly <code>HS256</code> (the alg-confusion guard), a valid HMAC, the presence of numeric <code>exp</code>/<code>iat</code>, a known token <code>type</code>, matching issuer and audience, and non-expiry.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">hashToken(token)</div>
+              <div class="fn-desc">SHA-256 hex digest. Sessions store the hash of the refresh <code>jti</code>, never the token itself, so a database leak doesn't hand over live sessions.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">generateTokenId()</div>
+              <div class="fn-desc">128 random bits as hex, used as the refresh token's <code>jti</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">base64urlEncode · base64urlDecodeBytes · base64urlDecode · importHmacKey <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">The base64url codec (RFC 7515 padding rules) and the HMAC key import shared by sign and verify.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>sessions.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Refresh-token rotation with a race-tolerant grace window.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">issueAuthTokens(user, jwtSecret)</div>
+              <div class="fn-desc">Mints a matched access/refresh pair in parallel, returning the refresh <code>jti</code> separately so the caller can store its hash.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">storeRefreshSession(db, userId, refreshJti)</div>
+              <div class="fn-desc">Records the hashed <code>jti</code> with a 7-day expiry — the row whose existence makes the stateless token revocable.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">rotateAuthSession(db, jwtSecret, refreshToken)</div>
+              <div class="fn-desc">The heart of silent refresh. Verifies the refresh token, finds its session, re-reads the user (so a role change takes effect on the next refresh), and rotates: the old hash moves to <code>previous_refresh_token_hash</code> and a new one takes its place. Two concurrency defences: a request carrying the <em>immediately previous</em> token within the 30-second grace window is treated as a concurrent refresh — it gets a fresh access token but no new refresh cookie, since the winning response owns that — and if the UPDATE affects zero rows (someone else won between SELECT and UPDATE) it re-reads and applies the same rule rather than blowing the session away.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">revokeRefreshSession(db, jwtSecret, refreshToken)</div>
+              <div class="fn-desc">Logout. Deletes the session row matching <em>either</em> hash column, so a token in the grace window is revoked too.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">findRefreshSessionUserId(db, refreshJti)</div>
+              <div class="fn-desc">Resolves a refresh <code>jti</code> to its user id, for flows that need the owner without rotating.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">capUserSessions(db, userId)</div>
+              <div class="fn-desc">Keeps only the five newest sessions per user, deleting the rest — bounding how many devices hold a live refresh token.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">purgeExpiredSessions(db)</div>
+              <div class="fn-desc">Deletes every expired row. Called opportunistically via <code>waitUntil</code> during refresh, so hygiene costs the user nothing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">findRefreshSession(db, hash) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">One query that matches the current hash <em>or</em> a previous hash still inside the grace window, returning an <code>is_previous</code> flag so the caller knows which case it is.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">authPayload(…) · issueAccessToken(…) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Builds the claim set from a user row, and mints an access token alone for the concurrent-refresh path.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ACCESS_TOKEN_TTL · REFRESH_TOKEN_TTL · REFRESH_ROTATION_GRACE_SECONDS · MAX_SESSIONS_PER_USER <span class="tag t-const">const</span></div>
+              <div class="fn-desc">15 minutes, 7 days, 30 seconds, 5 sessions.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>guards.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">The middleware chain on every protected route.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">authMiddleware</div>
+              <div class="fn-desc">Reads and verifies the access cookie; if that fails, attempts a silent refresh from the refresh cookie, sets the rotated cookies, and schedules an expired-session purge. On total failure it clears <em>both</em> cookies (so a stale token can't keep re-triggering the slow path) and either 401s a JSON caller or redirects to login. Success puts the decoded payload in <code>c.var.user</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">editorGuard</div>
+              <div class="fn-desc">Gates <code>/admin</code> to anyone whose roles grant <em>at least one</em> capability. Expressed as "has a non-empty effective permission set" rather than a role allow-list, so a custom role with any grant gets in and a permission-less viewer does not.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">requirePermission(permission)</div>
+              <div class="fn-desc">Per-route least privilege, applied on top of <code>editorGuard</code>. Accepts both built-in permissions and plugin-declared strings; <code>admin</code> short-circuits to a pass because plugin permissions are not in the built-in set and re-deriving the full set on every call would be wasteful.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">requireAnyPermission(...permissions)</div>
+              <div class="fn-desc">Passes if the user holds any one of several capabilities — for read surfaces with multiple legitimate operator roles (trash may be viewed by a reader, a restorer, or a purger).</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">wantsJsonResponse(request) · jsonError(body, status, cmsError)</div>
+              <div class="fn-desc">Decide and build the machine-readable failure shape, so a fetch from the admin UI gets a 401/403 JSON body with an <code>X-CMS-Error</code> slug instead of an HTML login page.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>roles.ts &amp; <span class="dir">core/auth/</span>permissions.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Capability resolution. A user's <code>role</code> column is a comma-separated list; their effective permissions are the union over all of them.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">resolveRolePermissions(env)</div>
+              <div class="fn-desc">Builds the effective role→permission map in three layers: built-in roles seeded from their code defaults; then any role present in the <code>roles</code> table <em>replaced</em> by exactly its grant rows (so a customised built-in, or a custom role, can legitimately have an empty set); then <code>admin</code> forced to every permission — never stored, never editable, which is what prevents an admin lockout. Cached per isolate for 60 seconds.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">effectivePermissions(map, roleValue)</div>
+              <div class="fn-desc">Unions the permission sets of every role in a comma-separated value against a resolved map.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">splitRoles(value)</div>
+              <div class="fn-desc">Splits and de-duplicates a role list <em>without</em> filtering to built-ins — the variant that must be used wherever custom roles matter.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">parseRoles(value) · normalizeRoles(roles)</div>
+              <div class="fn-desc">The strict counterparts: keep only recognised built-in roles, and normalise a list back to a storable string, defaulting to <code>viewer</code> when nothing survives.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">permissionsFor(value) · hasPermission(value, permission)</div>
+              <div class="fn-desc">Code-default capability lookup straight from the static matrix, with no database layer — for contexts that must not issue a query.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">builtinRoleTranslationKey(role)</div>
+              <div class="fn-desc">The <code>roles.names.*</code> translation key for a built-in role, or blank for a custom one — the sidebar renders the raw label in that case rather than asking the client for a key that can never resolve.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">clearRolePermissionsCache()</div>
+              <div class="fn-desc">Drops the per-isolate cache, so a permission edit takes effect immediately instead of within 60 seconds.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ROLE_LABELS · ROLE_PERMISSIONS <span class="tag t-const">const</span></div>
+              <div class="fn-desc">The least-privilege matrix: <em>admin</em> full control including destructive and global operations; <em>editor</em> the whole content lifecycle plus taxonomy, media and import, but no purge or plugin management; <em>moderator</em> review only (publish, soft-delete, restore); <em>viewer</em> nothing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">userPermissions(c) · userCan(c, permission)</div>
+              <div class="fn-desc">The signed-in user's effective set, and the single-capability check routes use to decide read-only vs editable rendering. Split out of the admin chrome deliberately — this is an authorization concern, and a route needing only a permission check shouldn't drag in the renderer.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>role-store.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">The Roles admin. Built-in roles are implicit; the table stores custom roles and any built-in whose permissions were customised.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">allRoleOptions(env)</div>
+              <div class="fn-desc">Every assignable role (built-in + custom) as name/label pairs for the user-edit picker.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">listRolesForAdmin(env)</div>
+              <div class="fn-desc">Role summaries with effective permission counts, marking <code>admin</code> as locked so the UI doesn't offer to edit it.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getRoleForEdit(env, name)</div>
+              <div class="fn-desc">Resolves one role for the edit form — built-in or custom — with its currently effective permission set, or null when it doesn't exist.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">saveRolePermissions(env, name, label, permissions)</div>
+              <div class="fn-desc">Replaces a role's grants wholesale. Writing the <code>roles</code> row is what marks the role as managed, so an override — <em>including an empty one</em> — beats the code default. Permission strings are validated against a namespaced pattern, which accepts plugin-declared permissions without hardcoding them.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">createCustomRole(env, name, label)</div>
+              <div class="fn-desc">Creates a custom role, returning a human error string (not an exception) for a missing slug or label, a built-in name collision, or a duplicate.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">deleteCustomRole(env, name)</div>
+              <div class="fn-desc">Deletes a custom role, its grants, and then <em>strips it from every user that held it</em> — rewriting each comma-separated role list, falling back to <code>viewer</code> if that leaves them with nothing. Built-ins are silently ignored.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>cookies.ts &amp; <span class="dir">core/auth/</span>pkce.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">accessCookieName(secure) · refreshCookieName(secure) · oauthStateCookieName(secure)</div>
+              <div class="fn-desc">Return the <code>__Host-</code> prefixed name over HTTPS and the plain name otherwise. The prefix is a browser-enforced lock: it is only accepted with Secure, <code>Path=/</code> and no Domain, which pins the cookie to this exact origin and stops a sibling subdomain from setting it. Plain HTTP dev falls back because browsers reject <code>__Host-</code> without Secure.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isSecureRequest(request) · authCookieOpts(secure)</div>
+              <div class="fn-desc">Protocol detection, and the shared cookie options — httpOnly, SameSite=Lax, path <code>/</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">readAuthCookie(c, name)</div>
+              <div class="fn-desc">Reads the prefixed cookie, falling back to the legacy unprefixed name so sessions issued before the rename keep working for one release.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">setAuthCookie(c, name, value, maxAge)</div>
+              <div class="fn-desc">Writes the correct variant and <em>deletes the legacy unprefixed copy</em>, so a stale cookie can never shadow the new one.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">clearAuthCookie(c, name)</div>
+              <div class="fn-desc">Clears both variants, because logout must not leave either behind.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">generateCodeVerifier() · generateCodeChallenge(verifier) · generateState()</div>
+              <div class="fn-desc">PKCE (RFC 7636), required by OAuth 2.1 for all public clients: a 256-bit random verifier, its S256 challenge, and the random state parameter that ties the callback to the request that started it.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/auth/</span>form-once.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Server half of the double-submit guard. Soft enforcement by design: an unverifiable token is <em>allowed through</em>, because this exists to stop accidental duplicates, not to authenticate — the admin session already does that.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">mintFormOnceToken(secret)</div>
+              <div class="fn-desc">Mints the per-page-render token <code>&lt;nonce&gt;.&lt;issuedAt&gt;.&lt;hmac&gt;</code>. Stateless — no database write on GET. The layout's client guard later stamps <code>&lt;pageToken&gt;:&lt;randomSuffix&gt;</code> into each form's hidden field, one suffix per form.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">verifySubmittedToken(secret, submitted) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Checks length, suffix shape, structure, clock skew (5 min tolerance for a slightly-future issue time), the 30-minute TTL, and finally the HMAC in constant time.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">extractFormOnceToken(body, contentType)</div>
+              <div class="fn-desc">Pulls <code>_cms_once</code> out of a buffered POST body — urlencoded or multipart. A malformed body yields null rather than an error, letting the downstream handler produce its own.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">claimFormOnceToken(env, secret, submitted)</div>
+              <div class="fn-desc">Hashes the full submitted value, routes it to one of 64 Durable Object shards (so identical submissions serialise against each other without contending on D1), and atomically claims it. <code>'duplicate'</code> means this exact value was already claimed — the submission is a repeat and must not be forwarded.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">releaseFormOnceToken(env, submitted)</div>
+              <div class="fn-desc">Releases a claim after the downstream work failed, so retrying the same form isn't misread as a duplicate. Swallows its own errors: worst case the user sees one spurious "already submitted".</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">formOnceTarget(namespace, submitted) · signPagePart · base64urlEncode <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Shard selection from the first digest byte plus the token hash, and the HMAC signer keyed with a <code>form-once:</code> domain prefix so the same secret can't be cross-used elsewhere.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">FORM_ONCE_FIELD <span class="tag t-const">const</span></div>
+              <div class="fn-desc"><code>_cms_once</code> — the hidden field name the client guard and the server both agree on.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ DB ═══════════════════════ -->
+    <section id="db" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/db/</h2>
+        <span class="text-xs font-mono text-slate-600">13 modules · D1 access, config resolution, search</span>
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>admin-queries.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Centralized D1 access. SQL stays raw here — this module just removes the duplication of issuing it.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">fetchUserAvatar(db, userId) · fetchUserName(db, userId)</div>
+              <div class="fn-desc">Avatar URL for the chrome, and a display name for a user id (falling back name → email → null) used to label a page's last modifier.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">fetchEditorUsers(db, editors)</div>
+              <div class="fn-desc">Resolves a page's comma-separated editor ids into display chips. An id with no matching user keeps <code>#id</code> as its label, so a deleted user's entry stays visible and removable instead of silently vanishing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ensureUniqueDraftSlug(db, slug, excludeId?)</div>
+              <div class="fn-desc">Appends <code>-2</code>, <code>-3</code>, … until the slug is free. <code>excludeId</code> is what stops a page colliding with itself on update.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">parentPageOption(db, pageId)</div>
+              <div class="fn-desc">The one already-selected parent row for the parent combobox, so an edit form can show the current selection without loading every page.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ensureTagByName(db, taxonomy, name)</div>
+              <div class="fn-desc">Find-or-create a tag by (taxonomy, name), generating a unique slug — the idempotent primitive behind the plugin write-back API's tag-ensure endpoint.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">editorTaxonomy(db)</div>
+              <div class="fn-desc">All tags and taxonomies in one parallel pair of queries, for the editor's tag picker.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">savePageVersion(db, pageId, lect, action)</div>
+              <div class="fn-desc">Appends a row to the page's version history and returns its id. <code>action</code> is the provenance label that later distinguishes an edit from an ingest or a restore.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">trashDraftPage(db, pageId)</div>
+              <div class="fn-desc">Soft-deletes one page: copies the page, its full version history and its tag links into the trash tables <em>preserving ids</em> (so restore keeps identity), then removes it from draft. Handles the parent case carefully — <code>trash_pages.page_id</code> only accepts a parent that is itself in trash, so a child deleted while its parent stays live records its original parent separately. Unpublishing and lifecycle hooks remain the caller's job; this is the DB-copy half only, shared by the admin handler and the plugin write-back API so the trash schema lives in exactly one place.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">trashDraftPages(db, ids)</div>
+              <div class="fn-desc">The batch form, using INSERT-SELECT inside one <code>db.batch</code>: pages, versions and tags copy in bulk, so the cost is O(1) round trips regardless of how many pages are deleted, and no page content ever leaves SQLite. Returns light refs that deliberately <em>omit the lect column</em> — deserializing thousands of fat lect rows just to throw them away was a measurable share of bulk-delete CPU.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">restoreTrashedPages(db, opts?)</div>
+              <div class="fn-desc">Bulk restore, set-based for the same reason: the per-page route costs ~5 D1 operations <em>each</em>, which would time out on a large trash (e.g. after deleting an event with thousands of guests). Mirrors the trash path in reverse, re-linking the original parent only when it is live again. Scoped by page type and/or "within the last hour" to match the trash screen's Empty controls.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">listDashboardDraftPages(db, options)</div>
+              <div class="fn-desc">One page of draft rows with a matching total count, ordered by weight then name.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">listDashboardDraftPageUuids(db, options?) · listDashboardDraftPagesByUuids(db, uuids, options?)</div>
+              <div class="fn-desc">The uuid-first split: fetch the ordered uuid list once, then hydrate only the slice being displayed — which keeps a large dashboard from loading every lect.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">uniqueTagSlug(db, baseSlug) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Numeric-suffix loop until a tag slug is free.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">DashboardListResult · SubmissionPageRef · TrashedPageRef <span class="tag t-type">type</span></div>
+              <div class="fn-desc">Paginated result envelope, and the two page projections carrying the <code>submission_origin</code> flag that publish refusal keys off.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>content-config.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">The effective <code>CmsConfig</code>: static base merged with contributed and database-defined content types.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">resolveCmsConfig(env)</div>
+              <div class="fn-desc">Layers content types base → contributors → database page types → database block types, then applies page-type extensions last. The order is the contract: a database page type overrides a plugin's, which overrides the config file's. Shallow-clones every mutable record so the static base is never mutated, sources the content-language list from the locale registry, and caches per isolate for 60 seconds. With no database and no contributors it returns the static base unchanged, keeping the zero-config path intact.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">mergeContentTypes(base, fragment) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Merges one fragment's five maps (blueprint, blocks, blockLists, taxonomies, taxonomyLists) into the accumulator.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">safeAssign(target, source) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Object.assign that skips <code>__proto__</code>, <code>prototype</code> and <code>constructor</code>. Fragments originate in plugin manifests and database rows, so prototype pollution is a real input path here.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">clearConfigCache()</div>
+              <div class="fn-desc">Drops the merged-config cache so a type edit is visible immediately.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>page-type-store.ts &amp; <span class="dir">core/db/</span>block-type-store.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Runtime-editable content types. A row in these tables is the database equivalent of a plugin's content-type fragment.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">listDbPageTypes(db) · listDbBlockTypes(db)</div>
+              <div class="fn-desc">All database-defined types in display order.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">dbPageTypeToContentTypes(row) · dbBlockTypeToContentTypes(row)</div>
+              <div class="fn-desc">Convert a row into the same <code>ContributedContentTypes</code> shape a plugin produces, so both flow through one merge path. Malformed stored JSON is treated as empty rather than throwing — a broken row degrades one type, it doesn't take down config resolution.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadPageTypeExtensions(env)</div>
+              <div class="fn-desc">Loads the site's additions (extra blocks and taxonomies) to <em>read-only</em> config-file or plugin page types. Stored as a single JSON settings row rather than a table so existing deployments need no schema change; malformed or empty entries are dropped on read.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">savePageTypeExtension(env, slug, extension)</div>
+              <div class="fn-desc">Replaces one type's extension; an empty extension deletes the entry rather than storing a hollow object.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">applyPageTypeExtensions(config, extensions)</div>
+              <div class="fn-desc">Unions extension entries into the resolved config, on top of every other source and only for types that actually exist. Extensions strictly <em>add</em> — they can never replace or remove what a lower layer declared.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">parseJson · stringArray · union <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Fallback-on-failure JSON parsing, string-array filtering, and de-duplicating union.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">PAGE_TYPE_EXTENSIONS_SETTING_KEY <span class="tag t-const">const</span></div>
+              <div class="fn-desc">The settings key the extensions map lives under.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>settings.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">The key/value settings table, plus the sidebar menu registry that persists against it.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">getSetting(env, key) · saveSetting(env, key, value)</div>
+              <div class="fn-desc">The generic read and upsert every settings-backed feature builds on.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">SIDEBAR_MENU_ITEMS <span class="tag t-const">const</span></div>
+              <div class="fn-desc">The declarative sidebar registry — key, label, href, icon, group and default weight, with an optional <code>feature</code> marking entries owned by a droppable feature. The definitions live here rather than with the features because <code>SidebarMenuItemKey</code> is a literal union woven through the persisted menu settings; moving them out means making that key type dynamic.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">menuItemFeature(item)</div>
+              <div class="fn-desc">The optional feature owning a sidebar entry, if any.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">installedMenuItems(isInstalled)</div>
+              <div class="fn-desc">The entries this build can show. Takes the predicate rather than reaching for the feature registry itself, so core stays independent of it. <em>Every screen that lists menu entries must go through here</em> — the System Settings screen once listed the raw array and so offered visibility and ordering controls for features that weren't installed.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadSidebarChromeSettings(env)</div>
+              <div class="fn-desc">Reads the persisted sidebar state — per-item visibility and weight, the Settings group's weight, and per-plugin weights, icons and hidden keys. Tolerates three historical shapes of the stored value (bare array, object with <code>hidden</code>, current form) and the <code>menu</code>→<code>system</code> key rename, and force-shows System so an operator can never hide the screen that would let them unhide things.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">saveSidebarMenuSettings(env, visibleKeys, weights?, options?)</div>
+              <div class="fn-desc">Writes the whole sidebar configuration back, storing only deviations from defaults so the row stays small and a changed default propagates to installs that never customised it.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">defaultSidebarMenuSettings()</div>
+              <div class="fn-desc">Every item visible at its declared default weight — the starting point every load and save builds on.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">pluginSidebarKey(item) · defaultPluginNavWeight(keyOrGroup?)</div>
+              <div class="fn-desc">The stable composite key a plugin nav entry is remembered under (id + group + href), and its default weight — plugins land below core items, and plugin Settings entries below core Settings entries.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadAppBrandingSettings(env, fallbackName?) · saveAppBrandingSettings(env, input, fallbackName?)</div>
+              <div class="fn-desc">App name and icon. The icon is validated against the shipped icon set on both read and write, so a hand-edited value can't produce a broken sprite reference.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadAdminHomeSettings(env) · saveAdminHomeSettings(env, input)</div>
+              <div class="fn-desc">Where the admin logo links to. Constrained to <code>/admin</code> paths on both sides.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">normalizeSystemTimezone(value)</div>
+              <div class="fn-desc">Accepts either a fixed <code>±HHMM</code> offset (range-checked against the real −12:00…+14:00 span) or a named IANA zone, validated by actually attempting to format with it. Returns null for anything else.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadSystemTimezone(env) · saveSystemTimezone(env, value)</div>
+              <div class="fn-desc">Read with a UTC fallback, and write with validation — this is the zone client-side date rendering localises against.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">SYSTEM_TIMEZONE_OPTIONS · APP_ICON_OPTIONS <span class="tag t-const">const</span></div>
+              <div class="fn-desc">The generated fixed-offset list (every half hour, plus the real-world :45 and :15 oddities like +05:45 and +08:45) and the selectable icon set.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">defaultAppBrandingSettings · defaultAdminHomeSettings · adminHomePath · legacySidebarMenuKey · finiteWeight <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Defaults, the <code>/admin</code> path guard, the historical key rename, and integer-with-fallback weight coercion.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>search.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Advanced search: URL parsing, blueprint path specs, and SQL building. Core rather than a feature because two callers need it and neither may depend on the other.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">parseAdvancedSearchCriteria(url)</div>
+              <div class="fn-desc">Reconstructs the numbered criterion rows (<code>search1</code>/<code>path1</code>/<code>tags1</code>, …) from the query string, keeping only rows with a term or a tag, and accepting tag ids only as digit strings.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchOperator · advancedSearchPageSize · advancedSearchSort · advancedSearchOrder</div>
+              <div class="fn-desc">Narrow the four control inputs to safe values. <code>sort</code> matters most: it is interpolated directly into <code>ORDER BY</code>, so it is validated against an explicit column allow-list rather than bound.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchQueryString(criteria, operator, pageSize, extras?)</div>
+              <div class="fn-desc">Serialises a search back into a query string — for pagination links, the CSV export href, and bulk actions that re-run the same query.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchPageTypes · advancedSearchSelectedPageType · advancedSearchTargetPageTypes</div>
+              <div class="fn-desc">The searchable type list, the validated current selection (unknown values collapse to <code>all</code>), and the expansion of <code>all</code> into the concrete list the SQL binds.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">collectBlueprintPathSpecs(entries, parentPath?)</div>
+              <div class="fn-desc">Walks a blueprint recursively and emits every searchable path with its kind: <code>@name</code> → scalar, <code>*ref</code> → pointer (under <code>_pointers.</code>), bare → localized, and repeatable items as <code>items[*].field</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchPathSpecs · advancedSearchPathOptions · advancedSearchPathOptionsByPageType</div>
+              <div class="fn-desc">De-duplicated, sorted path specs across types; the plain path list; and the per-type map (plus an <code>all</code> union) that drives the field dropdown as the user switches page type.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">blueprintFieldPath(raw, prefix?) · childPath(parent, child) · uniqueSorted(values)</div>
+              <div class="fn-desc">Strip a blueprint sigil and its <code>:renderer</code> suffix, join a nested path segment, and de-duplicate-and-sort.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">sqliteJsonPath(path)</div>
+              <div class="fn-desc">Converts a dotted path into a SQLite JSON path. Bare identifiers and array indices pass through; anything else is JSON-quoted, so an exotic key can't break out of the path expression.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">wildcardJsonPathParts(path)</div>
+              <div class="fn-desc">Splits <code>items[*].field</code> into the array path and the per-element path, which is what lets the SQL become a <code>json_each</code> EXISTS subquery.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchCondition(criterion, pageAlias)</div>
+              <div class="fn-desc">Builds one criterion's SQL and bound parameters. Three shapes: a wildcard path becomes an EXISTS over <code>json_each</code>; a plain path a <code>json_extract … LIKE</code>; no path a whole-lect LIKE. A Chinese term expands to an OR group over its script variants (a non-Chinese term yields exactly one, so behaviour is unchanged). Tag filters become an <code>IN … GROUP BY … HAVING COUNT(DISTINCT) = n</code>, i.e. <em>all</em> selected tags, not any.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchWhere(pageTypes, criteria, operator)</div>
+              <div class="fn-desc">Assembles the full WHERE clause. AND/OR join the criteria directly; NOT means "match the first, exclude anything matching the rest", expressed as a <code>NOT IN</code> subquery. The critical default: <em>no criteria means <code>1=1</code></em>, because a bulk action from an ordinary page list legitimately means "every page of this type", including rows outside the current pagination window.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">performAdvancedSearch(db, pageTypes, criteria, operator, options)</div>
+              <div class="fn-desc">Runs the count and the page query, clamping the requested page to the real total so an out-of-range page shows the last one rather than nothing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchMatchingPageIds(db, pageTypes, criteria, operator)</div>
+              <div class="fn-desc">Every matching id, unpaginated and id-ordered — how a "select all matching" bulk action resolves its target set.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">advancedSearchFormCriteria(criteria, taxonomies, tags) · advancedSearchTagGroups(taxonomies, tags)</div>
+              <div class="fn-desc">Shape criteria and tags for the form template — tags grouped by taxonomy with the current selection marked, empty groups dropped, and always at least one blank criterion row to render.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getPathValue(source, path)</div>
+              <div class="fn-desc">Safe dotted-path read over a parsed object, returning undefined rather than throwing on a missing intermediate.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>chinese.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Simplified/Traditional conversion, so a search for 苏玮 also matches 蘇瑋 and vice versa.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">chineseSearchVariants(term)</div>
+              <div class="fn-desc">The distinct set of forms to search for. Non-Chinese input returns just <code>[term]</code>, so callers behave exactly as before; Chinese input adds the fully-simplified and fully-traditional forms.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">toTraditional(value) · toSimplified(value)</div>
+              <div class="fn-desc">Character-level 1:1 conversion, leaving unmapped characters untouched. Deliberately not phrase-aware — character mapping is sufficient for substring LIKE matching.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">decodeTable(encoded) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">The tables ship as base64 of UTF-16LE code units, not literal CJK text: wrangler's bundler escapes every non-ASCII character in a string literal to <code>\uXXXX</code> — six bytes for what UTF-8 stores in three — and offers no charset option. Decoding runs once at module load over ~14k code points.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">buildMap(keys, vals) · convert(value, map) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Zips the decoded key and value tables into a Map, and applies one character at a time.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>submission-ingest.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Published DB → draft pages. Any page that exists live but has no draft row with the same uuid is a submission, whatever its type and whichever public Worker created it.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">ingestSubmissions(env)</div>
+              <div class="fn-desc">Mirrors live-only rows into draft so they become versioned, auditable and visible to plugins, firing the <code>submission</code> lifecycle event per creation. Three properties make it safe to call concurrently or repeatedly: the draft copy keeps the source uuid, so the unique constraint makes re-ingest a no-op; progress is a <code>(created_at, uuid)</code> cursor in settings; and both scanning (40 rows) and creation (8 pages) are capped per run so one invocation stays well inside the subrequest budget. A completed pass resets the cursor, so a page whose draft counterpart later disappears is reconsidered. Published rows are never mutated or deleted.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isSubmissionMirror(db, pageId)</div>
+              <div class="fn-desc">Whether a draft page originated as a mirror, detected from its version history (<code>ingest-submission</code> or <code>pull-published</code>). Recording provenance in existing history avoids adding a page-schema flag while staying stable across later edits and restore. This is the flag publish and unpublish refuse on — both would touch the live row the mirror shares a uuid with.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">parseCursor(raw) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Parses the stored cursor, treating anything malformed as "start from the beginning".</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">IngestResult <span class="tag t-type">type</span></div>
+              <div class="fn-desc">Rows scanned, drafts created, and <code>more</code> — the signal that the caller should run another batch.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>page-store.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">savePageVersionAndSetCurrent(db, pageId, lect, action)</div>
+              <div class="fn-desc">Appends a version and points <code>current_page_version_id</code> at it — the pair that must always happen together, which is why it isn't left to callers.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">setDraftPageTags(db, pageId, tags, replace)</div>
+              <div class="fn-desc">Attaches tag ids to a page, optionally clearing the existing set first. Non-numeric input is filtered out and inserts are <code>INSERT OR IGNORE</code>, so a double submit can't create duplicates.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">notifyPageSaved(env, pageId)</div>
+              <div class="fn-desc">Tells the page's sync Durable Object that the draft was committed, so connected editors adopt the saved values as their new baseline. Swallows every error — live sync is a non-critical overlay and must never block a save.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">pullPublishedPageToDraft(draftDb, publishedDb, uuid)</div>
+              <div class="fn-desc">Materialises a live-only page into draft on demand, copying its tags and writing a <code>pull-published</code> version (which is also what marks it a mirror). Returns the existing draft untouched when one is already there, with a <code>created</code> flag so the caller knows which happened.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">numericTagIds · existingDraftParentId · copyPublishedTagsToDraft <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Tag-id coercion, the parent check that avoids a dangling foreign key when the parent isn't in draft, and the live→draft tag copy.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>page-logic.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Lect/page-structure helpers used by the admin editor handlers — the layer between raw form POSTs and the lect engine.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">lectForPage(config, pageType, stored)</div>
+              <div class="fn-desc">Merges the blueprint's default shape under the stored lect, so a field added to the blueprint after the page was saved still renders (empty) instead of disappearing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">lectFromForm(config, pageType, existing, form, language)</div>
+              <div class="fn-desc">Builds the lect to save from four layers: blueprint defaults, the existing stored lect, the JSON payload from the client editor, and the posted form fields — in that precedence, so an edit in the current language never wipes another language's values.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withDraftMetadata(lect, modifier)</div>
+              <div class="fn-desc">Stamps <code>_modifier</code> and <code>_updated_at</code> onto a normalized lect — who last touched the draft and when.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">applyStructuredAction(config, lect, pageType, action, form)</div>
+              <div class="fn-desc">The no-JavaScript editor: interprets an <code>action:param</code> submit button into a structural mutation — add or delete a block, add or delete a repeatable item, and the same two inside a block. Add operations honour a count field so several rows can be added at once. Unknown actions return the lect unchanged.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isStructuredEditorAction(action)</div>
+              <div class="fn-desc">Whether a submitted action is one of those six structural mutations — how the handler decides to re-render the form instead of saving.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">addDefaultItem(…) · addDefaultBlockItem(…)</div>
+              <div class="fn-desc">Append <code>count</code> fresh items built from the blueprint's (or block type's) declared shape, each given the next weight so ordering stays stable.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">blueprintPropsFor(config, pageType) · blockPropsByName(config) · blockNamesFor(config, pageType)</div>
+              <div class="fn-desc">Render-ready field descriptors for a page type and for every block type, plus the "add block" picker's options — a type's own block list when it declares one, otherwise <em>every</em> known block type, so an unlisted type isn't silently limited to the defaults.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">lectsMatch(left, right)</div>
+              <div class="fn-desc">Compares two stored lects for equivalence, falling back to normalize-then-stringify so formatting or key-order differences don't read as a real change.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withLiveStatus(pages, liveMap, projectDraftLect?)</div>
+              <div class="fn-desc">Decorates draft rows with publish state: is it live, does its weight or content differ from the live copy. The projector parameter is essential — the live copy is publish-time projected, so the draft must be projected the same way before diffing or every projected type would show permanent drift.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ensureDefaultLectName(lect, name)</div>
+              <div class="fn-desc">Guarantees the default language has a <code>name</code> value, so a page saved only in a secondary language still has something to display in listings.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">cloneItem · getMutableItems · getNextWeight · replaceBlock</div>
+              <div class="fn-desc">Deep clone of a template item, get-or-create an item array in place, the next ordering weight, and writing a mutated block back into the block list.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/db/</span>type-admin.ts · <span class="dir">core/db/</span>validation.ts · <span class="dir">core/db/</span>audit.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">configOnlyTypes(resolvedSlugs, dbSlugs, contributors)</div>
+              <div class="fn-desc">The read-only rows in a type listing: everything in the resolved config that isn't a database row, labelled with the contributing plugin's name where there is one. Contributors are merged in order, so the last declaration is the effective source when two define the same slug.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">validateTypeForm(c, opts)</div>
+              <div class="fn-desc">Shared validation for the page-type and block-type forms (parallel tables, identical rules): required name and slug, no collision with a config-file slug, no collision with another database row (<code>ignoreId</code> excludes the row being edited), and a blueprint that parses as a JSON <em>array</em>. Returns one human message or null.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">validatePageBasics(name, slug)</div>
+              <div class="fn-desc">The name/slug rules shared by page create and update, returned as a list of human-readable messages so the form can show them all at once.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">logAudit(c, action, entityType, entityId?, detail?)</div>
+              <div class="fn-desc">Records an admin mutation. Fire-and-forget via <code>waitUntil</code> so a logging failure can never break the mutation it records. Detail payloads are meant to stay small (slugs, filenames) — never content bodies.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ConfigTypeRow · ContentTypeContributor <span class="tag t-type">type</span></div>
+              <div class="fn-desc">A listing row, and one contributor's claim over a set of slugs — structural on purpose, since core must not know what a plugin is.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ LECT ═══════════════════════ -->
+    <section id="lect" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/db/lect.ts</h2>
+        <span class="text-xs font-mono text-slate-600">665 lines · the content engine</span>
+      </div>
+      <div class="callout max-w-4xl mb-6">
+        A <strong class="text-white font-semibold">lect</strong> is the single JSON document holding all of a
+        page's content in every language. Four kinds of member, distinguished by their blueprint sigil:
+        <code>@name</code> a plain scalar; bare <code>name</code> a localized value (a language→string map);
+        <code>*ref</code> a pointer to another record (namespaced under <code>_pointers</code>); and an object
+        entry a repeatable item list. Underscore-prefixed keys (<code>_type</code>, <code>_blocks</code>,
+        <code>_weight</code>, <code>_tags</code>, <code>_id</code>) are structural. Every function here is pure —
+        no database, no context.
+      </div>
+
+      <div class="grid gap-4">
+        <div class="filecard p-6">
+          <div class="filepath mb-1">Parsing &amp; normalization</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">safeParseLect(value)</div>
+              <div class="fn-desc">Parses a stored lect string and normalizes it. Never throws — malformed JSON becomes an empty lect, because a corrupt column must not take down a listing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">normalizeLect(value)</div>
+              <div class="fn-desc">Coerces arbitrary parsed JSON into the canonical shape, transparently upgrading the legacy <code>{attributes, pointers, values, items, blocks, tags}</code> structure on the way. Every read path goes through here, so old rows need no migration.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">stringifyLect(lect)</div>
+              <div class="fn-desc">Normalize-then-serialize. Because it always normalizes first, two lects that mean the same thing serialize identically — which is what makes string comparison a valid drift check.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">mergeLects(target, source)</div>
+              <div class="fn-desc">Deep merge with source winning, normalizing both sides first. Arrays merge element-wise (index by index, recursing into objects), which is what preserves an unedited item's other-language values when only one language is posted.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">defaultLect() · defaultLectItem()</div>
+              <div class="fn-desc">The empty document and the empty item.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">normalizePlainLect · legacyStructuredToLect · deepMergeLect · normalizeBlockLect <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Per-key normalization of a plain object, the legacy-shape converter, the recursive merge, and block normalization (defaulting <code>_type</code>, <code>_name</code> and a positional <code>_weight</code>).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1">Blueprint → lect</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">getBlueprintProps(configBlueprint)</div>
+              <div class="fn-desc">Compiles a blueprint into render-ready descriptors, split by sigil into attributes, pointers, fields and nested items — the structure the editor template iterates.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">blueprintToLect(pageType, blueprints, defaultLanguage)</div>
+              <div class="fn-desc">Materialises a blueprint into an empty-but-complete lect, one seed item per declared item list. Falls back to the <code>default</code> blueprint for an unknown type, so an orphaned page still edits.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">blockToLect(blockType, blocks, defaultLanguage)</div>
+              <div class="fn-desc">The same for a block, plus the block identity fields — <code>_type</code>, an empty <code>_name</code>, a timestamp-derived <code>_id</code> and a zero <code>_weight</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getProps · getPointerProps · getItemProps · blueprintItemToLect <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Field descriptor parsing (<code>name:renderer</code>), pointer defaults (<code>page/basic</code> unless the key is a path or overridden), recursive item descriptors, and the item materializer.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1">Form → lect</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">postToLect(form, language)</div>
+              <div class="fn-desc">Decodes a posted form into a lect purely from field-name syntax — the CMS's whole no-JS editing model. Six patterns: <code>@field</code> scalar, <code>*field</code> pointer, <code>.field|lang</code> localized (the language suffix optional, defaulting to the active one), <code>.items[0].field</code> item member, <code>.a[0].b[1].field</code> nested item member, and <code>#0.field</code> block member — block fields are collected by index and recursively parsed as their own sub-lects. Entries are sorted first so array indices materialise in order.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">ensureItem · ensureNestedItem <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Get-or-create an item at an index (and its parent), so a form can post <code>items[3]</code> without <code>items[0..2]</code> existing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">setScalarPath · setLocalizedValue · setPointerValue <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">The three writers. <code>setLocalizedValue</code> merges into the existing language map rather than replacing it — the reason editing one language never destroys another.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">formEntries · formValueToScalar <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Accept either real <code>FormData</code> or a plain record (used for the recursive block parse), and coerce a value to a trimmed string, mapping an uploaded <code>File</code> to empty.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1">Reading &amp; rendering</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">getLectScalar(lect, rawName)</div>
+              <div class="fn-desc">Reads a scalar by dotted path, with a repair: when the stored lect has drifted from the blueprint (a page saved with a localized <code>name</code>, later viewed under a blueprint declaring <code>@name</code>) it unwraps the first language value, so the field shows its text instead of <code>[object Object]</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getLectLocalizedValue(lect, rawName, language, defaultLanguage?)</div>
+              <div class="fn-desc">Reads a localized value with fallback: the requested language, then the default language, then empty — and tolerates a bare scalar where a language map was expected.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getLectPointer(lect, rawName) · getLectItems(lect, name) · getLectBlocks(lect)</div>
+              <div class="fn-desc">Read a pointer, a normalized item list, and the normalized block list. All three return an empty result rather than throwing on a missing or wrongly-shaped member.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">lectToPrint(lect, language, defaultLanguage)</div>
+              <div class="fn-desc">Flattens a lect into template tokens for one language: localized maps collapse to their resolved string, pointers are hoisted to the top level, item lists become weight-sorted arrays each carrying its own tokens plus <code>_key</code> and <code>_weight</code>, and blocks recurse. The raw lect rides along for templates that need it.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">lectTokens · localizedObject <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">The per-level token builder and its nested-object counterpart.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1">Path &amp; type utilities <span class="tag t-int">internal</span></div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">isSafeObjectKey(key) · UNSAFE_OBJECT_KEYS</div>
+              <div class="fn-desc">The prototype-pollution guard threaded through <em>every</em> write, merge and iteration in this file. Lect keys originate in stored JSON and plugin blueprints, so <code>__proto__</code>, <code>prototype</code> and <code>constructor</code> must never be copied into an application-owned record where they could mutate or shadow a prototype.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">fieldName(raw, prefix?) · fieldPath(raw)</div>
+              <div class="fn-desc">Strip a sigil and <code>:renderer</code> suffix; split a <code>__</code>-separated nested path, returning empty if <em>any</em> segment is unsafe.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getPathValue(lect, path) · ensurePathParent(lect, path)</div>
+              <div class="fn-desc">Safe nested read, and create-intermediate-objects-as-needed for writes (replacing a non-object or array in the way).</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isScalar · isScalarRecord · isPlainObject · isLegacyStructuredLike</div>
+              <div class="fn-desc">The four shape predicates that decide how a value is treated — including how a localized language map is told apart from a nested object.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">scalarToString(value)</div>
+              <div class="fn-desc">Stringifies a scalar, deliberately returning <code>''</code> for objects and arrays: callers that can legitimately hold a structured value unwrap it first, so anything reaching here has no meaningful text form and <code>[object Object]</code> would only be noise.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">unknownToScalar · normalizeScalarRecord · sortByWeight · weightOf</div>
+              <div class="fn-desc">Coerce an unknown to a scalar, clean a language map, and the weight-based ordering (non-finite weights treated as 0) used everywhere items and blocks are displayed.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">Lect · LectItem · LectScalar · LectLanguageMap · FieldProps · ItemProps · BlueprintProps · PrintLect · PrintItem <span class="tag t-type">type</span></div>
+              <div class="fn-desc">The document, item and value types; the compiled blueprint descriptors; and the flattened render-time shapes.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ RENDER ═══════════════════════ -->
+    <section id="render" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/render/</h2>
+        <span class="text-xs font-mono text-slate-600">6 modules · the admin chrome</span>
+      </div>
+      <div class="callout max-w-4xl mb-6">
+        The CMS renders Liquid <em>in the browser</em>. The Worker emits a small HTML shell plus a JSON
+        payload naming the template and its data; the client fetches the template and renders it. So
+        "rendering" here means assembling props and the shell, not producing markup.
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/render/</span>chrome.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">The props and shell every authenticated admin page shares. Formerly <code>utils/admin-render.ts</code>, which every admin route imports — and which itself imported credits, publish, projection and search, so the trash screen transitively depended on the billing engine.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">buildBaseProps(c)</div>
+              <div class="fn-desc">Assembles everything shared by every admin page in <em>one</em> parallel batch — avatar, contributed nav, permissions, branding, a fresh form-once token, UI locale, system timezone, the locale registry, and each installed feature's <code>baseProps</code> contribution (so an installed feature costs no extra round trip). It then builds the sidebar: role-filters contributed entries; drops any core entry whose owning feature isn't installed, <em>whatever the saved menu settings say</em>; applies per-item permission gates; orders everything by saved weight with declaration order as the tie-break; folds Settings entries into a group that only appears if it has children; and finally marks the active item. Plugin entries without locale catalogs get no translation key at all, so the sidebar renders their manifest label rather than asking the client for a key that can never resolve.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">renderPage(c, page, extra, views?, status?)</div>
+              <div class="fn-desc">The one entry point admin handlers use: builds the base props, lets the page's own props override them (a page-specific title, for instance), and returns the HTML response. <code>views</code> defaults to the bundle and takes a wider source for templates that resolve plugin snippets; <code>status</code> covers validation re-renders.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">dashboardPagination(routeBase, result, params?)</div>
+              <div class="fn-desc">Turns a paginated result into first/previous/next/last hrefs, emitting <code>''</code> for links that don't apply so the template can simply test truthiness.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/render/</span>layout.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">layout(views, opts)</div>
+              <div class="fn-desc">Emits the HTML shell: a loading spinner, the nonce-tagged JSON render payload, and the deferred client scripts. Every prop is defaulted here rather than at the call site, so a template never sees undefined. The <code>&lt;html&gt;</code> element carries the resolved locale and text direction, so RTL works before any script runs.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">adminLayout(views, base, opts)</div>
+              <div class="fn-desc">The admin variant: forwards the base props and nav flags into <code>layout</code> with the sidebar enabled.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">navFlags(opts)</div>
+              <div class="fn-desc">Extracts just the nav-gating flags from a page's props for forwarding — accepts any props object, since the flags arrive at runtime from <code>buildBaseProps</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">escHtml(str) · jsonScript(value)</div>
+              <div class="fn-desc">The two escapers. <code>escHtml</code> covers the five HTML-significant characters; <code>jsonScript</code> escapes <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> and the two Unicode line separators so a JSON payload can never break out of its <code>&lt;script&gt;</code> element.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">assetRevisionQuery(revision?)</div>
+              <div class="fn-desc">The <code>?r=…</code> cache-busting suffix appended to every browser-fetched asset.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">loadingMarkup(minHeight) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">The inline SVG spinner shown until the client render completes — inline and style-attributed so it works before any stylesheet or script loads.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">adminSessionKeepaliveScript() <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">A nonce-tagged inline script that refreshes the session every ten minutes and again whenever the tab becomes visible, redirecting to login on a 401 — so a long editing session doesn't silently expire mid-save. Guards against double-binding and against overlapping in-flight refreshes.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">BaseTemplateProps · LayoutOptions · NavFlags · SidebarNavItem · ApprovedPluginAssets <span class="tag t-type">type</span></div>
+              <div class="fn-desc">The shared prop contracts. <code>ApprovedPluginAssets</code> carries each approved plugin script's path, SRI integrity and revision into the client payload, which is how a plugin's own script survives HTML sanitization.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/render/</span>liquid.ts · <span class="dir">core/render/</span>sidebar.ts · <span class="dir">core/render/</span>view-source.ts · <span class="dir">core/render/</span>errors.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">renderView(views, viewPath, data)</div>
+              <div class="fn-desc">Produces a <em>client view descriptor</em> — a template path plus data — rather than HTML. This is the indirection that moves Liquid execution to the browser.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">pluginClientView(viewPath, data, viewBasePath?, viewRevision?, i18n?)</div>
+              <div class="fn-desc">The plugin-owned variant, carrying the plugin's own template base path, its asset revision, and its <code>i18n</code> opt-in — the client only fetches a plugin's locale files when it actually ships them.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">isClientView(value)</div>
+              <div class="fn-desc">Type guard telling a descriptor from a pre-rendered HTML string, so the layout knows whether to inline the body or hand it to the client renderer.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withRequestGlobals(data) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Injects the request-scoped CSP nonce every template can rely on — placed first so caller data can override it.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">withActiveSidebarItems(pathname, sidebarNav, sidebarSettingsNav, returnTo?)</div>
+              <div class="fn-desc">Marks the <em>single</em> destination that best owns the current route. Longest-match wins, so a broad plugin route doesn't also highlight when a more specific link exists; if nothing matches directly it falls back to any item sharing the current plugin's route root. A settings child being active also lights the Settings group.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">sidebarItemOwnsPath(pathname, href) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Ownership by path prefix, with one special case: the Pages item may link to either the legacy dashboard or the stable list URL, and owns all page-management and advanced-search screens — but must not thereby claim every <code>/admin</code> route.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">sidebarMatchPath(pathname, returnTo?) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">On a page-edit screen, highlights the list the user came <em>from</em> (via <code>return_to</code>) rather than Pages — so editing a record reached from a plugin screen keeps that plugin highlighted.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">normalizeSidebarPath · isPathOrDescendant · pluginRouteRoot <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Strip query/hash and trailing slashes, test prefix-or-equal, and extract <code>/admin/plugins/&lt;id&gt;</code> from a path.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">viewSourceFor(env)</div>
+              <div class="fn-desc">Where Liquid templates are read from: the contributed wider source if a feature registered one, otherwise <code>env.VIEWS</code> itself — so the common path adds no overhead and a build without the plugin platform still renders every core template.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">errorPage(views, opts)</div>
+              <div class="fn-desc">The 404/500 page, built as a plain server-rendered string with no client render step and no data dependencies — so it still works when the thing that failed is the render pipeline itself.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ PUBLISH ═══════════════════════ -->
+    <section id="publish" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/publish/</h2>
+        <span class="text-xs font-mono text-slate-600">5 modules · draft → live fan-out</span>
+      </div>
+      <div class="callout max-w-4xl mb-6">
+        Publishing builds one snapshot from the draft database and fans it out to every configured
+        target. Per-target failures are <em>collected, not thrown</em>, so one broken target can't
+        block the others and the admin can report a partial publish. Built-ins come from the
+        comma-separated <code>PUBLISH_TARGETS</code> var (default <code>d1</code>); plugin targets are
+        contributed.
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/publish/</span>index.ts <span class="text-slate-600 font-normal text-xs">— the registry</span></div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">getPublishAdapters(env)</div>
+              <div class="fn-desc">Resolves the configured targets, skipping (with an error log, not a throw) any whose binding is missing or whose name is unknown, then appends contributed plugin targets. A misconfigured target degrades publishing; it doesn't break the request.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">publishPageToTargets(env, pageId)</div>
+              <div class="fn-desc">Builds the snapshot once and publishes to all targets. Null when the draft is missing; refused when the page is a submission mirror.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">unpublishPageFromTargets(env, uuid, isSubmission?)</div>
+              <div class="fn-desc">Removes one page from every target. Callers holding the page must pass its submission marker — unpublishing a mirror would <code>DELETE</code> the live row it shares a uuid with, i.e. destroy the original submission.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">unpublishPagesFromTargets(env, pages)</div>
+              <div class="fn-desc">Bulk removal in as few round trips as possible: targets implementing <code>unpublishMany</code> delete in bulk (D1 one batch per chunk, R2 one multi-key delete plus a single index rewrite), the rest fall back to sequential single deletes. Submission mirrors are filtered out and counted, never sent to any adapter.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">removeTagFromTargets(env, tagId)</div>
+              <div class="fn-desc">Drops a deleted tag from targets that can do it cheaply; the rest clear the stale link on the page's next publish.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getLiveLect(env, uuid) · liveMapForDraftPages(env, pages) · listLiveByTypes(env, pageTypes)</div>
+              <div class="fn-desc">The live-state reads behind publish badges and drift detection. <code>liveMapForDraftPages</code> chunks its uuids at 90 to stay under D1's bound-parameter cap.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">buildSnapshot(env, pageId) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Loads the draft page and its tags (denormalized with slug and name, so write-only targets can emit self-contained documents). Critically, it applies the lect projection <em>before</em> fan-out, so every target receives the same minimized snapshot — no target can ever see more than another.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">runOnAll(adapters, run) · liveReader(env) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Runs an operation across all targets with <code>Promise.allSettled</code>, collecting failed ids; and picks the first adapter that can answer live-state reads (write-only targets omit them).</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">describeFailures(outcome)</div>
+              <div class="fn-desc">The human flash fragment naming which targets failed, or null when all succeeded.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/publish/</span>adapter.ts <span class="tag t-type">type</span></div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">publish(snapshot) · unpublish(uuid)</div>
+              <div class="fn-desc">The two required operations. Both throw on failure — the registry converts that into a per-target failure rather than letting it propagate.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">unpublishMany(uuids) · removeTag(tagId)</div>
+              <div class="fn-desc">Optional efficiency hooks. A target that can't delete in bulk simply omits <code>unpublishMany</code>; one that can't cheaply rewrite tag links omits <code>removeTag</code>.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">getLiveLect(uuid) · liveMap(uuids) · listLiveByTypes(pageTypes)</div>
+              <div class="fn-desc">Optional live-state reads. Only the first adapter implementing all three serves the admin UI; write-only targets (plugin Workers, IPFS) omit them.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">PublishSnapshot · PublishSnapshotTag · LivePageSnapshot</div>
+              <div class="fn-desc">The page-plus-tags-plus-timestamp a target materializes, the denormalized tag link, and the minimal projection the admin needs for badges.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/publish/</span>d1.ts &amp; <span class="dir">core/publish/</span>r2.ts</div>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">d1Adapter(publishedDb)</div>
+              <div class="fn-desc">The original publish flow packaged as an adapter: upserts <code>live_pages</code> keyed on uuid and rewrites <code>live_page_tags</code>. It clears tags by <em>both</em> the existing live id and the incoming draft id, because a page's numeric id can change between publishes while its uuid does not. Implements all three live-state reads, so it is normally the reader serving the admin UI.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">r2Adapter(bucket, prefix?)</div>
+              <div class="fn-desc">Materializes published content as static JSON — <code>pages/&lt;uuid&gt;.json</code> plus an <code>index.json</code> listing — so a bucket behind a CDN can serve the whole site with no database at all. Writes are last-publish-wins; concurrent publishes can race on the index, which self-heals on the next publish or unpublish. <code>removeTag</code> is deliberately omitted: rewriting every page object on tag deletion is unbounded work.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">readIndex · writeIndex · readPage · liveMap <span class="tag t-int">internal (r2)</span></div>
+              <div class="fn-desc">Index and object access, each treating a missing or unparsable object as empty rather than throwing — a corrupt index degrades a listing instead of failing a publish.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/publish/</span>projection.ts</div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">Publish-time data minimization: fields no published-side consumer needs — PII, operational history, secrets — never reach any publish target.</p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">projectLect(lect, rule)</div>
+              <div class="fn-desc">Applies one rule: <code>keep</code> is an allow-list, <code>drop</code> a deny-list. Two guarantees matter — structural <code>_</code>-prefixed keys always survive <code>keep</code> mode, and without a rule the input is returned <em>byte-identical</em>, so non-projected types keep exact string equality with their live copy.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">publishLectRules(env)</div>
+              <div class="fn-desc">The effective rules by page type. A rule is honoured only when the declaring plugin also owns that type's blueprint, so a plugin cannot thin out content it doesn't own; first declaration wins on overlap.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">draftLectProjector(env)</div>
+              <div class="fn-desc">Returns a function giving what a draft's lect <em>would</em> look like once published. Required wherever draft and live are compared — dashboard drift badges, the editor's live-version marker — because without it every projected type would show as permanently "modified since publish".</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ PAGES ═══════════════════════ -->
+    <section id="pages" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/pages/bulk-action.ts</h2>
+        <span class="text-xs font-mono text-slate-600">185 lines</span>
+      </div>
+      <p class="text-slate-400 text-sm max-w-4xl mb-6">
+        One action applied to many pages. Core rather than a feature for the same reason the search
+        query builder is: two callers need it and neither may depend on the other — the search screen
+        runs it inline when there's nothing durable to run it on, and the jobs feature runs it one
+        bounded slice at a time from a queue. Everything it touches is core, so it carries no job or
+        screen concepts of its own.
+      </p>
+
+      <div class="filecard p-6">
+        <div class="filepath mb-1"><span class="dir">core/pages/</span>bulk-action.ts</div>
+        <div class="mt-4">
+          <div class="fn">
+            <div class="fn-name">resolveBulkTargetIds(env, query)</div>
+            <div class="fn-desc">Every page id a "select all matching" action covers, resolved <em>once, up front</em>: the criteria are evaluated against the draft table now, so a page edited while the action runs cannot slip into or out of the set half way through. Optionally narrows to live or not-live by intersecting with the live uuid set.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">applyBulkPageAction(env, user, action, ids)</div>
+            <div class="fn-desc">Applies publish, unpublish or delete to a bounded slice — the caller drives the slicing. Delete takes the fast path: chunk-trash in the database, then <em>one</em> bulk unpublish per chunk, so a 90-page chunk costs about one round trip to the published DB instead of three per page. Publish and unpublish go per page (each fans out to every target anyway), skipping submission mirrors. Failures are counted per target rather than aborting the batch.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">bulkActionFlash(action, count, refused?, failedTargets?)</div>
+            <div class="fn-desc">The result message, pluralised, and honest about the parts that didn't happen — how many submission pages were skipped and which targets errored.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">draftPagesByIds(db, ids)</div>
+            <div class="fn-desc">Draft rows for a set of ids in the order given, chunked at 90 to stay under D1's parameter cap, silently skipping ids that no longer exist.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">emitPageLifecycle(env, user, event, pages) <span class="tag t-int">internal</span></div>
+            <div class="fn-desc">Records audit rows and fires lifecycle hooks for a whole batch at once — one <code>db.batch</code> of inserts instead of an INSERT per page, and hooks delivered in chunked bulk. Both best-effort via <code>allSettled</code>: a failed audit or hook never fails the bulk action.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">chunks(values, size?) <span class="tag t-int">internal</span></div>
+            <div class="fn-desc">Fixed-size slicing, defaulting to 90 — the D1 bound-parameter headroom.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">BULK_ACTION_PAGE_LIMIT <span class="tag t-const">const</span></div>
+            <div class="fn-desc">100 pages per slice, sized to fit one Worker invocation's subrequest budget: publishing fans out to every target per page, so a larger slice is exactly what makes a bulk action hit the 1000-subrequest limit.</div>
+          </div>
+          <div class="fn">
+            <div class="fn-name">BulkPageAction · BulkPageActionOutcome · BulkTargetQuery <span class="tag t-type">type</span></div>
+            <div class="fn-desc">The three actions, what one slice achieved (updated / refused / failed targets), and the criteria half of a whole-result-set action.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ DURABLE OBJECTS ═══════════════════════ -->
+    <section id="do" class="scroll-mt-24">
+      <div class="flex items-baseline gap-3 mb-2">
+        <h2 class="text-2xl font-bold text-white font-mono">core/durable-objects/</h2>
+        <span class="text-xs font-mono text-slate-600">2 classes · coordination</span>
+      </div>
+
+      <div class="grid gap-4">
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/durable-objects/</span>page-sync.ts <span class="text-slate-600 font-normal text-xs">— PageSyncDO</span></div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">
+            One instance per page. Holds a live overlay of <em>uncommitted</em> edits on top of the last-saved page,
+            not the page itself. Ordinary fields are per-(path,user) LWW registers ordered by HLC. Markdown
+            richtext is a Yjs <code>Y.Text</code> sequence CRDT whose concurrent insert/delete updates merge.
+          </p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">constructor(state, env)</div>
+              <div class="fn-desc">Creates <code>lww_field_ops</code>, <code>crdt_text_docs</code>, and <code>presence</code>. The old, misleadingly named <code>crdt_ops</code> overlay is dropped during upgrade; compacted Yjs document state lives separately.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">fetch(request)</div>
+              <div class="fn-desc">Three entry points on one handler: <code>?action=saved</code> (internal call from the save route) clears the overlay and broadcasts <code>saved</code> so clients adopt the committed values as their baseline; <code>?action=presence</code> delegates to the presence handler; anything else must be a WebSocket upgrade, which is accepted with hibernation and tagged with the connecting user's identity.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">webSocketMessage(ws, message)</div>
+              <div class="fn-desc">Handles the field and text protocols. <code>sync</code>/<code>op</code> exchange the ordinary LWW snapshot; <code>text-sync</code>/<code>text-update</code> initialize, merge, compact, persist, and broadcast Yjs state; <code>focus</code>/<code>blur</code> remain transient presence relays. Malformed or oversized text updates are ignored.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">handleDisconnect(ws) <span class="tag t-int">private</span></div>
+              <div class="fn-desc">When an editor's <em>last</em> connection drops, their ordinary LWW ops are discarded and a <code>reset</code> selects the next value or saved baseline. Yjs operations remain causally integrated until save; selectively deleting one user's sequence operations would violate CRDT semantics.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">webSocketClose(ws) · webSocketError(ws)</div>
+              <div class="fn-desc">Both run the disconnect cleanup and then close, tolerating an already-closed socket.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">handlePresence(request) <span class="tag t-int">private</span></div>
+              <div class="fn-desc">The "who else is on this page" API: GET lists current editors newest-first, POST upserts a heartbeat (validating the client-supplied timestamps and falling back to now), DELETE removes one. Every call first sweeps entries older than ten minutes.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">deleteStalePresence() · broadcast(payload, except?) <span class="tag t-int">private</span></div>
+              <div class="fn-desc">The staleness sweep, and the fan-out to every socket but one, tolerating already-closed connections.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">strField(msg, key) <span class="tag t-int">internal</span></div>
+              <div class="fn-desc">Coerces an untrusted message field to a string — every value arriving over the socket goes through it.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filecard p-6">
+          <div class="filepath mb-1"><span class="dir">core/durable-objects/</span>form-once.ts <span class="text-slate-600 font-normal text-xs">— FormOnceDO</span></div>
+          <p class="text-sm text-slate-500 mt-1 mb-3">
+            One of 64 shards coordinating single-use form tokens. Uses the key/value storage API rather than a SQL
+            table; identical submissions hash to the same shard and are therefore serialized against each other
+            without contending on D1.
+          </p>
+          <div class="mt-4">
+            <div class="fn">
+              <div class="fn-name">fetch(request)</div>
+              <div class="fn-desc">Two actions. <code>claim</code> runs inside a storage transaction — read, check for an unexpired claim, write — which is what makes "first submit wins" atomic; a live claim returns <code>duplicate</code>, otherwise <code>claimed</code>. <code>release</code> deletes the claim so a retry after a failure isn't misread. Rejects non-POST, a missing token hash, and an expiry that is not a safe integer in the future.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">alarm()</div>
+              <div class="fn-desc">Garbage collection: pages through stored tokens, deletes the expired ones in batches, and re-arms the alarm for the earliest remaining expiry — or clears it when the shard is empty, so an idle shard costs nothing.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">scheduleEarlierAlarm(expiresAt) <span class="tag t-int">private</span></div>
+              <div class="fn-desc">Moves the alarm earlier only when the new claim expires before the pending one — so a claim never delays cleanup of an older one, and no alarm is set redundantly.</div>
+            </div>
+            <div class="fn">
+              <div class="fn-name">rescheduleAlarm() <span class="tag t-int">private</span></div>
+              <div class="fn-desc">After a release, rescans for the earliest remaining expiry and re-arms (or clears) the alarm.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════ FOOTNOTE ═══════════════════════ -->
+    <section class="scroll-mt-24">
+      <div class="filecard p-6">
+        <div class="filepath mb-1"><span class="dir">core/</span>schema.sql <span class="text-slate-600 font-normal text-xs">— 273 lines, no functions</span></div>
+        <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+          The core schema every build gets: <code class="text-mint/80">draft_pages</code>,
+          <code class="text-mint/80">page_versions</code>, <code class="text-mint/80">draft_page_tags</code>,
+          <code class="text-mint/80">tags</code>, <code class="text-mint/80">taxonomies</code>,
+          <code class="text-mint/80">users</code>, <code class="text-mint/80">sessions</code>,
+          <code class="text-mint/80">roles</code>, <code class="text-mint/80">role_permissions</code>,
+          <code class="text-mint/80">settings</code>, <code class="text-mint/80">locales</code>,
+          <code class="text-mint/80">locale_messages</code>, <code class="text-mint/80">audit_log</code>,
+          the trash mirror tables, and the runtime type tables. Feature-owned tables live in separate
+          fragments selected by <code class="text-mint/80">cms.features.json</code>, which is the
+          schema-side twin of the code registry in <code class="text-mint/80">core/feature.ts</code>.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ───────────────────────── FOOTER ───────────────────────── -->
+<footer class="border-t border-plasma/15 py-10">
+  <div class="max-w-[1600px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p class="font-mono text-xs text-slate-600">0xCMS — core API specification</p>
+    <div class="flex gap-6 font-mono text-xs">
+      <a href="index.html" class="text-slate-500 hover:text-neon transition-colors">/overview</a>
+      <a href="features.html" class="text-slate-500 hover:text-neon transition-colors">/features</a>
+      <a href="page.html" class="text-slate-500 hover:text-neon transition-colors">/pages</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Highlight the TOC entry for the section currently in view.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var sections = links
+      .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+      .filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+
+    var visible = new Map();
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
+      });
+      var best = null;
+      visible.forEach(function (ratio, id) {
+        if (!best || ratio > best.ratio) best = { id: id, ratio: ratio };
+      });
+      links.forEach(function (a) {
+        a.classList.toggle('active', !!best && a.getAttribute('href') === '#' + best.id);
+      });
+    }, { rootMargin: '-80px 0px -60% 0px', threshold: [0, 0.25, 0.5, 1] });
+
+    sections.forEach(function (s) { observer.observe(s); });
+  })();
+</script>
+
+</body>
+</html>
