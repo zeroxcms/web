@@ -36,11 +36,18 @@ const positions = new Float32Array(NODE_COUNT * 3);
 const velocities = new Float32Array(NODE_COUNT * 3);
 const nodeColors = new Float32Array(NODE_COUNT * 3);
 
-// Mostly off-white and grey, with the occasional accent node.
-const palette = [
-  new THREE.Color(0xecefe6), new THREE.Color(0xecefe6), new THREE.Color(0x8a8f84),
-  new THREE.Color(0x8a8f84), new THREE.Color(0xd9ef6b),
-];
+// Mostly text-coloured and muted nodes, with the occasional accent node.
+// Colours come from theme.css variables so the style panel can change them.
+const PALETTE_VARS = ['--c-white', '--c-white', '--c-plasma', '--c-plasma', '--c-neon'];
+const palette = PALETTE_VARS.map(() => new THREE.Color());
+const nodeSlots = new Uint8Array(NODE_COUNT);
+
+function cssColor(name, target) {
+  const parts = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).map(Number);
+  if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) target.setRGB(parts[0] / 255, parts[1] / 255, parts[2] / 255);
+  return target;
+}
+PALETTE_VARS.forEach((v, i) => cssColor(v, palette[i]));
 
 for (let i = 0; i < NODE_COUNT; i++) {
   positions[i * 3] = (Math.random() - 0.5) * FIELD.x;
@@ -49,7 +56,8 @@ for (let i = 0; i < NODE_COUNT; i++) {
   velocities[i * 3] = (Math.random() - 0.5) * 0.012;
   velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.012;
   velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.012;
-  const c = palette[Math.floor(Math.random() * palette.length)];
+  nodeSlots[i] = Math.floor(Math.random() * palette.length);
+  const c = palette[nodeSlots[i]];
   nodeColors[i * 3] = c.r;
   nodeColors[i * 3 + 1] = c.g;
   nodeColors[i * 3 + 2] = c.b;
@@ -148,6 +156,25 @@ const icoInner = new THREE.LineSegments(
 );
 icoInner.position.copy(ico.position);
 scene.add(icoInner);
+
+// ── Palette refresh (called by style-panel.js) ───────────────────────────────
+function refreshPalette() {
+  PALETTE_VARS.forEach((v, i) => cssColor(v, palette[i]));
+  for (let i = 0; i < NODE_COUNT; i++) {
+    const c = palette[nodeSlots[i]];
+    nodeColors[i * 3] = c.r;
+    nodeColors[i * 3 + 1] = c.g;
+    nodeColors[i * 3 + 2] = c.b;
+  }
+  nodeGeo.attributes.color.needsUpdate = true;
+  cssColor('--c-void', scene.fog.color);
+  cssColor('--c-white', ico.material.color);
+  cssColor('--c-neon', icoInner.material.color);
+  updateLinks();
+  if (reducedMotion) renderer.render(scene, camera);
+}
+refreshPalette();
+window.__bgRefreshPalette = refreshPalette;
 
 // ── Mouse parallax + scroll drift ────────────────────────────────────────────
 const mouse = { x: 0, y: 0 };

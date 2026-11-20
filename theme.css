@@ -1,27 +1,54 @@
 /* Shared 0xCMS look: quiet, type-led, near-monochrome with one accent.
    Loaded after each page's inline <style>, so these rules replace the old
-   neon/glass component styles. Colour tokens live in theme.js. */
+   neon/glass component styles. Colours are space-separated RGB channels so
+   Tailwind opacity modifiers (theme.js) and the style panel both work. */
 
 :root {
-  --bg: #0e0e0e;
-  --fg: #ecefe6;
-  --muted: #8a8f84;
-  --line: rgba(236, 239, 230, 0.09);
-  --line-strong: rgba(236, 239, 230, 0.2);
-  --accent: #d9ef6b;
+  --c-void: 14 14 14;        /* page background */
+  --c-panel: 22 22 21;       /* raised surface */
+  --c-white: 236 239 230;    /* primary text */
+  --c-plasma: 154 159 147;   /* muted text */
+  --c-neon: 217 239 107;     /* accent */
+  --c-mint: 174 191 150;     /* secondary */
+  --c-slate-50: 246 247 243;
+  --c-slate-100: 238 240 234;
+  --c-slate-200: 226 229 220;
+  --c-slate-300: 201 204 195;
+  --c-slate-400: 155 159 151;
+  --c-slate-500: 116 120 111;
+  --c-slate-600: 87 90 83;
+  --c-slate-700: 62 64 59;
+  --c-slate-800: 42 43 40;
+  --c-slate-900: 27 28 26;
+  --c-slate-950: 18 18 17;
+
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --heading-weight: 400;
+  --heading-tracking: -0.045em;
+
+  --bg: rgb(var(--c-void));
+  --fg: rgb(var(--c-white));
+  --muted: rgb(var(--c-plasma) / 0.9);
+  --line: rgb(var(--c-white) / 0.09);
+  --line-strong: rgb(var(--c-white) / 0.2);
+  --accent: rgb(var(--c-neon));
 }
 
-html { scrollbar-color: #2a2b28 var(--bg); }
+html { scrollbar-color: rgb(var(--c-slate-800)) var(--bg); }
 body { background-color: var(--bg); }
 ::selection { background: var(--accent); color: var(--bg); }
+code, pre, pre code { font-family: var(--font-mono); }
 
 /* Headings: large, regular weight, tight tracking. */
 h1, h2 {
-  font-weight: 400 !important;
-  letter-spacing: -0.045em !important;
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight) !important;
+  letter-spacing: var(--heading-tracking) !important;
 }
 h1 { line-height: 1 !important; }
-h3 { font-weight: 500 !important; letter-spacing: -0.01em; }
+h3 { font-family: var(--font-heading); font-weight: 500 !important; letter-spacing: -0.01em; }
 :lang(zh-HK) h1, :lang(zh-HK) h2 { letter-spacing: -0.01em !important; line-height: 1.15 !important; }
 
 /* Former gradient highlight: a quieter second tone inside headings. */
@@ -33,7 +60,7 @@ h3 { font-weight: 500 !important; letter-spacing: -0.01em; }
 
 /* Surfaces: flat, hairline borders, no blur or glow. */
 .glass {
-  background: rgba(236, 239, 230, 0.018) !important;
+  background: rgb(var(--c-white) / 0.018) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   border: 1px solid var(--line) !important;
@@ -43,17 +70,17 @@ h3 { font-weight: 500 !important; letter-spacing: -0.01em; }
   transform: none;
   box-shadow: none;
   border-color: var(--line-strong) !important;
-  background: rgba(236, 239, 230, 0.035) !important;
+  background: rgb(var(--c-white) / 0.035) !important;
 }
 #navbar.glass {
-  background: rgba(14, 14, 14, 0.82) !important;
+  background: rgb(var(--c-void) / 0.82) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   backdrop-filter: blur(12px) !important;
   border-width: 0 0 1px !important;
   border-radius: 0;
 }
 .filecard, .tier {
-  background: rgba(236, 239, 230, 0.018) !important;
+  background: rgb(var(--c-white) / 0.018) !important;
   border-color: var(--line) !important;
 }
 
@@ -68,14 +95,21 @@ h3 { font-weight: 500 !important; letter-spacing: -0.01em; }
 }
 .neon-btn:hover { transform: none !important; opacity: .88; }
 
+/* Small accents that pages set in their own <style>. */
+.tick, .terminal-caret::after { color: rgb(var(--c-mint)) !important; }
+
 /* Decorative effects from the old theme. */
 .glow-orb, .scanline { display: none !important; }
 .floaty { animation: none !important; }
 .grid-bg {
-  background-image: radial-gradient(rgba(236, 239, 230, 0.1) 1px, transparent 1px) !important;
+  background-image: radial-gradient(rgb(var(--c-white) / 0.1) 1px, transparent 1px) !important;
   background-size: 22px 22px !important;
 }
 .timeline-line { background: var(--line-strong) !important; }
 
 /* Hairline rules between list rows. */
 .fn, .row, table.facts td { border-color: var(--line) !important; }
+
+/* Style panel toggles (style-panel.js). */
+html.sp-no-webgl #bg-canvas { display: none; }
+html.sp-no-grid .grid-bg { display: none; }
