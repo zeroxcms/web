@@ -6,35 +6,17 @@
   <title>0xCMS — Core API Specification</title>
   <meta name="description" content="Function-by-function specification of the 0xCMS core: the Worker entry point (src/index.ts) and every module under src/core — extension points, feature registry, HTTP middleware, auth, database access, lect engine, rendering, publishing, and Durable Objects." />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            void: '#05010f',
-            panel: '#0b0620',
-            neon: '#22d3ee',
-            plasma: '#a855f7',
-            mint: '#34d399',
-          },
-          fontFamily: {
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #05010f; }
+    body { background-color: #0e0e0e; }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -49,21 +31,21 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(15, 8, 36, 0.55);
+      background: rgba(22, 22, 21, 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(154, 159, 147, 0.18);
     }
 
-    ::selection { background: rgba(168, 85, 247, 0.45); color: #fff; }
-    html { scrollbar-color: #4c1d95 #05010f; }
+    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
+    html { scrollbar-color: #2a2b28 #0e0e0e; }
     html, body { overflow-x: hidden; }
     code, pre { font-family: 'JetBrains Mono', monospace; }
 
@@ -73,7 +55,7 @@
       grid-template-columns: 1fr;
       gap: 0.15rem 1.5rem;
       padding: 0.6rem 0;
-      border-top: 1px solid rgba(168, 85, 247, 0.10);
+      border-top: 1px solid rgba(154, 159, 147, 0.10);
     }
     @media (min-width: 900px) {
       .fn { grid-template-columns: minmax(0, 23rem) 1fr; padding: 0.5rem 0; }
@@ -83,15 +65,15 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
       line-height: 1.55;
-      color: rgba(34, 211, 238, 0.92);
+      color: rgba(217, 239, 107, 0.92);
       overflow-wrap: anywhere;
     }
-    .fn-desc { font-size: 0.855rem; line-height: 1.6; color: #94a3b8; }
-    .fn-desc em { color: #cbd5e1; font-style: normal; }
+    .fn-desc { font-size: 0.855rem; line-height: 1.6; color: #9b9f97; }
+    .fn-desc em { color: #d4d8cd; font-style: normal; }
     .fn-desc code {
       font-size: 0.76rem;
-      color: rgba(52, 211, 153, 0.9);
-      background: rgba(52, 211, 153, 0.07);
+      color: rgba(174, 191, 150, 0.9);
+      background: rgba(174, 191, 150, 0.07);
       padding: 0.02rem 0.28rem;
       border-radius: 0.25rem;
     }
@@ -108,44 +90,45 @@
       margin-left: 0.35rem;
       white-space: nowrap;
     }
-    .t-int { background: rgba(148, 163, 184, 0.10); border: 1px solid rgba(148, 163, 184, 0.22); color: #94a3b8; }
-    .t-type { background: rgba(168, 85, 247, 0.10); border: 1px solid rgba(168, 85, 247, 0.28); color: #c4a4f5; }
-    .t-hook { background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.28); color: #6ee7b7; }
+    .t-int { background: rgba(155, 159, 151, 0.10); border: 1px solid rgba(155, 159, 151, 0.22); color: #9b9f97; }
+    .t-type { background: rgba(154, 159, 147, 0.10); border: 1px solid rgba(154, 159, 147, 0.28); color: #bcc0b4; }
+    .t-hook { background: rgba(174, 191, 150, 0.10); border: 1px solid rgba(174, 191, 150, 0.28); color: #c3d1ae; }
     .t-const { background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.25); color: #fcd34d; }
 
-    .filecard { border: 1px solid rgba(168, 85, 247, 0.16); border-radius: 1rem; background: rgba(15, 8, 36, 0.5); }
+    .filecard { border: 1px solid rgba(154, 159, 147, 0.16); border-radius: 1rem; background: rgba(22, 22, 21, 0.5); }
     .filepath {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.86rem;
       color: #fff;
       font-weight: 700;
     }
-    .filepath .dir { color: rgba(168, 85, 247, 0.75); font-weight: 400; }
+    .filepath .dir { color: rgba(154, 159, 147, 0.75); font-weight: 400; }
 
-    .toc a { display: block; padding: 0.2rem 0; color: #64748b; transition: color .2s; }
-    .toc a:hover { color: #22d3ee; }
-    .toc a.active { color: #22d3ee; }
+    .toc a { display: block; padding: 0.2rem 0; color: #6f736b; transition: color .2s; }
+    .toc a:hover { color: #d9ef6b; }
+    .toc a.active { color: #d9ef6b; }
 
     .chip {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       padding: 0.22rem 0.6rem;
       border-radius: 0.4rem;
-      background: rgba(34, 211, 238, 0.06);
-      border: 1px solid rgba(34, 211, 238, 0.18);
-      color: rgba(34, 211, 238, 0.85);
+      background: rgba(217, 239, 107, 0.06);
+      border: 1px solid rgba(217, 239, 107, 0.18);
+      color: rgba(217, 239, 107, 0.85);
     }
 
     .callout {
-      border-left: 2px solid rgba(52, 211, 153, 0.5);
-      background: rgba(52, 211, 153, 0.05);
+      border-left: 2px solid rgba(174, 191, 150, 0.5);
+      background: rgba(174, 191, 150, 0.05);
       padding: 0.75rem 1rem;
       border-radius: 0 0.5rem 0.5rem 0;
       font-size: 0.855rem;
       line-height: 1.65;
-      color: #a5b4c4;
+      color: #a9ada3;
     }
   </style>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body class="font-sans text-slate-300 antialiased overflow-x-hidden">
 

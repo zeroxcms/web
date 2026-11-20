@@ -22,7 +22,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x05010f, 0.028);
+scene.fog = new THREE.FogExp2(0x0e0e0e, 0.028);
 
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.z = 16;
@@ -36,7 +36,11 @@ const positions = new Float32Array(NODE_COUNT * 3);
 const velocities = new Float32Array(NODE_COUNT * 3);
 const nodeColors = new Float32Array(NODE_COUNT * 3);
 
-const palette = [new THREE.Color(0x22d3ee), new THREE.Color(0xa855f7), new THREE.Color(0x34d399)];
+// Mostly off-white and grey, with the occasional accent node.
+const palette = [
+  new THREE.Color(0xecefe6), new THREE.Color(0xecefe6), new THREE.Color(0x8a8f84),
+  new THREE.Color(0x8a8f84), new THREE.Color(0xd9ef6b),
+];
 
 for (let i = 0; i < NODE_COUNT; i++) {
   positions[i * 3] = (Math.random() - 0.5) * FIELD.x;
@@ -56,10 +60,10 @@ nodeGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 nodeGeo.setAttribute('color', new THREE.BufferAttribute(nodeColors, 3));
 
 const nodeMat = new THREE.PointsMaterial({
-  size: 0.14,
+  size: 0.1,
   vertexColors: true,
   transparent: true,
-  opacity: 0.9,
+  opacity: 0.7,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
   sizeAttenuation: true,
@@ -77,7 +81,7 @@ linkGeo.setAttribute('color', new THREE.BufferAttribute(linkColors, 3));
 const linkMat = new THREE.LineBasicMaterial({
   vertexColors: true,
   transparent: true,
-  opacity: 0.5,
+  opacity: 0.22,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
 });
@@ -122,9 +126,9 @@ function updateLinks() {
 const ico = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(3.4, 1)),
   new THREE.LineBasicMaterial({
-    color: 0xa855f7,
+    color: 0xecefe6,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.12,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   }),
@@ -135,9 +139,9 @@ scene.add(ico);
 const icoInner = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.7, 0)),
   new THREE.LineBasicMaterial({
-    color: 0x22d3ee,
+    color: 0xd9ef6b,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.2,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   }),

@@ -8,35 +8,17 @@
   <link rel="alternate" hreflang="en" href="../page.html" />
   <link rel="alternate" hreflang="zh-HK" href="page.html" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            void: '#05010f',
-            panel: '#0b0620',
-            neon: '#22d3ee',
-            plasma: '#a855f7',
-            mint: '#34d399',
-          },
-          fontFamily: {
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <script src="../theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #05010f; }
+    body { background-color: #0e0e0e; }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -51,32 +33,32 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(15, 8, 36, 0.55);
+      background: rgba(22, 22, 21, 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(154, 159, 147, 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(34, 211, 238, 0.45);
+      border-color: rgba(217, 239, 107, 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
     }
 
     .neon-btn {
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(34, 211, 238, 0.15);
+      box-shadow: 0 0 24px rgba(217, 239, 107, 0.35), inset 0 0 12px rgba(217, 239, 107, 0.15);
       transition: box-shadow .3s, transform .2s;
     }
     .neon-btn:hover {
-      box-shadow: 0 0 44px rgba(34, 211, 238, 0.6), inset 0 0 18px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 0 44px rgba(217, 239, 107, 0.6), inset 0 0 18px rgba(217, 239, 107, 0.25);
       transform: translateY(-2px);
     }
 
@@ -92,16 +74,16 @@
     }
     .scanline {
       animation: scan 5s linear infinite;
-      background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.06), transparent);
+      background: linear-gradient(to bottom, transparent, rgba(217, 239, 107, 0.06), transparent);
     }
 
-    .tick { color: #34d399; }
+    .tick { color: #aebf96; }
 
     pre code { font-family: 'JetBrains Mono', monospace; }
 
-    ::selection { background: rgba(168, 85, 247, 0.45); color: #fff; }
+    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
 
-    html { scrollbar-color: #4c1d95 #05010f; }
+    html { scrollbar-color: #2a2b28 #0e0e0e; }
     html, body { overflow-x: hidden; }
 
     #bg-canvas {
@@ -113,6 +95,7 @@
       pointer-events: none;
     }
   </style>
+  <link rel="stylesheet" href="../theme.css" />
 </head>
 <body class="font-sans text-slate-300 antialiased overflow-x-hidden">
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -191,7 +174,6 @@
 
       <!-- lect snapshot card -->
       <div class="relative floaty">
-        <div class="absolute -inset-1 bg-gradient-to-r from-neon/30 via-plasma/30 to-mint/30 rounded-2xl blur-lg"></div>
         <div class="relative glass rounded-2xl overflow-hidden">
           <div class="relative overflow-hidden">
             <div class="scanline absolute inset-x-0 h-24 pointer-events-none"></div>

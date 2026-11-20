@@ -6,104 +6,87 @@
   <title>0xCMS — Core Structure &amp; Dependency Map</title>
   <meta name="description" content="How the 0xCMS core fits together: the boot path from src/index.ts, the five dependency tiers, the extension-point inversion that makes features droppable, and the exact import relationships of all 50 files under src/core." />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            void: '#05010f',
-            panel: '#0b0620',
-            neon: '#22d3ee',
-            plasma: '#a855f7',
-            mint: '#34d399',
-          },
-          fontFamily: {
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #05010f; }
+    body { background-color: #0e0e0e; }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
     }
     .glow-orb { position: absolute; border-radius: 9999px; filter: blur(110px); opacity: .35; pointer-events: none; }
     .gradient-text {
-      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .glass { background: rgba(15,8,36,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(168,85,247,.18); }
-    ::selection { background: rgba(168,85,247,.45); color:#fff; }
-    html { scrollbar-color: #4c1d95 #05010f; }
+    .glass { background: rgba(22,22,21,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(154,159,147,.18); }
+    ::selection { background: rgba(154,159,147,.45); color:#fff; }
+    html { scrollbar-color: #2a2b28 #0e0e0e; }
     html, body { overflow-x: hidden; }
     code, pre { font-family: 'JetBrains Mono', monospace; }
 
-    .filecard { border: 1px solid rgba(168,85,247,.16); border-radius: 1rem; background: rgba(15,8,36,.5); }
+    .filecard { border: 1px solid rgba(154,159,147,.16); border-radius: 1rem; background: rgba(22,22,21,.5); }
     .callout {
-      border-left: 2px solid rgba(52,211,153,.5); background: rgba(52,211,153,.05);
+      border-left: 2px solid rgba(174,191,150,.5); background: rgba(174,191,150,.05);
       padding: .8rem 1.1rem; border-radius: 0 .5rem .5rem 0;
-      font-size: .87rem; line-height: 1.68; color: #a5b4c4;
+      font-size: .87rem; line-height: 1.68; color: #a9ada3;
     }
     .callout-warn { border-left-color: rgba(251,191,36,.55); background: rgba(251,191,36,.05); }
 
     /* ── Tier diagram ─────────────────────────────── */
-    .tier { border: 1px solid rgba(168,85,247,.16); border-radius: .85rem; padding: .9rem 1.1rem; background: rgba(15,8,36,.45); }
-    .tier-label { font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:#7c8798; }
-    .tier-note { font-size:.79rem; color:#94a3b8; line-height:1.5; }
+    .tier { border: 1px solid rgba(154,159,147,.16); border-radius: .85rem; padding: .9rem 1.1rem; background: rgba(22,22,21,.45); }
+    .tier-label { font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:#80847b; }
+    .tier-note { font-size:.79rem; color:#9b9f97; line-height:1.5; }
     .mod {
       display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.71rem;
       padding:.16rem .48rem; border-radius:.35rem; margin:.14rem .16rem .14rem 0;
-      background: rgba(34,211,238,.07); border:1px solid rgba(34,211,238,.2); color:rgba(34,211,238,.88);
+      background: rgba(217,239,107,.07); border:1px solid rgba(217,239,107,.2); color:rgba(217,239,107,.88);
       white-space:nowrap;
     }
-    .mod-t { background: rgba(168,85,247,.08); border-color: rgba(168,85,247,.3); color:#c4a4f5; }
-    .mod-h { background: rgba(52,211,153,.09); border-color: rgba(52,211,153,.35); color:#6ee7b7; font-weight:700; }
+    .mod-t { background: rgba(154,159,147,.08); border-color: rgba(154,159,147,.3); color:#bcc0b4; }
+    .mod-h { background: rgba(174,191,150,.09); border-color: rgba(174,191,150,.35); color:#c3d1ae; font-weight:700; }
     .mod-e { background: rgba(251,191,36,.09); border-color: rgba(251,191,36,.3); color:#fcd34d; font-weight:700; }
-    .arrow-down { color: rgba(168,85,247,.5); text-align:center; font-size:1.1rem; line-height:1; margin:.3rem 0; }
+    .arrow-down { color: rgba(154,159,147,.5); text-align:center; font-size:1.1rem; line-height:1; margin:.3rem 0; }
 
     /* ── Module rows ──────────────────────────────── */
-    .row { display:grid; grid-template-columns:1fr; gap:.2rem 1.2rem; padding:.65rem 0; border-top:1px solid rgba(168,85,247,.10); }
+    .row { display:grid; grid-template-columns:1fr; gap:.2rem 1.2rem; padding:.65rem 0; border-top:1px solid rgba(154,159,147,.10); }
     @media (min-width: 980px) { .row { grid-template-columns: 15rem 1fr; padding:.55rem 0; } }
     .row:first-of-type { border-top:0; }
-    .row-name { font-family:'JetBrains Mono',monospace; font-size:.79rem; color:rgba(34,211,238,.92); line-height:1.5; }
-    .row-body { font-size:.85rem; line-height:1.6; color:#94a3b8; }
-    .row-body code { font-size:.74rem; color:rgba(52,211,153,.9); background:rgba(52,211,153,.07); padding:.02rem .28rem; border-radius:.25rem; }
-    .deps { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:#64748b; margin-top:.28rem; line-height:1.7; }
-    .deps b { color:#8b96a8; font-weight:400; }
-    .deps .to { color: rgba(34,211,238,.6); }
-    .deps .by { color: rgba(168,85,247,.62); }
+    .row-name { font-family:'JetBrains Mono',monospace; font-size:.79rem; color:rgba(217,239,107,.92); line-height:1.5; }
+    .row-body { font-size:.85rem; line-height:1.6; color:#9b9f97; }
+    .row-body code { font-size:.74rem; color:rgba(174,191,150,.9); background:rgba(174,191,150,.07); padding:.02rem .28rem; border-radius:.25rem; }
+    .deps { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:#6f736b; margin-top:.28rem; line-height:1.7; }
+    .deps b { color:#8e9289; font-weight:400; }
+    .deps .to { color: rgba(217,239,107,.6); }
+    .deps .by { color: rgba(154,159,147,.62); }
 
-    .toc a { display:block; padding:.2rem 0; color:#64748b; transition:color .2s; }
-    .toc a:hover, .toc a.active { color:#22d3ee; }
+    .toc a { display:block; padding:.2rem 0; color:#6f736b; transition:color .2s; }
+    .toc a:hover, .toc a.active { color:#d9ef6b; }
 
     .chip { font-family:'JetBrains Mono',monospace; font-size:.72rem; padding:.22rem .6rem; border-radius:.4rem;
-            background:rgba(34,211,238,.06); border:1px solid rgba(34,211,238,.18); color:rgba(34,211,238,.85); }
+            background:rgba(217,239,107,.06); border:1px solid rgba(217,239,107,.18); color:rgba(217,239,107,.85); }
 
     .step { display:grid; grid-template-columns:2rem 1fr; gap:.9rem; padding:.55rem 0; }
-    .step-n { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:#a855f7;
-              border:1px solid rgba(168,85,247,.35); border-radius:.35rem; height:1.6rem;
-              display:grid; place-items:center; background:rgba(168,85,247,.07); }
-    .step-b { font-size:.86rem; line-height:1.62; color:#94a3b8; }
-    .step-b strong { color:#e2e8f0; font-weight:600; }
-    .step-b code { font-size:.74rem; color:rgba(52,211,153,.9); background:rgba(52,211,153,.07); padding:.02rem .28rem; border-radius:.25rem; }
+    .step-n { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:#9a9f93;
+              border:1px solid rgba(154,159,147,.35); border-radius:.35rem; height:1.6rem;
+              display:grid; place-items:center; background:rgba(154,159,147,.07); }
+    .step-b { font-size:.86rem; line-height:1.62; color:#9b9f97; }
+    .step-b strong { color:#e4e8dd; font-weight:600; }
+    .step-b code { font-size:.74rem; color:rgba(174,191,150,.9); background:rgba(174,191,150,.07); padding:.02rem .28rem; border-radius:.25rem; }
 
     table.facts { width:100%; border-collapse:collapse; font-size:.84rem; }
-    table.facts td { padding:.5rem .6rem; border-top:1px solid rgba(168,85,247,.10); color:#94a3b8; vertical-align:top; }
+    table.facts td { padding:.5rem .6rem; border-top:1px solid rgba(154,159,147,.10); color:#9b9f97; vertical-align:top; }
     table.facts tr:first-child td { border-top:0; }
-    table.facts td:first-child { font-family:'JetBrains Mono',monospace; font-size:.74rem; color:rgba(34,211,238,.85); white-space:nowrap; width:1%; }
+    table.facts td:first-child { font-family:'JetBrains Mono',monospace; font-size:.74rem; color:rgba(217,239,107,.85); white-space:nowrap; width:1%; }
   </style>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body class="font-sans text-slate-300 antialiased overflow-x-hidden">
 

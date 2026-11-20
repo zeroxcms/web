@@ -1,0 +1,81 @@
+/* Shared 0xCMS look: quiet, type-led, near-monochrome with one accent.
+   Loaded after each page's inline <style>, so these rules replace the old
+   neon/glass component styles. Colour tokens live in theme.js. */
+
+:root {
+  --bg: #0e0e0e;
+  --fg: #ecefe6;
+  --muted: #8a8f84;
+  --line: rgba(236, 239, 230, 0.09);
+  --line-strong: rgba(236, 239, 230, 0.2);
+  --accent: #d9ef6b;
+}
+
+html { scrollbar-color: #2a2b28 var(--bg); }
+body { background-color: var(--bg); }
+::selection { background: var(--accent); color: var(--bg); }
+
+/* Headings: large, regular weight, tight tracking. */
+h1, h2 {
+  font-weight: 400 !important;
+  letter-spacing: -0.045em !important;
+}
+h1 { line-height: 1 !important; }
+h3 { font-weight: 500 !important; letter-spacing: -0.01em; }
+:lang(zh-HK) h1, :lang(zh-HK) h2 { letter-spacing: -0.01em !important; line-height: 1.15 !important; }
+
+/* Former gradient highlight: a quieter second tone inside headings. */
+.gradient-text {
+  background: none !important;
+  color: var(--muted) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Surfaces: flat, hairline borders, no blur or glow. */
+.glass {
+  background: rgba(236, 239, 230, 0.018) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--line) !important;
+}
+.glass-hover { transition: border-color .3s, background-color .3s; }
+.glass-hover:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line-strong) !important;
+  background: rgba(236, 239, 230, 0.035) !important;
+}
+#navbar.glass {
+  background: rgba(14, 14, 14, 0.82) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  border-width: 0 0 1px !important;
+  border-radius: 0;
+}
+.filecard, .tier {
+  background: rgba(236, 239, 230, 0.018) !important;
+  border-color: var(--line) !important;
+}
+
+/* Primary button: one solid accent, no glow. */
+.neon-btn {
+  background: var(--accent) !important;
+  background-image: none !important;
+  border-color: var(--accent) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+  transition: background-color .2s, opacity .2s;
+}
+.neon-btn:hover { transform: none !important; opacity: .88; }
+
+/* Decorative effects from the old theme. */
+.glow-orb, .scanline { display: none !important; }
+.floaty { animation: none !important; }
+.grid-bg {
+  background-image: radial-gradient(rgba(236, 239, 230, 0.1) 1px, transparent 1px) !important;
+  background-size: 22px 22px !important;
+}
+.timeline-line { background: var(--line-strong) !important; }
+
+/* Hairline rules between list rows. */
+.fn, .row, table.facts td { border-color: var(--line) !important; }

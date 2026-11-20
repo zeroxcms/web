@@ -8,36 +8,18 @@
   <link rel="alternate" hreflang="en" href="index.html" />
   <link rel="alternate" hreflang="zh-HK" href="zh-hk/index.html" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            void: '#05010f',
-            panel: '#0b0620',
-            neon: '#22d3ee',
-            plasma: '#a855f7',
-            mint: '#34d399',
-          },
-          fontFamily: {
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-            sans: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #05010f; }
+    body { background-color: #0e0e0e; }
 
     /* Perspective grid floor */
     .grid-bg {
       background-image:
-        linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -52,32 +34,32 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #22d3ee 0%, #a855f7 50%, #34d399 100%);
+      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(15, 8, 36, 0.55);
+      background: rgba(22, 22, 21, 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(154, 159, 147, 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(34, 211, 238, 0.45);
+      border-color: rgba(217, 239, 107, 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
     }
 
     .neon-btn {
-      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(34, 211, 238, 0.15);
+      box-shadow: 0 0 24px rgba(217, 239, 107, 0.35), inset 0 0 12px rgba(217, 239, 107, 0.15);
       transition: box-shadow .3s, transform .2s;
     }
     .neon-btn:hover {
-      box-shadow: 0 0 44px rgba(34, 211, 238, 0.6), inset 0 0 18px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 0 44px rgba(217, 239, 107, 0.6), inset 0 0 18px rgba(217, 239, 107, 0.25);
       transform: translateY(-2px);
     }
 
@@ -87,7 +69,7 @@
     .terminal-caret::after {
       content: '▋';
       animation: blink 1.1s steps(1) infinite;
-      color: #34d399;
+      color: #aebf96;
     }
     @keyframes blink { 50% { opacity: 0; } }
 
@@ -100,16 +82,16 @@
     }
     .scanline {
       animation: scan 5s linear infinite;
-      background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.06), transparent);
+      background: linear-gradient(to bottom, transparent, rgba(217, 239, 107, 0.06), transparent);
     }
 
-    .tick { color: #34d399; }
+    .tick { color: #aebf96; }
 
     pre code { font-family: 'JetBrains Mono', monospace; }
 
-    ::selection { background: rgba(168, 85, 247, 0.45); color: #fff; }
+    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
 
-    html { scrollbar-color: #4c1d95 #05010f; }
+    html { scrollbar-color: #2a2b28 #0e0e0e; }
 
     /* Decorative glow-orbs and the fixed bg-canvas are positioned past the
        viewport edge; clip horizontal overflow at the root so phones don't get
@@ -126,6 +108,7 @@
       pointer-events: none;
     }
   </style>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body class="font-sans text-slate-300 antialiased overflow-x-hidden">
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
@@ -187,9 +170,8 @@
         </div>
 
         <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight">
-          Content,<br />
-          <span class="gradient-text">decentralized</span><br />
-          by design.
+          Build big,<br />
+          <span class="gradient-text">start simple.</span>
         </h1>
 
         <p class="mt-6 text-lg text-slate-400 max-w-xl leading-relaxed">
@@ -228,7 +210,6 @@
 
       <!-- Terminal card -->
       <div class="relative floaty">
-        <div class="absolute -inset-1 bg-gradient-to-r from-neon/30 via-plasma/30 to-mint/30 rounded-2xl blur-lg"></div>
         <div class="relative glass rounded-2xl overflow-hidden">
           <div class="relative overflow-hidden">
             <div class="scanline absolute inset-x-0 h-24 pointer-events-none"></div>
@@ -343,7 +324,7 @@
           </div>
           <div class="flex flex-col items-center gap-1.5 text-xs">
             <span class="text-mint">— publish ⟶</span>
-            <svg width="120" height="20"><line x1="0" y1="10" x2="120" y2="10" stroke="url(#g1)" stroke-width="2" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="1s" repeatCount="indefinite"/></line><defs><linearGradient id="g1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs></svg>
+            <svg width="120" height="20"><line x1="0" y1="10" x2="120" y2="10" stroke="url(#g1)" stroke-width="2" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="1s" repeatCount="indefinite"/></line><defs><linearGradient id="g1"><stop offset="0%" stop-color="#9a9f93"/><stop offset="100%" stop-color="#aebf96"/></linearGradient></defs></svg>
             <span class="text-slate-500 inline-flex items-center gap-1">un-publish
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-rose-400/80" aria-label="delete"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> ⟶</span>
           </div>
@@ -363,7 +344,7 @@
           </div>
           <div class="flex flex-col items-center gap-1.5 text-xs">
             <span class="text-neon">— reads ⟶</span>
-            <svg width="120" height="20"><line x1="0" y1="10" x2="120" y2="10" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="1s" repeatCount="indefinite"/></line></svg>
+            <svg width="120" height="20"><line x1="0" y1="10" x2="120" y2="10" stroke="#d9ef6b" stroke-width="2" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="1s" repeatCount="indefinite"/></line></svg>
             <span class="text-slate-500">edge cache</span>
           </div>
           <div class="flex-1 rounded-xl border border-neon/40 bg-neon/5 p-5 text-center">
@@ -412,7 +393,7 @@
           </div>
         </div>
 
-        <div class="reveal glass rounded-2xl overflow-hidden border-mint/30" style="border-color: rgba(52, 211, 153, 0.3);">
+        <div class="reveal glass rounded-2xl overflow-hidden border-mint/30" style="border-color: rgba(174, 191, 150, 0.3);">
           <div class="flex items-center gap-4 px-6 pt-5">
             <span class="font-mono text-xs text-void bg-mint rounded-md px-2.5 py-1 font-bold">02</span>
             <h3 class="text-white font-semibold">Run the setup wizard</h3>
