@@ -9,20 +9,21 @@
   <link rel="alternate" hreflang="zh-HK" href="cms-update.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../theme.js"></script>
+  <script src="../style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
     html, body {
       overflow-x: hidden;
     }
 
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -37,28 +38,28 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(22, 22, 21, 0.55);
+      background: rgb(var(--c-panel) / 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(154, 159, 147, 0.18);
+      border: 1px solid rgb(var(--c-plasma) / 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(217, 239, 107, 0.45);
+      border-color: rgb(var(--c-neon) / 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 12px 40px -12px rgb(var(--c-neon) / 0.25);
     }
 
     .timeline-line {
-      background: linear-gradient(to bottom, rgba(217,239,107,0.5), rgba(154,159,147,0.5), rgba(174,191,150,0.2));
+      background: linear-gradient(to bottom, rgb(var(--c-neon) / 0.5), rgb(var(--c-plasma) / 0.5), rgb(var(--c-mint) / 0.2));
     }
   </style>
   <link rel="stylesheet" href="../theme.css" />
@@ -84,7 +85,7 @@
       <div class="flex items-center gap-6 font-mono text-sm">
         <a href="index.html" class="text-slate-400 hover:text-neon transition-colors hidden sm:inline">&larr; /首頁</a>
         <a href="../cms-update.html" hreflang="en" class="text-slate-400 hover:text-neon transition-colors">English</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener"
            class="px-4 py-2 rounded-lg bg-neon/10 border border-neon/50 text-neon font-semibold">開啟 App ↗</a>
       </div>
     </nav>
@@ -102,6 +103,35 @@
         根據 0xCMS Worker commit log 整理的最新改動。
       </p>
     </div>
+
+    <!-- ───────────────────────── 2026-11-21 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-21</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">更安全、可續傳的設定轉移</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f65a277</code><span><span class="text-slate-200 font-medium">設定 bundle 現會帶同 tag</span> <code>/admin/settings/transfer</code> 現可連同其 taxonomy 匯出及匯入 tag。既有 tag 會按 taxonomy 及 slug 配對；待所有 tag 建立後才套用匯入的 parent 關係，而每項獲准變更仍會保留原有的 validation、authorization 及 audit 保護。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c248926</code><span><span class="text-slate-200 font-medium">大型匯入可安全地繼續</span> 當設定轉移套用到達有界的 batch 上限，review 頁面會在三秒倒數後自動開始下一個已選 batch。operator 可暫停，而原有 section 選擇會保留，絕不會匯入已取消勾選的 section。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-20 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-20</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">可攜設定與更清晰的 PLUGIN 控制</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">af4f25e</code><span><span class="text-slate-200 font-medium">CMS 部署之間轉移設定</span> 新增 <code>/admin/settings/transfer</code>，可匯出設定，並預覽匯入設定、taxonomy、語言、content type、role 及 plugin registration。匯入按自然 key 合併，絕不匯出 secret 或刪除資料；每項已接受的變更仍會經過原有 validation、permission 及 audit 路徑。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0b5ad2d<br>ca5dca5</code><span><span class="text-slate-200 font-medium">更清晰的 plugin 審核</span> Plugins Manage 現會顯示已宣告 page type 是待審核還是已核准；asset 審核畫面亦可在一次有 audit 記錄的 action 中核准目前所有 manifest asset。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">361d248<br>77530db</code><span><span class="text-slate-200 font-medium">由 plugin 出資的費用保持範圍清晰</span> plugin creator 現可為自己的 plugin-credit wallet 注入 credits，而已宣告的費用可規定只從該 wallet 支付，絕不會從 member balance 或 shared pool 扣除。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e914cc7<br>bf82942<br>6b4bac7<br>f3e2344<br>3213aeb<br>e63e337<br>f2bf5ec</code><span><span class="text-slate-200 font-medium">引導式本機與 OAuth 設定</span> setup 可從既有 Wrangler config 繼續、偵測缺少的 dependencies 並提供 <code>npm install</code>、引導選擇本機 OAuth provider，且可接受已驗證的 Google 或 Apple 電郵作為首位 administrator。OAuth provider 設定現可毋須重建 Worker 即時變更；已部署的安裝亦可透過 <code>npm run upgrade</code> 更新。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e45c5d9<br>0b107c8<br>5017db3<br>e68e5be0</code><span><span class="text-slate-200 font-medium">更快的多語搜尋與角色編輯</span> 搜尋現可配對不同地區的中文字變體；role permission 會按 plugin 分組；新 role 的 slug 會跟隨名稱直到手動修改；流動裝置的登入畫面亦會完整顯示 provider label。</span></li>
+      </ul>
+    </section>
 
     <!-- ───────────────────────── 2026-11-19 ───────────────────────── -->
     <section class="mb-14">

@@ -19,6 +19,8 @@
   ];
 
   const PRESETS = {
+    // Matches the :root palette in theme.css.
+    Signal: { void: '#0e0e0e', panel: '#000000', white: '#ecefe6', plasma: '#9a9f93', neon: '#ff7b00', mint: '#3da1ff' },
     Ink: { void: '#0e0e0e', panel: '#161615', white: '#ecefe6', plasma: '#9a9f93', neon: '#d9ef6b', mint: '#aebf96' },
     Night: { void: '#0e1312', panel: '#151b1a', white: '#ecebe4', plasma: '#97a29b', neon: '#fff312', mint: '#a6c9b5' },
     Olive: { void: '#383c37', panel: '#40453f', white: '#d0d7be', plasma: '#a3aa94', neon: '#f2e6b8', mint: '#b9c4a0' },
@@ -41,7 +43,7 @@
     'Night Market': { void: '#110d1a', panel: '#1a1426', white: '#ece4f2', plasma: '#9a90ad', neon: '#ff4fa3', mint: '#6f8cff' },
     'Cha Chaan Teng': { void: '#100c0b', panel: '#191312', white: '#f3e6c8', plasma: '#9f9384', neon: '#f2dc9a', mint: '#3fa3c4' },
   };
-  const DEFAULT_PRESET = 'Ink';
+  const DEFAULT_PRESET = 'Signal';
 
   // Google Fonts axis spec per family ('' = the family's single default weight).
   const SANS_FONTS = {
@@ -51,6 +53,8 @@
     Manrope: 'wght@300;400;500;600;700',
     'DM Sans': 'wght@300;400;500;600;700',
     'IBM Plex Sans': 'wght@300;400;500;600;700',
+    Barlow: 'wght@300;400;500;600;700',
+    'Barlow Condensed': 'wght@300;400;500;600;700',
   };
   const SERIF_FONTS = {
     'Instrument Serif': '',
@@ -68,13 +72,16 @@
   const DEFAULTS = {
     webgl: true,
     grid: true,
+    terminal: false, // home page hero terminal box
     preset: DEFAULT_PRESET,
     colors: null, // null = theme.css defaults untouched
-    heading: 'Space Grotesk',
-    body: 'Space Grotesk',
-    mono: 'JetBrains Mono',
+    heading: 'Barlow Condensed',
+    body: 'Barlow',
+    mono: 'Geist Mono',
     weight: 400,
-    tracking: -0.045,
+    tracking: -0.04,
+    headingSize: 1.45, // multiplier
+    bodySize: 0.9, // multiplier
   };
 
   // Where each slate shade sits between background (0) and text (1).
@@ -124,6 +131,7 @@
   function apply() {
     root.classList.toggle('sp-no-webgl', !state.webgl);
     root.classList.toggle('sp-no-grid', !state.grid);
+    root.classList.toggle('sp-no-terminal', !state.terminal);
 
     const colorVars = ['void', 'panel', 'white', 'plasma', 'neon', 'mint']
       .concat(Object.keys(SLATE_MIX).map((n) => `slate-${n}`));
@@ -145,8 +153,7 @@
       ['--font-sans', state.body, DEFAULTS.body],
       ['--font-mono', state.mono, DEFAULTS.mono],
     ];
-    // Space Grotesk ships without weight 300 in the page's own font link.
-    const fontsChanged = state.weight === 300 || fontVars.some(([, name, def]) => name !== def);
+    const fontsChanged = fontVars.some(([, name, def]) => name !== def);
     for (const [prop, name] of fontVars) {
       if (fontsChanged) {
         ensureFont(name);
@@ -157,6 +164,8 @@
     }
     root.style.setProperty('--heading-weight', String(state.weight));
     root.style.setProperty('--heading-tracking', `${state.tracking}em`);
+    root.style.setProperty('--heading-scale', String(state.headingSize));
+    root.style.setProperty('--body-scale', String(state.bodySize));
 
     if (typeof window.__bgRefreshPalette === 'function') window.__bgRefreshPalette();
   }
@@ -175,8 +184,10 @@
     lines.push(`  --font-mono: ${fontStack(state.mono)};`);
     lines.push(`  --heading-weight: ${state.weight};`);
     lines.push(`  --heading-tracking: ${state.tracking}em;`);
+    lines.push(`  --heading-scale: ${state.headingSize};`);
+    lines.push(`  --body-scale: ${state.bodySize};`);
     lines.push('}');
-    const off = [!state.webgl && 'WebGL background', !state.grid && 'dot grid'].filter(Boolean);
+    const off = [!state.webgl && 'WebGL background', !state.grid && 'dot grid', !state.terminal && 'hero terminal'].filter(Boolean);
     if (off.length) lines.push(`/* hidden: ${off.join(', ')} */`);
     return lines.join('\n');
   }
@@ -197,6 +208,10 @@
     .sp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .sp-title { font-weight: 600; font-size: 14px; }
     .sp-x { background: none; border: 0; color: #999; font-size: 18px; cursor: pointer; line-height: 1; padding: 4px; }
+    .sp-head-btns { display: flex; align-items: center; gap: 6px; }
+    .sp-undo { background: #1e1e1e; border: 1px solid #383838; color: #eee; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+    .sp-undo:hover:not(:disabled) { border-color: #666; }
+    .sp-undo:disabled { opacity: .35; cursor: default; }
     .sp-x:hover { color: #fff; }
     .sp-sec { border-top: 1px solid #2a2a2a; padding-top: 12px; margin-top: 12px; }
     .sp-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; margin-bottom: 8px; }
@@ -254,18 +269,48 @@
     toggle.addEventListener('click', () => setOpen(panel.hidden));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
-    const update = (patch) => {
+    // Undo history: one entry per finished change. Sliders and colour pickers
+    // update live while dragging (live = true) and commit on release ('change').
+    const HISTORY_LIMIT = 50;
+    const history = [];
+    let committed = JSON.stringify(state);
+    let undoBtn = null;
+    const refreshUndo = () => { if (undoBtn) undoBtn.disabled = history.length === 0; };
+    const commit = () => {
+      const snap = JSON.stringify(state);
+      if (snap === committed) return;
+      history.push(committed);
+      if (history.length > HISTORY_LIMIT) history.shift();
+      committed = snap;
+      refreshUndo();
+    };
+    const undo = () => {
+      if (!history.length) return;
+      committed = history.pop();
+      state = JSON.parse(committed);
+      apply();
+      save();
+      render();
+    };
+
+    const update = (patch, live = false) => {
       Object.assign(state, patch);
       apply();
       save();
+      if (!live) commit();
     };
 
     function render() {
       panel.textContent = '';
 
+      undoBtn = el('button', { class: 'sp-undo', type: 'button', text: 'Undo', onclick: undo });
+      refreshUndo();
       panel.appendChild(el('div', { class: 'sp-head' }, [
         el('span', { class: 'sp-title', text: 'Style panel' }),
-        el('button', { class: 'sp-x', type: 'button', 'aria-label': 'Close', text: '×', onclick: () => setOpen(false) }),
+        el('span', { class: 'sp-head-btns' }, [
+          undoBtn,
+          el('button', { class: 'sp-x', type: 'button', 'aria-label': 'Close', text: '×', onclick: () => setOpen(false) }),
+        ]),
       ]));
 
       // Background
@@ -274,11 +319,28 @@
         input.checked = state[key];
         return input;
       };
+      const slider = (key, min, max, step, fmt) => {
+        const val = el('span', { class: 'sp-val', text: fmt(state[key]) });
+        const input = el('input', {
+          type: 'range', min: String(min), max: String(max), step: String(step), value: String(state[key]),
+          oninput: (e) => { const v = Number(e.target.value); val.textContent = fmt(v); update({ [key]: v }, true); },
+          onchange: commit,
+        });
+        return el('span', { class: 'sp-row' }, [input, val]);
+      };
       panel.appendChild(el('div', { class: 'sp-sec' }, [
         el('div', { class: 'sp-label', text: 'Background' }),
         el('label', { class: 'sp-row' }, [el('span', { text: 'Animated node field' }), checkbox('webgl')]),
         el('label', { class: 'sp-row' }, [el('span', { text: 'Dot grid' }), checkbox('grid')]),
       ]));
+
+      // Page elements, shown only on pages that have them.
+      if (document.querySelector('.hero-terminal')) {
+        panel.appendChild(el('div', { class: 'sp-sec' }, [
+          el('div', { class: 'sp-label', text: 'Page' }),
+          el('label', { class: 'sp-row' }, [el('span', { text: 'Terminal box' }), checkbox('terminal')]),
+        ]));
+      }
 
       // Palette
       const colors = currentColors();
@@ -302,9 +364,10 @@
           type: 'color',
           value: colors[key],
           oninput: (e) => {
-            update({ preset: 'Custom', colors: { ...currentColors(), [key]: e.target.value } });
+            update({ preset: 'Custom', colors: { ...currentColors(), [key]: e.target.value } }, true);
             presetGrid.querySelectorAll('.sp-preset').forEach((b) => b.setAttribute('aria-pressed', 'false'));
           },
+          onchange: commit,
         });
         return el('label', { class: 'sp-row' }, [el('span', { text: label }), input]);
       });
@@ -318,7 +381,8 @@
       const trackingVal = el('span', { class: 'sp-val', text: `${state.tracking}em` });
       const tracking = el('input', {
         type: 'range', min: '-0.08', max: '0.02', step: '0.005', value: String(state.tracking),
-        oninput: (e) => { const v = Number(e.target.value); trackingVal.textContent = `${v}em`; update({ tracking: v }); },
+        oninput: (e) => { const v = Number(e.target.value); trackingVal.textContent = `${v}em`; update({ tracking: v }, true); },
+        onchange: commit,
       });
       panel.appendChild(el('div', { class: 'sp-sec' }, [
         el('div', { class: 'sp-label', text: 'Type' }),
@@ -327,6 +391,8 @@
         el('label', { class: 'sp-row' }, [el('span', { text: 'Code & labels' }), fontSelect([['Mono', MONO_FONTS]], state.mono, (v) => update({ mono: v }))]),
         el('label', { class: 'sp-row' }, [el('span', { text: 'Heading weight' }), weight]),
         el('label', { class: 'sp-row' }, [el('span', { text: 'Heading tracking' }), el('span', { class: 'sp-row' }, [tracking, trackingVal])]),
+        el('label', { class: 'sp-row' }, [el('span', { text: 'Heading size' }), slider('headingSize', 0.6, 1.6, 0.05, (v) => `${Math.round(v * 100)}%`)]),
+        el('label', { class: 'sp-row' }, [el('span', { text: 'Body size' }), slider('bodySize', 0.85, 1.3, 0.05, (v) => `${Math.round(v * 100)}%`)]),
       ]));
 
       // Actions
@@ -342,7 +408,7 @@
         setTimeout(() => { copyBtn.textContent = 'Copy CSS'; }, 1600);
       });
       panel.appendChild(el('div', { class: 'sp-actions' }, [
-        el('button', { class: 'sp-action', type: 'button', text: 'Reset', onclick: () => { state = { ...DEFAULTS }; apply(); save(); render(); } }),
+        el('button', { class: 'sp-action', type: 'button', text: 'Reset', onclick: () => { state = { ...DEFAULTS }; apply(); save(); commit(); render(); } }),
         copyBtn,
       ]));
     }

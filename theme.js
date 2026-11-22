@@ -31,6 +31,23 @@
           '2xl': '0.625rem',
           '3xl': '0.875rem',
         },
+        // Tailwind's default sizes, scaled by --body-scale (xs–2xl) and
+        // --heading-scale (3xl+). Line heights are the same ratios, unitless.
+        fontSize: {
+          xs: ['calc(0.75rem * var(--body-scale))', { lineHeight: '1.3333' }],
+          sm: ['calc(0.875rem * var(--body-scale))', { lineHeight: '1.4286' }],
+          base: ['calc(1rem * var(--body-scale))', { lineHeight: '1.5' }],
+          lg: ['calc(1.125rem * var(--body-scale))', { lineHeight: '1.5556' }],
+          xl: ['calc(1.25rem * var(--body-scale))', { lineHeight: '1.4' }],
+          '2xl': ['calc(1.5rem * var(--body-scale))', { lineHeight: '1.3333' }],
+          '3xl': ['calc(1.875rem * var(--heading-scale))', { lineHeight: '1.2' }],
+          '4xl': ['calc(2.25rem * var(--heading-scale))', { lineHeight: '1.1111' }],
+          '5xl': ['calc(3rem * var(--heading-scale))', { lineHeight: '1' }],
+          '6xl': ['calc(3.75rem * var(--heading-scale))', { lineHeight: '1' }],
+          '7xl': ['calc(4.5rem * var(--heading-scale))', { lineHeight: '1' }],
+          '8xl': ['calc(6rem * var(--heading-scale))', { lineHeight: '1' }],
+          '9xl': ['calc(8rem * var(--heading-scale))', { lineHeight: '1' }],
+        },
         fontFamily: {
           mono: ['var(--font-mono)'],
           sans: ['var(--font-sans)'],

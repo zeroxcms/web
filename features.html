@@ -9,16 +9,17 @@
   <link rel="alternate" hreflang="zh-HK" href="zh-hk/features.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -33,46 +34,46 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(22, 22, 21, 0.55);
+      background: rgb(var(--c-panel) / 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(154, 159, 147, 0.18);
+      border: 1px solid rgb(var(--c-plasma) / 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(217, 239, 107, 0.45);
+      border-color: rgb(var(--c-neon) / 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 12px 40px -12px rgb(var(--c-neon) / 0.25);
     }
 
     .neon-btn {
-      box-shadow: 0 0 24px rgba(217, 239, 107, 0.35), inset 0 0 12px rgba(217, 239, 107, 0.15);
+      box-shadow: 0 0 24px rgb(var(--c-neon) / 0.35), inset 0 0 12px rgb(var(--c-neon) / 0.15);
       transition: box-shadow .3s, transform .2s;
     }
     .neon-btn:hover {
-      box-shadow: 0 0 44px rgba(217, 239, 107, 0.6), inset 0 0 18px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 0 44px rgb(var(--c-neon) / 0.6), inset 0 0 18px rgb(var(--c-neon) / 0.25);
       transform: translateY(-2px);
     }
 
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    .tick { color: #aebf96; }
+    .tick { color: rgb(var(--c-mint)); }
 
-    pre code { font-family: 'JetBrains Mono', monospace; }
-    code { font-family: 'JetBrains Mono', monospace; }
+    pre code { font-family: var(--font-mono); }
+    code { font-family: var(--font-mono); }
 
-    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
+    ::selection { background: rgb(var(--c-plasma) / 0.45); color: rgb(var(--c-white)); }
 
-    html { scrollbar-color: #2a2b28 #0e0e0e; }
+    html { scrollbar-color: rgb(var(--c-slate-800)) rgb(var(--c-void)); }
     html, body { overflow-x: hidden; }
 
     #bg-canvas {
@@ -93,17 +94,17 @@
       content: '▸';
       position: absolute;
       left: 0;
-      color: #d9ef6b;
+      color: rgb(var(--c-neon));
       opacity: 0.7;
     }
     .kbd {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: calc(0.75rem * var(--body-scale));
       padding: 0.05rem 0.4rem;
       border-radius: 0.35rem;
-      background: rgba(217, 239, 107, 0.08);
-      border: 1px solid rgba(217, 239, 107, 0.2);
-      color: rgba(217, 239, 107, 0.9);
+      background: rgb(var(--c-neon) / 0.08);
+      border: 1px solid rgb(var(--c-neon) / 0.2);
+      color: rgb(var(--c-neon) / 0.9);
       white-space: nowrap;
     }
   </style>
@@ -130,7 +131,7 @@
         <a href="page.html" class="text-slate-400 hover:text-neon transition-colors">/data-model</a>
         <a href="cms-update.html" class="text-slate-400 hover:text-neon transition-colors">/updates</a>
         <a href="zh-hk/features.html" hreflang="zh-HK" class="text-slate-400 hover:text-neon transition-colors">繁中</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener"
            class="neon-btn px-5 py-2 rounded-lg bg-neon/10 border border-neon/50 text-neon font-semibold">
           Launch App ↗
         </a>
@@ -148,7 +149,7 @@
       <a href="page.html" class="text-slate-300 hover:text-neon py-1">/data-model</a>
       <a href="cms-update.html" class="text-slate-300 hover:text-neon py-1">/updates</a>
       <a href="zh-hk/features.html" hreflang="zh-HK" class="text-slate-300 hover:text-neon py-1">繁中</a>
-      <a href="https://cms.eventuai.com" target="_blank" rel="noopener" class="text-neon font-semibold py-1">Launch App ↗</a>
+      <a href="https://try.0xcms.com" target="_blank" rel="noopener" class="text-neon font-semibold py-1">Launch App ↗</a>
     </div>
   </header>
 
@@ -231,7 +232,7 @@
             </div>
           </div>
         </div>
-        <p class="mt-6 font-mono text-xs text-slate-500">// every section is tagged with the size of the source implementing it — ≈723 kB of worker TypeScript + SQL, plus ≈481 kB of admin views &amp; client assets (incl. a 115 kB vendored Liquid engine). Shared files are counted once, under their primary section.</p>
+        <p class="mt-6 font-mono text-xs text-slate-500">// every section is tagged with the size of the source implementing it — ≈1.95 MB of worker TypeScript + SQL, plus ≈1.13 MB of admin views &amp; client assets (incl. a 116 kB vendored Liquid engine) and 304 kB of UI locale catalogs. Shared files are counted once, under their primary section.</p>
       </div>
     </div>
   </section>
@@ -254,7 +255,7 @@
           <p class="font-mono text-xs text-mint mb-1">// 01</p>
           <h2 class="text-2xl font-bold text-white">Content model</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="27 kB worker + 25 kB field-snippet views">worker 27 kB · views 25 kB</span>
+        <span class="kbd ml-auto mt-1" title="71 kB worker + 150 kB field snippets, language admin views and the 97 kB Markdown rich-text bundle">worker 71 kB · views 150 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">"Lect" structured content</b> — every page's body is a JSON document with a defined shape: localized fields, scalar attributes (<code>@</code>), page-reference pointers (<code>*</code>), repeatable <b>items</b>, reusable <b>blocks</b> (<code>_blocks</code>), and <b>tags</b> (<code>_tags</code>). Metadata like <code>_type</code>, <code>_modifier</code>, and <code>_pointers</code> live alongside.</li>
@@ -281,7 +282,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 02</p>
           <h2 class="text-2xl font-bold text-white">Page editor</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="97 kB worker + 47 kB views">worker 97 kB · views 47 kB</span>
+        <span class="kbd ml-auto mt-1" title="97 kB worker + 111 kB editor views and scripts">worker 97 kB · views 111 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Structured editor UI</b> — a Tailwind + vanilla-JS admin form that renders each blueprint field, item list, and block list, with an inline HTML toolbar for rich text.</li>
@@ -312,7 +313,7 @@
           <p class="font-mono text-xs text-plasma mb-1">// 03</p>
           <h2 class="text-2xl font-bold text-white">Versioning &amp; history</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="4 kB dedicated; most versioning logic lives inside the editor routes and write-back API, counted there">worker 4 kB +shared</span>
+        <span class="kbd ml-auto mt-1" title="1 kB dedicated; most versioning logic lives inside the editor routes and write-back API, counted there">worker 1 kB +shared</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Version on every save</b> — each create/update mints a new immutable <code>page_versions</code> row; the newest record defines the active draft. The action (create/update/publish/revert/restore) is recorded.</li>
@@ -336,7 +337,7 @@
           <p class="font-mono text-xs text-mint mb-1">// 04</p>
           <h2 class="text-2xl font-bold text-white">Real-time co-editing</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="Durable Object sync plus the self-hosted Yjs browser bundle">Yjs · Durable Object</span>
+        <span class="kbd ml-auto mt-1" title="22 kB Durable Object + sync grants; 114 kB client sync script incl. the 93 kB self-hosted Yjs bundle">worker 22 kB · views 114 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Durable Object per page</b> (<code>PageSyncDO</code>) coordinates concurrent editors over hibernatable WebSockets and persists live state in its SQLite storage.</li>
@@ -369,7 +370,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 05</p>
           <h2 class="text-2xl font-bold text-white">Publishing</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="adapter + d1 + r2 + plugin targets, worker-only">worker 19 kB</span>
+        <span class="kbd ml-auto mt-1" title="publish feature: adapter, d1, r2 and plugin targets, status, pull and submission mirrors + 18 kB views">worker 123 kB · views 18 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Adapter-based publish targets</b> — one publish builds a single page snapshot (row + denormalized tag links) and fans it out to every configured target; unpublish and delete remove it from all targets the same way.</li>
@@ -395,7 +396,7 @@
           <p class="font-mono text-xs text-plasma mb-1">// 06</p>
           <h2 class="text-2xl font-bold text-white">Taxonomy &amp; tags</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="19 kB worker + 15 kB views">worker 19 kB · views 15 kB</span>
+        <span class="kbd ml-auto mt-1" title="48 kB worker + 29 kB views">worker 48 kB · views 29 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Taxonomies</b> — named groupings (years, categories, topics, collections, …) managed in their own admin (gated by <code>taxonomy:write</code>). Config-defined taxonomies are clearly marked read-only rather than misreported as a permission problem.</li>
@@ -406,6 +407,7 @@
         <li><b class="text-white">Bulk tag changes</b> — dashboard and advanced-search results can add or remove taxonomy-grouped tags for selected pages or a full filtered set. Existing or absent links are skipped, changed pages emit lifecycle updates, and the bounded bulk-action path checks that each selected tag still exists.</li>
         <li><b class="text-white">Tag pickers and live list search</b> — taxonomy-grouped pickers appear in the editor and advanced search, while the CMS tag list filters as you type.</li>
         <li><b class="text-white">Tag weights &amp; batch reorder</b> — manual sort weight per tag, with a batch reorder endpoint so a whole taxonomy can be resequenced in one call.</li>
+        <li><b class="text-white">Portable tag transfer</b> — settings bundles export and import tags with their taxonomies. The importer matches tags by taxonomy and slug, resolves parent relationships only after tags exist, and preserves the normal validation, permission and audit path for every permitted change.</li>
         <li><b class="text-white">Slug-keyed taxonomies</b> — tags reference their taxonomy by slug (migration-safe renames); plugin-defined taxonomies appear in the tag admin alongside built-in ones.</li>
         <li><b class="text-white">Published-catalogue sync feedback</b> — tag managers can backfill the published catalogue and receive a success or failure banner only after that operation, without spurious empty banners on normal visits.</li>
         <li><b class="text-white">Transaction-bound taxonomy evidence</b> — taxonomy and tag creates, edits, moves, reorders, and deletes are paired with classification-aware audit evidence and guarded against stale state, including affected page/tag links.</li>
@@ -420,13 +422,13 @@
           <p class="font-mono text-xs text-mint mb-1">// 07</p>
           <h2 class="text-2xl font-bold text-white">Search</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="62 kB worker (45 kB of it the Chinese variant table) + 23 kB views">worker 62 kB · views 23 kB</span>
+        <span class="kbd ml-auto mt-1" title="74 kB worker + 102 kB views (45 kB of it the Chinese variant table, loaded as an asset)">worker 74 kB · views 102 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Advanced multi-criterion search</b> — combine any number of criteria with <b>AND</b>, <b>OR</b>, or <b>NOT</b> operators.</li>
         <li><b class="text-white">Blueprint-aware field paths</b> — search a specific field inside the lect JSON (including wildcard item paths like <code>items[*].name</code>), auto-populated from each page type's blueprint.</li>
         <li><b class="text-white">Tag filters per criterion</b> — require pages carrying <i>all</i> selected tags (grouped by taxonomy).</li>
-        <li><b class="text-white">Chinese search variants</b> — a term automatically also matches its Simplified/Traditional equivalents.</li>
+        <li><b class="text-white">Chinese search variants</b> — a term automatically also matches its Simplified/Traditional equivalents. The OpenCC variant table ships as a view asset and loads once per isolate, only for terms that contain Han characters, keeping it out of the Worker bundle.</li>
         <li><b class="text-white">Scoped or global</b> — search all page types or a single type; sortable by id/name/slug/weight/created/updated, asc or desc, with pagination.</li>
         <li><b class="text-white">SQLite JSON querying</b> — path specs compile to safe, parameterized <code>json_extract</code>/<code>json_each</code> SQL.</li>
         <li><b class="text-white">Quick search box</b> on the dashboard redirects into the advanced-search form.</li>
@@ -443,7 +445,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 08</p>
           <h2 class="text-2xl font-bold text-white">Media</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="routes + upload validation, worker-only">worker 7 kB</span>
+        <span class="kbd ml-auto mt-1" title="26 kB worker + 10 kB views">worker 26 kB · views 10 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Registered public media</b> — picture-field uploads create a <code>media_files</code> registration in a private R2 bucket. The Worker serves only registered public objects at <code>/media/&lt;key&gt;</code>; unregistered objects and private plugin files return no media, even when keys overlap.</li>
@@ -484,7 +486,7 @@
           <p class="font-mono text-xs text-mint mb-1">// 10</p>
           <h2 class="text-2xl font-bold text-white">Runtime page &amp; block types</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="28 kB worker + 17 kB views">worker 28 kB · views 17 kB</span>
+        <span class="kbd ml-auto mt-1" title="43 kB worker + 21 kB views">worker 43 kB · views 21 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Database-defined page types</b> — create/edit/delete page types at runtime (gated by <code>pagetype:write</code>): a slug (including integration-friendly underscores), name, blueprint (JSON), optional block lists and taxonomy lists, and a weight. New page, block and taxonomy forms derive a slug from the name until it is edited. No redeploy to add a content type.</li>
@@ -504,7 +506,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 11</p>
           <h2 class="text-2xl font-bold text-white">Trash &amp; recovery</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="13 kB worker + 8 kB views">worker 13 kB · views 8 kB</span>
+        <span class="kbd ml-auto mt-1" title="53 kB worker + 25 kB views">worker 53 kB · views 25 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Soft delete</b> — deleting a page copies it (with version history and tag links) into trash, preserving ids so a later restore keeps the same identity, and unpublishes it from every target.</li>
@@ -534,7 +536,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 12</p>
           <h2 class="text-2xl font-bold text-white">Authentication &amp; identity</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="45 kB worker + 4 kB views">worker 45 kB · views 4 kB</span>
+        <span class="kbd ml-auto mt-1" title="100 kB worker + 6 kB views">worker 100 kB · views 6 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">OAuth 2.1 login with PKCE</b> (S256 code challenge) across five providers: <b>GitHub</b>, <b>Google</b>, <b>Microsoft/Entra</b>, <b>Apple</b>, and self-hosted <b>Eventuai</b>. The login page shows one button per provider in <code>ENABLED_PROVIDERS</code> order.</li>
@@ -567,13 +569,13 @@
           <p class="font-mono text-xs text-plasma mb-1">// 13</p>
           <h2 class="text-2xl font-bold text-white">Access control &amp; permissions</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="28 kB worker + 14 kB views">worker 28 kB · views 14 kB</span>
+        <span class="kbd ml-auto mt-1" title="109 kB worker + 45 kB views">worker 109 kB · views 45 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Capability-based authorization</b> — routes require a specific <i>permission</i> (e.g. <code>content:publish</code>), not just "is an editor". A user's effective permissions are the union over every role they hold (roles are a comma-separated list).</li>
         <li><b class="text-white">Four built-in roles</b> with a least-privilege matrix: <b>admin</b> (everything, never lockable), <b>editor</b> (full content lifecycle, taxonomy, media, import — no purge/plugins), <b>moderator</b> (publish, soft-delete, restore only), and <b>viewer</b> (no permissions, but may reach the safe <code>/admin</code> landing page and their own profile; all editing routes remain blocked).</li>
         <li><b class="text-white">Role IP allowlists</b> — administrators can restrict a role to up to 100 IPv4/IPv6 literals or CIDR ranges, with a per-user unrestricted override. Every non-empty role policy must match on OAuth sign-in, token refresh, and protected requests; malformed or missing connecting IPs fail closed, and self-lockout checks protect the editing administrator.</li>
-        <li><b class="text-white">21 granular permissions</b>: <code>content:read/write/publish/delete/import</code>, <code>trash:restore/purge</code>, <code>tag:write</code>, <code>taxonomy:write</code>, <code>media:upload/regulated</code>, <code>plugin:access/manage</code>, <code>menu:manage</code>, <code>pagetype:write</code>, <code>blocktype:write</code>, <code>users:manage</code>, <code>roles:manage</code>, <code>credits:share</code>, <code>audit:read</code>, and <code>pii:reveal</code>.</li>
+        <li><b class="text-white">22 granular permissions</b>: <code>content:read/write/publish/delete/import</code>, <code>trash:restore/purge</code>, <code>records:hold</code>, <code>tag:write</code>, <code>taxonomy:write</code>, <code>media:upload/regulated</code>, <code>plugin:access/manage</code>, <code>menu:manage</code>, <code>pagetype:write</code>, <code>blocktype:write</code>, <code>users:manage</code>, <code>roles:manage</code>, <code>credits:share</code>, <code>audit:read</code>, and <code>pii:reveal</code>.</li>
         <li><b class="text-white">Server-side PII withholding</b> — user and contact-list names, email addresses, and phone numbers are masked before serialization unless the viewer holds <code>pii:reveal</code>. Cleartext access is recorded; the in-browser reveal toggle cannot expose a value that the Worker withheld.</li>
         <li><b class="text-white">Bounded role delegation</b> — custom roles remain editable, but a delegated role or user manager can only modify and assign authority that is a subset of their own. <b>admin</b> remains all-powerful and immutable, preventing both privilege escalation and lockout.</li>
         <li><b class="text-white">Current-authority mutation guards</b> — delegated user and role changes recheck the actor's current authority, the target and affected assignments inside the transaction, and retain policy-versioned evidence for accepted or refused decisions.</li>
@@ -581,6 +583,7 @@
         <li><b class="text-white">Database-backed permission resolution</b> layered over code defaults, cached per-isolate with a 60-second TTL.</li>
         <li><b class="text-white">User management</b> (gated by <code>users:manage</code>) — list users, view linked identities, and assign roles.</li>
         <li><b class="text-white">Plugin-contributed permissions</b> — a plugin can declare namespaced permissions (e.g. <code>events:manage</code>) that appear in the Roles admin for granting to custom roles. Its navigation may require selected declared permissions; for example, Audit Log requires <code>audit:read</code>.</li>
+        <li><b class="text-white">Permissions grouped by plugin</b> — the role editor lists CMS permissions first, then one section per plugin under its name, and explains how to block a single plugin. On a new role, the slug follows the name until it is typed directly.</li>
       </ul>
     </section>
 
@@ -601,7 +604,7 @@
           <p class="font-mono text-xs text-plasma mb-1">// 14</p>
           <h2 class="text-2xl font-bold text-white">Plugin system</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="82 kB worker + 19 kB views">worker 82 kB · views 19 kB</span>
+        <span class="kbd ml-auto mt-1" title="267 kB worker + 71 kB views">worker 267 kB · views 71 kB</span>
       </div>
       <p class="text-sm text-slate-400 mb-4 leading-relaxed">Each plugin is a separate Cloudflare Worker reached over HTTPS at <code>{url}/__plugin/…</code>. The CMS validates and caches its bounded manifest, then forwards signed-in user context plus that registration's dedicated secret on outbound calls. A plugin can add nine things:</p>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
@@ -635,9 +638,11 @@
         <li><b class="text-white">Resilient tenant-variable availability</b> — after connect or secret rotation, transient tenant-config failures are shown as pending and the manager polls the authenticated endpoint until the connected tenant variables are available; each read is auditable and values remain outside CMS D1.</li>
         <li><b class="text-white">Trust-aware admin proxy</b> — sandboxed UI receives an opaque origin and cannot access the CMS DOM/session authority. Trusted UI may be wrapped in CMS chrome under the strict nonce CSP and is treated as same-origin application code.</li>
         <li><b class="text-white">SSRF literal guard</b> — plugin URLs with obvious private, loopback, link-local (including cloud metadata <code>169.254.169.254</code>), CGNAT, or <code>.internal</code> literal hosts are rejected. This is not a complete DNS-rebinding defense, so registration remains privileged.</li>
+        <li><b class="text-white">Liquid, Handlebars, or EJS sections</b> — a trusted-UI plugin can mix section engines in its views. The host's <code>build-plugin-sections</code> compiler turns EJS and Handlebars sections into scripts, which are declared, approved and SRI-pinned like any other asset; all three engines pass through the plugin HTML sanitizer.</li>
         <li><b class="text-white">Approved static assets</b> — a plugin can ship JS/CSS to run inside CMS chrome (e.g. a camera scanner), but an admin must explicitly approve each path, pinning its SRI (sha384) content hash, before it survives sanitization.</li>
         <li><b class="text-white">Delegated page-type access</b> — a companion plugin can request <code>readTypes</code>/<code>writeTypes</code> for page types it doesn't own; an admin must approve each delegated scope before the CMS honors it. A scope may be the wildcard <code>*</code>, which (once approved) grants access to every page type.</li>
         <li><b class="text-white">Batch page-type approval</b> — when a plugin declares several pending <code>readTypes</code>, <code>writeTypes</code>, or blueprint scopes, Plugin management can approve them all in one action while preserving the approving administrator's attribution.</li>
+        <li><b class="text-white">At-a-glance approval state</b> — Plugins Manage shows whether a plugin's declared page types remain pending or are approved, while its asset review can approve every current manifest asset in one audited action.</li>
         <li><b class="text-white">Versioned plugin view files</b> — plugin view/asset files are served with immutable, revision-keyed caching.</li>
         <li><b class="text-white">Configurable static view sources</b> — each plugin can serve static Liquid/JSON views from its Worker, use a private R2 cache, or (on self-hosted deployments) read revisioned local files. CMS-origin authorization and disclosure audit remain in front of every browser request; dynamic data/actions still reach the plugin and unavailable sources fall back safely.</li>
         <li><b class="text-white">Explicit trust boundary</b> — Worker separation protects server/database access, not browser authority. SRI proves approved bytes have not changed; it does not prove they are benign. Only audited plugins should use <code>trusted-ui</code>.</li>
@@ -653,7 +658,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 15</p>
           <h2 class="text-2xl font-bold text-white">Plugin write-back API <span class="text-slate-500 font-mono text-sm">/__cms</span></h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="one 55 kB route module, worker-only">worker 55 kB</span>
+        <span class="kbd ml-auto mt-1" title="the /__cms route modules plus their audit-evidence writers, worker-only">worker 207 kB</span>
       </div>
       <p class="text-sm text-slate-400 mb-4 leading-relaxed">A reverse, server-to-server channel (authenticated by the per-plugin secret, outside the browser auth stack) so guest-facing flows on a plugin's own domain — public RSVP submit, QR check-in, bulk contact import — can read and write the CMS pages they own or are delegated.</p>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
@@ -686,7 +691,7 @@
           <p class="font-mono text-xs text-mint mb-1">// 16</p>
           <h2 class="text-2xl font-bold text-white">Credits &amp; quota limits</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="26 kB worker + 7 kB views">worker 26 kB · views 7 kB</span>
+        <span class="kbd ml-auto mt-1" title="135 kB worker + 19 kB views">worker 135 kB · views 19 kB</span>
       </div>
       <p class="text-sm text-slate-400 mb-4 leading-relaxed">Meter or monetize what plugins let users do. A plugin's manifest <i>declares</i> chargeable actions and quota limits, an admin <i>configures</i> the prices and caps, and the host <i>enforces</i> them on every page-create path — the admin editor and the write-back API alike, so neither door can be used to sidestep the other.</p>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
@@ -697,6 +702,7 @@
         <li><b class="text-white">Overdraft-proof by construction</b> — the ledger INSERT and balance UPDATE share a <code>credits ≥ amount</code> guard and run in one D1 batch (a transaction), so concurrent spends can never take a balance below zero; success is verified via <code>RETURNING</code>.</li>
         <li><b class="text-white">402 with cost breakdown, automatic refunds</b> — insufficient balance rejects the create with the priced parts itemized; if a charged operation fails downstream, the charge is refunded best-effort as its own ledger row.</li>
         <li><b class="text-white">Admin grants &amp; deductions</b> — <code>users:manage</code> can adjust any balance with a mandatory note, audit-logged; the profile page shows a paginated ledger and only offers wallet transfer or shared-pool donation when that wallet has a positive balance. The sidebar shows your live balance.</li>
+        <li><b class="text-white">Plugin-funded, plugin-only charging</b> — a plugin creator can supply credits to that plugin's own wallet, and a declared cost can require that wallet exclusively. Such a charge never draws on the member wallet or shared pool.</li>
         <li><b class="text-white">Optional UI visibility</b> — System settings can hide the Credits feature from the admin UI: wallets, profile and user panels, the summary, and plugin credit-management links disappear together. This is a display preference only; balances, pricing, charging, and plugin integrations continue unchanged.</li>
         <li><b class="text-white">Configurable quota limits</b> — a plugin declares caps on how many pages of a type may exist, scoped <b>total</b>, <b>per-parent</b>, or <b>per-pointer</b> (e.g. guests per event); an admin sets the value or marks it explicitly unlimited.</li>
         <li><b class="text-white">Credit and limit summary</b> — every signed-in admin can inspect effective plugin prices and usage limits at <code>/admin/settings/credits</code>; only plugin managers see configuration links.</li>
@@ -714,10 +720,11 @@
           <p class="font-mono text-xs text-plasma mb-1">// 17</p>
           <h2 class="text-2xl font-bold text-white">Admin experience</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="86 kB worker + 268 kB views &amp; client assets (incl. 115 kB vendored Liquid engine + 45 kB compiled CSS)">worker 86 kB · views 268 kB</span>
+        <span class="kbd ml-auto mt-1" title="91 kB worker + 356 kB views &amp; client assets (incl. 116 kB vendored Liquid engine, 53 kB compiled CSS and 29 kB Handlebars runtime)">worker 91 kB · views 356 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Profiled Liquid admin UI</b> — server-rendered Liquid sections/templates served from a dedicated views binding, with compiled Tailwind CSS and small vanilla-JS enhancements (table filter, color tags, privacy table, client render). Core views live in <code>src/core/views</code>; optional features keep their views and locale fragments beside their code, and the build assembles only enabled capabilities into <code>dist/views</code>.</li>
+        <li><b class="text-white">Three section engines, loaded on demand</b> — a section in a view template can be Liquid, Handlebars (<code>.hbs</code>), or EJS. The build precompiles EJS and Handlebars sections; the browser loads each compiled section on first use, shares one Handlebars runtime, and loads the Liquid engine only when a section, setting, snippet or layout needs it.</li>
         <li><b class="text-white">Reusable page chrome</b> — configuration-driven <code>page-header</code> and <code>form-actions</code> sections standardize headings, back links, primary actions and delete controls across core and feature screens without duplicating Liquid markup.</li>
         <li><b class="text-white">Dashboard</b> — paginated page list with translated headings/counts and All / Draft / Live / Scheduled / Ended status filters, per-type sub-lists (<code>/pages/list/:type</code>), live publish badges, quick search, and import/export shortcuts. Draft weight changes flag any divergence from live and offer a publish action to synchronise it.</li>
         <li><b class="text-white">Color labels</b> — an inline picker assigns a color (red / orange / yellow / green / blue / purple / gray, or none) to a page, written to a page <code>lect</code> attribute. It's a lightweight visual marker — unrelated to taxonomy tags — that drives at-a-glance row color-coding and client-side filtering on the dashboard.</li>
@@ -726,7 +733,7 @@
         <li><b class="text-white">Profile page</b> — view your account and linked identities, start additional provider links, and choose a validated display name. A chosen name is audit-logged and is not overwritten by later OAuth sign-ins; provider data fills only a blank profile name. You can also upload a validated profile picture or generate an avatar from your name and chosen colour; avatar changes are audit-recorded.</li>
         <li><b class="text-white">Settings-grouped navigation</b> — plugin nav items and admin sections can nest under a Settings group.</li>
         <li><b class="text-white">Session keepalive</b> keeps admin sessions warm while you read or work on a visible page; hidden tabs do not reset the idle deadline.</li>
-        <li><b class="text-white">Contextual sidebar help</b> — a compact sidebar control can reveal inline explanations without changing the navigation layout.</li>
+        <li><b class="text-white">Verbose mode</b> — a compact <i>Show explanations</i> control in the sidebar reveals inline help across admin screens without changing the navigation layout; explanations stay hidden otherwise, and the choice is remembered in the browser.</li>
         <li><b class="text-white">Auto-hiding mobile header</b> — the admin header collapses as you scroll on small screens, giving content the full viewport.</li>
         <li><b class="text-white">Sidebar credit balance</b> — your live credit balance shows in the sidebar when Credits is enabled for display (see §16).</li>
         <li><b class="text-white">Configurable branding</b> — the app name and icon come from System settings (see §18), shown in the sidebar and on the login page; per-type titled views.</li>
@@ -743,14 +750,16 @@
           <p class="font-mono text-xs text-neon mb-1">// 18</p>
           <h2 class="text-2xl font-bold text-white">System settings &amp; branding</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="17 kB worker + 10 kB views">worker 17 kB · views 10 kB</span>
+        <span class="kbd ml-auto mt-1" title="55 kB worker + 16 kB views">worker 55 kB · views 16 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">App branding &amp; appearance</b> — rename the admin app, choose its icon, primary colour, and interface font stack at runtime; branding appears in the sidebar and login page, while CSS variables reskin accent controls in dark and light themes with a readable foreground. White-label the CMS per deployment without a redeploy.</li>
         <li><b class="text-white">Sidebar menu manager</b> — drag-sort, show/hide, re-weight, and choose icons for every built-in nav item <i>and</i> every plugin nav item, including the weight of the Settings group itself; the System entry is always kept visible so you can never hide your way out of settings (anti-lockout).</li>
+        <li><b class="text-white">Custom icon sprite</b> — upload an SVG sprite of up to 64 symbols (64 KB) and preview its icons in System settings; the custom icons then appear in the app icon and menu icon pickers, each with a live preview. Uploads are parsed and rejected unless every symbol uses only basic SVG shapes and safe attributes.</li>
         <li><b class="text-white">Per-language sidebar labels</b> — override built-in, Settings, and plugin navigation labels for every enabled UI locale. Blank values fall back to the standard translated labels, so an operator can customize only the languages that need it.</li>
         <li><b class="text-white">Configurable admin home</b> — point the post-login landing at any <code>/admin</code> path (e.g. a plugin's dashboard) instead of the page list.</li>
         <li><b class="text-white">Key-value settings store</b> — a single upsert-semantics <code>settings</code> table backs branding, menu layout, admin home, plugin credit prices, and plugin quota values.</li>
+        <li><b class="text-white">Portable settings bundles</b> — <code>/admin/settings/transfer</code> exports and previews imports of permitted settings, taxonomies, tags, languages, content types, roles, and plugin registrations. Bundles contain no secrets; imports merge by natural key, never delete, and apply through each owner's normal validation, permission, and audit path. Bounded imports can automatically continue the next selected batch after a three-second countdown, with a pause control and the original selection preserved.</li>
       </ul>
     </section>
 
@@ -762,7 +771,7 @@
           <p class="font-mono text-xs text-mint mb-1">// 19</p>
           <h2 class="text-2xl font-bold text-white">Security hardening</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="dedicated files only; most enforcement lives inside auth, plugins, and media, counted there">worker 9 kB +shared</span>
+        <span class="kbd ml-auto mt-1" title="headers, request limits, form-once tokens, the audit trail and the audit feature; more enforcement lives inside auth, plugins, and media, counted there">worker 192 kB · views 32 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Strict CSP with per-request nonces</b> — <code>default-src 'self'</code>, nonce-gated scripts, <code>base-uri 'none'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'none'</code>; a route can opt into <code>wasm-unsafe-eval</code> (e.g. the zxing camera scanner) or same-origin framing.</li>
@@ -795,7 +804,7 @@
           <p class="font-mono text-xs text-neon mb-1">// 20</p>
           <h2 class="text-2xl font-bold text-white">Data &amp; infrastructure</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="router + shared types + schema migrations, worker-only">worker 46 kB</span>
+        <span class="kbd ml-auto mt-1" title="router, shared types, generated feature registries and schema migrations, worker-only">worker 214 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">100% edge-native</b> — a single Cloudflare Worker (Hono router), no origin servers and no databases to babysit.</li>
@@ -821,7 +830,7 @@
           <p class="font-mono text-xs text-plasma mb-1">// 21</p>
           <h2 class="text-2xl font-bold text-white">Background jobs &amp; ops</h2>
         </div>
-        <span class="kbd ml-auto mt-1" title="jobs + queue runner, worker-only">worker 8 kB</span>
+        <span class="kbd ml-auto mt-1" title="jobs feature: queue + runner, worker-only">worker 25 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">Optional durable admin jobs</b> — the <code>jobs</code> feature queues long-running plugin actions and search bulk publish/unpublish/delete work, tracked in <code>admin_jobs</code> so it survives request timeouts. A profile without it keeps working through bounded synchronous fallbacks.</li>
@@ -829,6 +838,7 @@
         <li><b class="text-white">Idle-safe submission ingest</b> — a completed published-submission pass retains its end cursor and completion time, so empty five-minute ticks avoid both writes and repeated classified-row reads; a bounded daily rescan still finds vanished draft counterparts.</li>
         <li><b class="text-white">Chunked, resumable bulk operations</b> — clone/delete/restore of large collections, plus advanced-search bulk publish/unpublish/delete, are batched or queued with cursors/jobs to stay within platform limits.</li>
         <li><b class="text-white">Best-effort, non-blocking integrations</b> — lifecycle hooks and audit writes are fire-and-forget; publish targets are awaited but fail independently.</li>
+        <li><b class="text-white">Guided setup &amp; upgrade</b> — <code>npm run setup</code> either prepares a clone for local Wrangler development (<code>wrangler.toml</code>, <code>.dev.vars</code>, signing key, local migrations) or runs the full hosting wizard, which also asks for the default page timezone. It can continue from an existing config, detect missing dependencies and offer <code>npm install</code>, guide local OAuth selection, or start over with the old files backed up. The first administrator may match a verified Google or Apple email. <code>npm run upgrade</code> and Worker settings can add or update an OAuth provider on a deployed Worker without rebuilding or uploading code.</li>
         <li><b class="text-white">Release and continuity checks</b> — automated upgrade/rollback, inventory, export/restore, and disruption drills verify schema evolution, tracked assets and suppliers, recovery integrity, and fail-closed D1 outage behaviour. Release gates require a clean, pushed revision and full checks; setup keeps each clone's <code>wrangler.toml</code> local while Workers Builds deploy with the committed <code>wrangler.eventuai.toml</code>.</li>
       </ul>
     </section>
@@ -846,7 +856,7 @@
         </h2>
         <p class="mt-5 text-slate-400 text-lg">Don't trust the list — verify it yourself.</p>
         <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+          <a href="https://try.0xcms.com" target="_blank" rel="noopener"
              class="neon-btn inline-block px-9 py-4 rounded-xl bg-gradient-to-r from-neon/20 to-plasma/20 border border-neon/60 text-white font-bold font-mono text-lg">
             Launch 0xCMS ↗
           </a>
@@ -870,7 +880,7 @@
         <a href="features.html" class="hover:text-neon transition-colors">features</a>
         <a href="page.html" class="hover:text-neon transition-colors">data model</a>
         <a href="cms-update.html" class="hover:text-neon transition-colors">updates</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener" class="hover:text-neon transition-colors">app ↗</a>
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener" class="hover:text-neon transition-colors">app ↗</a>
       </div>
       <div>built on <span class="text-plasma">Cloudflare Workers</span> ⚡</div>
     </div>

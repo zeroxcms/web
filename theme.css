@@ -5,28 +5,30 @@
 
 :root {
   --c-void: 14 14 14;        /* page background */
-  --c-panel: 22 22 21;       /* raised surface */
+  --c-panel: 0 0 0;          /* raised surface */
   --c-white: 236 239 230;    /* primary text */
   --c-plasma: 154 159 147;   /* muted text */
-  --c-neon: 217 239 107;     /* accent */
-  --c-mint: 174 191 150;     /* secondary */
-  --c-slate-50: 246 247 243;
-  --c-slate-100: 238 240 234;
+  --c-neon: 255 123 0;       /* accent */
+  --c-mint: 61 161 255;      /* secondary */
+  --c-slate-50: 236 239 230;
+  --c-slate-100: 232 235 226;
   --c-slate-200: 226 229 220;
-  --c-slate-300: 201 204 195;
-  --c-slate-400: 155 159 151;
-  --c-slate-500: 116 120 111;
-  --c-slate-600: 87 90 83;
-  --c-slate-700: 62 64 59;
-  --c-slate-800: 42 43 40;
-  --c-slate-900: 27 28 26;
-  --c-slate-950: 18 18 17;
+  --c-slate-300: 200 203 195;
+  --c-slate-400: 154 156 150;
+  --c-slate-500: 116 118 113;
+  --c-slate-600: 87 88 85;
+  --c-slate-700: 63 64 62;
+  --c-slate-800: 42 42 41;
+  --c-slate-900: 27 28 27;
+  --c-slate-950: 18 19 18;
 
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --heading-weight: 400;
-  --heading-tracking: -0.045em;
+  --heading-tracking: -0.04em;
+  --heading-scale: 1.45;     /* multiplies text-3xl and larger */
+  --body-scale: 0.9;         /* multiplies text-xs … text-2xl and unsized text */
 
   --bg: rgb(var(--c-void));
   --fg: rgb(var(--c-white));
@@ -37,7 +39,7 @@
 }
 
 html { scrollbar-color: rgb(var(--c-slate-800)) var(--bg); }
-body { background-color: var(--bg); }
+body { background-color: var(--bg); font-size: calc(1rem * var(--body-scale)); }
 ::selection { background: var(--accent); color: var(--bg); }
 code, pre, pre code { font-family: var(--font-mono); }
 
@@ -113,3 +115,4 @@ h3 { font-family: var(--font-heading); font-weight: 500 !important; letter-spaci
 /* Style panel toggles (style-panel.js). */
 html.sp-no-webgl #bg-canvas { display: none; }
 html.sp-no-grid .grid-bg { display: none; }
+html.sp-no-terminal .hero-terminal { display: none; }

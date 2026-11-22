@@ -9,16 +9,17 @@
   <link rel="alternate" hreflang="zh-HK" href="page.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../theme.js"></script>
+  <script src="../style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -33,32 +34,32 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(22, 22, 21, 0.55);
+      background: rgb(var(--c-panel) / 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(154, 159, 147, 0.18);
+      border: 1px solid rgb(var(--c-plasma) / 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(217, 239, 107, 0.45);
+      border-color: rgb(var(--c-neon) / 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 12px 40px -12px rgb(var(--c-neon) / 0.25);
     }
 
     .neon-btn {
-      box-shadow: 0 0 24px rgba(217, 239, 107, 0.35), inset 0 0 12px rgba(217, 239, 107, 0.15);
+      box-shadow: 0 0 24px rgb(var(--c-neon) / 0.35), inset 0 0 12px rgb(var(--c-neon) / 0.15);
       transition: box-shadow .3s, transform .2s;
     }
     .neon-btn:hover {
-      box-shadow: 0 0 44px rgba(217, 239, 107, 0.6), inset 0 0 18px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 0 44px rgb(var(--c-neon) / 0.6), inset 0 0 18px rgb(var(--c-neon) / 0.25);
       transform: translateY(-2px);
     }
 
@@ -74,16 +75,16 @@
     }
     .scanline {
       animation: scan 5s linear infinite;
-      background: linear-gradient(to bottom, transparent, rgba(217, 239, 107, 0.06), transparent);
+      background: linear-gradient(to bottom, transparent, rgb(var(--c-neon) / 0.06), transparent);
     }
 
-    .tick { color: #aebf96; }
+    .tick { color: rgb(var(--c-mint)); }
 
-    pre code { font-family: 'JetBrains Mono', monospace; }
+    pre code { font-family: var(--font-mono); }
 
-    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
+    ::selection { background: rgb(var(--c-plasma) / 0.45); color: rgb(var(--c-white)); }
 
-    html { scrollbar-color: #2a2b28 #0e0e0e; }
+    html { scrollbar-color: rgb(var(--c-slate-800)) rgb(var(--c-void)); }
     html, body { overflow-x: hidden; }
 
     #bg-canvas {
@@ -117,7 +118,7 @@
         <a href="page.html" class="text-neon transition-colors">/資料模型</a>
         <a href="index.html#get-started" class="text-slate-400 hover:text-neon transition-colors">/開始使用</a>
         <a href="../page.html" hreflang="en" class="text-slate-400 hover:text-neon transition-colors">English</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener"
            class="neon-btn px-5 py-2 rounded-lg bg-neon/10 border border-neon/50 text-neon font-semibold">
           開啟 App ↗
         </a>
@@ -135,7 +136,7 @@
       <a href="page.html" class="text-neon py-1">/資料模型</a>
       <a href="index.html#get-started" class="text-slate-300 hover:text-neon py-1">/開始使用</a>
       <a href="../page.html" hreflang="en" class="text-slate-300 hover:text-neon py-1">English</a>
-      <a href="https://cms.eventuai.com" target="_blank" rel="noopener" class="text-neon font-semibold py-1">開啟 App ↗</a>
+      <a href="https://try.0xcms.com" target="_blank" rel="noopener" class="text-neon font-semibold py-1">開啟 App ↗</a>
     </div>
   </header>
 
@@ -471,7 +472,7 @@
         </h2>
         <p class="mt-5 text-slate-400 text-lg">打開 live editor，看看 blueprint 如何 render 成多語 lect。</p>
         <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+          <a href="https://try.0xcms.com" target="_blank" rel="noopener"
              class="neon-btn inline-block px-10 py-4 rounded-xl bg-gradient-to-r from-neon/20 to-plasma/20 border border-neon/60 text-white font-bold font-mono text-lg">
             開啟 0xCMS ↗
           </a>
@@ -492,7 +493,7 @@
         <a href="index.html#features" class="hover:text-neon transition-colors">功能</a>
         <a href="page.html" class="hover:text-neon transition-colors">資料模型</a>
         <a href="index.html#get-started" class="hover:text-neon transition-colors">文件</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener" class="hover:text-neon transition-colors">app ↗</a>
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener" class="hover:text-neon transition-colors">app ↗</a>
       </div>
       <div>建基於 <span class="text-plasma">Cloudflare Workers</span> ⚡</div>
     </div>

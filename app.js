@@ -38,7 +38,7 @@ document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 const typedEl = document.getElementById('typed');
 const lines = [
   'wrangler tail 0xcms',
-  'open https://cms.eventuai.com',
+  'open https://try.0xcms.com',
   'PUBLISH_TARGETS="d1,r2" # + ipfs via plugin',
   'wrangler d1 migrations apply cms',
   'echo "gm, content."',

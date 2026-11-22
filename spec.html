@@ -7,16 +7,17 @@
   <meta name="description" content="Function-by-function specification of the 0xCMS core: the Worker entry point (src/index.ts) and every module under src/core — extension points, feature registry, HTTP middleware, auth, database access, lect engine, rendering, publishing, and Durable Objects." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -31,23 +32,23 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(22, 22, 21, 0.55);
+      background: rgb(var(--c-panel) / 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(154, 159, 147, 0.18);
+      border: 1px solid rgb(var(--c-plasma) / 0.18);
     }
 
-    ::selection { background: rgba(154, 159, 147, 0.45); color: #fff; }
-    html { scrollbar-color: #2a2b28 #0e0e0e; }
+    ::selection { background: rgb(var(--c-plasma) / 0.45); color: rgb(var(--c-white)); }
+    html { scrollbar-color: rgb(var(--c-slate-800)) rgb(var(--c-void)); }
     html, body { overflow-x: hidden; }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
+    code, pre { font-family: var(--font-mono); }
 
     /* ── Function list ───────────────────────────────────── */
     .fn {
@@ -55,33 +56,33 @@
       grid-template-columns: 1fr;
       gap: 0.15rem 1.5rem;
       padding: 0.6rem 0;
-      border-top: 1px solid rgba(154, 159, 147, 0.10);
+      border-top: 1px solid rgb(var(--c-plasma) / 0.10);
     }
     @media (min-width: 900px) {
       .fn { grid-template-columns: minmax(0, 23rem) 1fr; padding: 0.5rem 0; }
     }
     .fn:first-of-type { border-top: 0; }
     .fn-name {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-size: calc(0.78rem * var(--body-scale));
       line-height: 1.55;
-      color: rgba(217, 239, 107, 0.92);
+      color: rgb(var(--c-neon) / 0.92);
       overflow-wrap: anywhere;
     }
-    .fn-desc { font-size: 0.855rem; line-height: 1.6; color: #9b9f97; }
-    .fn-desc em { color: #d4d8cd; font-style: normal; }
+    .fn-desc { font-size: calc(0.855rem * var(--body-scale)); line-height: 1.6; color: rgb(var(--c-slate-400)); }
+    .fn-desc em { color: rgb(var(--c-slate-300)); font-style: normal; }
     .fn-desc code {
-      font-size: 0.76rem;
-      color: rgba(174, 191, 150, 0.9);
-      background: rgba(174, 191, 150, 0.07);
+      font-size: calc(0.76rem * var(--body-scale));
+      color: rgb(var(--c-mint) / 0.9);
+      background: rgb(var(--c-mint) / 0.07);
       padding: 0.02rem 0.28rem;
       border-radius: 0.25rem;
     }
 
     .tag {
       display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: calc(0.6rem * var(--body-scale));
       letter-spacing: 0.06em;
       text-transform: uppercase;
       padding: 0.02rem 0.34rem;
@@ -90,42 +91,42 @@
       margin-left: 0.35rem;
       white-space: nowrap;
     }
-    .t-int { background: rgba(155, 159, 151, 0.10); border: 1px solid rgba(155, 159, 151, 0.22); color: #9b9f97; }
-    .t-type { background: rgba(154, 159, 147, 0.10); border: 1px solid rgba(154, 159, 147, 0.28); color: #bcc0b4; }
-    .t-hook { background: rgba(174, 191, 150, 0.10); border: 1px solid rgba(174, 191, 150, 0.28); color: #c3d1ae; }
+    .t-int { background: rgb(var(--c-slate-400) / 0.10); border: 1px solid rgb(var(--c-slate-400) / 0.22); color: rgb(var(--c-slate-400)); }
+    .t-type { background: rgb(var(--c-plasma) / 0.10); border: 1px solid rgb(var(--c-plasma) / 0.28); color: rgb(var(--c-slate-300)); }
+    .t-hook { background: rgb(var(--c-mint) / 0.10); border: 1px solid rgb(var(--c-mint) / 0.28); color: rgb(var(--c-mint)); }
     .t-const { background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.25); color: #fcd34d; }
 
-    .filecard { border: 1px solid rgba(154, 159, 147, 0.16); border-radius: 1rem; background: rgba(22, 22, 21, 0.5); }
+    .filecard { border: 1px solid rgb(var(--c-plasma) / 0.16); border-radius: 1rem; background: rgb(var(--c-panel) / 0.5); }
     .filepath {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
-      color: #fff;
+      font-family: var(--font-mono);
+      font-size: calc(0.86rem * var(--body-scale));
+      color: rgb(var(--c-white));
       font-weight: 700;
     }
-    .filepath .dir { color: rgba(154, 159, 147, 0.75); font-weight: 400; }
+    .filepath .dir { color: rgb(var(--c-plasma) / 0.75); font-weight: 400; }
 
-    .toc a { display: block; padding: 0.2rem 0; color: #6f736b; transition: color .2s; }
-    .toc a:hover { color: #d9ef6b; }
-    .toc a.active { color: #d9ef6b; }
+    .toc a { display: block; padding: 0.2rem 0; color: rgb(var(--c-slate-500)); transition: color .2s; }
+    .toc a:hover { color: rgb(var(--c-neon)); }
+    .toc a.active { color: rgb(var(--c-neon)); }
 
     .chip {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-size: calc(0.72rem * var(--body-scale));
       padding: 0.22rem 0.6rem;
       border-radius: 0.4rem;
-      background: rgba(217, 239, 107, 0.06);
-      border: 1px solid rgba(217, 239, 107, 0.18);
-      color: rgba(217, 239, 107, 0.85);
+      background: rgb(var(--c-neon) / 0.06);
+      border: 1px solid rgb(var(--c-neon) / 0.18);
+      color: rgb(var(--c-neon) / 0.85);
     }
 
     .callout {
-      border-left: 2px solid rgba(174, 191, 150, 0.5);
-      background: rgba(174, 191, 150, 0.05);
+      border-left: 2px solid rgb(var(--c-mint) / 0.5);
+      background: rgb(var(--c-mint) / 0.05);
       padding: 0.75rem 1rem;
       border-radius: 0 0.5rem 0.5rem 0;
-      font-size: 0.855rem;
+      font-size: calc(0.855rem * var(--body-scale));
       line-height: 1.65;
-      color: #a9ada3;
+      color: rgb(var(--c-slate-400));
     }
   </style>
   <link rel="stylesheet" href="theme.css" />

@@ -7,84 +7,85 @@
   <meta name="description" content="How the 0xCMS core fits together: the boot path from src/index.ts, the five dependency tiers, the extension-point inversion that makes features droppable, and the exact import relationships of all 50 files under src/core." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
     }
     .glow-orb { position: absolute; border-radius: 9999px; filter: blur(110px); opacity: .35; pointer-events: none; }
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .glass { background: rgba(22,22,21,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(154,159,147,.18); }
-    ::selection { background: rgba(154,159,147,.45); color:#fff; }
-    html { scrollbar-color: #2a2b28 #0e0e0e; }
+    .glass { background: rgb(var(--c-panel) / .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgb(var(--c-plasma) / .18); }
+    ::selection { background: rgb(var(--c-plasma) / .45); color:rgb(var(--c-white)); }
+    html { scrollbar-color: rgb(var(--c-slate-800)) rgb(var(--c-void)); }
     html, body { overflow-x: hidden; }
-    code, pre { font-family: 'JetBrains Mono', monospace; }
+    code, pre { font-family: var(--font-mono); }
 
-    .filecard { border: 1px solid rgba(154,159,147,.16); border-radius: 1rem; background: rgba(22,22,21,.5); }
+    .filecard { border: 1px solid rgb(var(--c-plasma) / .16); border-radius: 1rem; background: rgb(var(--c-panel) / .5); }
     .callout {
-      border-left: 2px solid rgba(174,191,150,.5); background: rgba(174,191,150,.05);
+      border-left: 2px solid rgb(var(--c-mint) / .5); background: rgb(var(--c-mint) / .05);
       padding: .8rem 1.1rem; border-radius: 0 .5rem .5rem 0;
-      font-size: .87rem; line-height: 1.68; color: #a9ada3;
+      font-size: calc(.87rem * var(--body-scale)); line-height: 1.68; color: rgb(var(--c-slate-400));
     }
     .callout-warn { border-left-color: rgba(251,191,36,.55); background: rgba(251,191,36,.05); }
 
     /* ── Tier diagram ─────────────────────────────── */
-    .tier { border: 1px solid rgba(154,159,147,.16); border-radius: .85rem; padding: .9rem 1.1rem; background: rgba(22,22,21,.45); }
-    .tier-label { font-family:'JetBrains Mono',monospace; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:#80847b; }
-    .tier-note { font-size:.79rem; color:#9b9f97; line-height:1.5; }
+    .tier { border: 1px solid rgb(var(--c-plasma) / .16); border-radius: .85rem; padding: .9rem 1.1rem; background: rgb(var(--c-panel) / .45); }
+    .tier-label { font-family:var(--font-mono); font-size: calc(.66rem * var(--body-scale)); letter-spacing:.16em; text-transform:uppercase; color:rgb(var(--c-slate-500)); }
+    .tier-note { font-size: calc(.79rem * var(--body-scale)); color:rgb(var(--c-slate-400)); line-height:1.5; }
     .mod {
-      display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.71rem;
+      display:inline-block; font-family:var(--font-mono); font-size: calc(.71rem * var(--body-scale));
       padding:.16rem .48rem; border-radius:.35rem; margin:.14rem .16rem .14rem 0;
-      background: rgba(217,239,107,.07); border:1px solid rgba(217,239,107,.2); color:rgba(217,239,107,.88);
+      background: rgb(var(--c-neon) / .07); border:1px solid rgb(var(--c-neon) / .2); color:rgb(var(--c-neon) / .88);
       white-space:nowrap;
     }
-    .mod-t { background: rgba(154,159,147,.08); border-color: rgba(154,159,147,.3); color:#bcc0b4; }
-    .mod-h { background: rgba(174,191,150,.09); border-color: rgba(174,191,150,.35); color:#c3d1ae; font-weight:700; }
+    .mod-t { background: rgb(var(--c-plasma) / .08); border-color: rgb(var(--c-plasma) / .3); color:rgb(var(--c-slate-300)); }
+    .mod-h { background: rgb(var(--c-mint) / .09); border-color: rgb(var(--c-mint) / .35); color:rgb(var(--c-mint)); font-weight:700; }
     .mod-e { background: rgba(251,191,36,.09); border-color: rgba(251,191,36,.3); color:#fcd34d; font-weight:700; }
-    .arrow-down { color: rgba(154,159,147,.5); text-align:center; font-size:1.1rem; line-height:1; margin:.3rem 0; }
+    .arrow-down { color: rgb(var(--c-plasma) / .5); text-align:center; font-size: calc(1.1rem * var(--body-scale)); line-height:1; margin:.3rem 0; }
 
     /* ── Module rows ──────────────────────────────── */
-    .row { display:grid; grid-template-columns:1fr; gap:.2rem 1.2rem; padding:.65rem 0; border-top:1px solid rgba(154,159,147,.10); }
+    .row { display:grid; grid-template-columns:1fr; gap:.2rem 1.2rem; padding:.65rem 0; border-top:1px solid rgb(var(--c-plasma) / .10); }
     @media (min-width: 980px) { .row { grid-template-columns: 15rem 1fr; padding:.55rem 0; } }
     .row:first-of-type { border-top:0; }
-    .row-name { font-family:'JetBrains Mono',monospace; font-size:.79rem; color:rgba(217,239,107,.92); line-height:1.5; }
-    .row-body { font-size:.85rem; line-height:1.6; color:#9b9f97; }
-    .row-body code { font-size:.74rem; color:rgba(174,191,150,.9); background:rgba(174,191,150,.07); padding:.02rem .28rem; border-radius:.25rem; }
-    .deps { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:#6f736b; margin-top:.28rem; line-height:1.7; }
-    .deps b { color:#8e9289; font-weight:400; }
-    .deps .to { color: rgba(217,239,107,.6); }
-    .deps .by { color: rgba(154,159,147,.62); }
+    .row-name { font-family:var(--font-mono); font-size: calc(.79rem * var(--body-scale)); color:rgb(var(--c-neon) / .92); line-height:1.5; }
+    .row-body { font-size: calc(.85rem * var(--body-scale)); line-height:1.6; color:rgb(var(--c-slate-400)); }
+    .row-body code { font-size: calc(.74rem * var(--body-scale)); color:rgb(var(--c-mint) / .9); background:rgb(var(--c-mint) / .07); padding:.02rem .28rem; border-radius:.25rem; }
+    .deps { font-family:var(--font-mono); font-size: calc(.7rem * var(--body-scale)); color:rgb(var(--c-slate-500)); margin-top:.28rem; line-height:1.7; }
+    .deps b { color:rgb(var(--c-slate-500)); font-weight:400; }
+    .deps .to { color: rgb(var(--c-neon) / .6); }
+    .deps .by { color: rgb(var(--c-plasma) / .62); }
 
-    .toc a { display:block; padding:.2rem 0; color:#6f736b; transition:color .2s; }
-    .toc a:hover, .toc a.active { color:#d9ef6b; }
+    .toc a { display:block; padding:.2rem 0; color:rgb(var(--c-slate-500)); transition:color .2s; }
+    .toc a:hover, .toc a.active { color:rgb(var(--c-neon)); }
 
-    .chip { font-family:'JetBrains Mono',monospace; font-size:.72rem; padding:.22rem .6rem; border-radius:.4rem;
-            background:rgba(217,239,107,.06); border:1px solid rgba(217,239,107,.18); color:rgba(217,239,107,.85); }
+    .chip { font-family:var(--font-mono); font-size: calc(.72rem * var(--body-scale)); padding:.22rem .6rem; border-radius:.4rem;
+            background:rgb(var(--c-neon) / .06); border:1px solid rgb(var(--c-neon) / .18); color:rgb(var(--c-neon) / .85); }
 
     .step { display:grid; grid-template-columns:2rem 1fr; gap:.9rem; padding:.55rem 0; }
-    .step-n { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:#9a9f93;
-              border:1px solid rgba(154,159,147,.35); border-radius:.35rem; height:1.6rem;
-              display:grid; place-items:center; background:rgba(154,159,147,.07); }
-    .step-b { font-size:.86rem; line-height:1.62; color:#9b9f97; }
-    .step-b strong { color:#e4e8dd; font-weight:600; }
-    .step-b code { font-size:.74rem; color:rgba(174,191,150,.9); background:rgba(174,191,150,.07); padding:.02rem .28rem; border-radius:.25rem; }
+    .step-n { font-family:var(--font-mono); font-size: calc(.72rem * var(--body-scale)); color:rgb(var(--c-plasma));
+              border:1px solid rgb(var(--c-plasma) / .35); border-radius:.35rem; height:1.6rem;
+              display:grid; place-items:center; background:rgb(var(--c-plasma) / .07); }
+    .step-b { font-size: calc(.86rem * var(--body-scale)); line-height:1.62; color:rgb(var(--c-slate-400)); }
+    .step-b strong { color:rgb(var(--c-slate-200)); font-weight:600; }
+    .step-b code { font-size: calc(.74rem * var(--body-scale)); color:rgb(var(--c-mint) / .9); background:rgb(var(--c-mint) / .07); padding:.02rem .28rem; border-radius:.25rem; }
 
-    table.facts { width:100%; border-collapse:collapse; font-size:.84rem; }
-    table.facts td { padding:.5rem .6rem; border-top:1px solid rgba(154,159,147,.10); color:#9b9f97; vertical-align:top; }
+    table.facts { width:100%; border-collapse:collapse; font-size: calc(.84rem * var(--body-scale)); }
+    table.facts td { padding:.5rem .6rem; border-top:1px solid rgb(var(--c-plasma) / .10); color:rgb(var(--c-slate-400)); vertical-align:top; }
     table.facts tr:first-child td { border-top:0; }
-    table.facts td:first-child { font-family:'JetBrains Mono',monospace; font-size:.74rem; color:rgba(217,239,107,.85); white-space:nowrap; width:1%; }
+    table.facts td:first-child { font-family:var(--font-mono); font-size: calc(.74rem * var(--body-scale)); color:rgb(var(--c-neon) / .85); white-space:nowrap; width:1%; }
   </style>
   <link rel="stylesheet" href="theme.css" />
 </head>

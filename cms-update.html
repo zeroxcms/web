@@ -9,20 +9,21 @@
   <link rel="alternate" hreflang="zh-HK" href="zh-hk/cms-update.html" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="style-panel.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&amp;family=Barlow+Condensed:wght@300;400;500;600;700&amp;family=Geist+Mono:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
   <style>
     html, body {
       overflow-x: hidden;
     }
 
-    body { background-color: #0e0e0e; }
+    body { background-color: rgb(var(--c-void)); }
 
     .grid-bg {
       background-image:
-        linear-gradient(rgba(154, 159, 147, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(217, 239, 107, 0.07) 1px, transparent 1px);
+        linear-gradient(rgb(var(--c-plasma) / 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--c-neon) / 0.07) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
@@ -37,28 +38,28 @@
     }
 
     .gradient-text {
-      background: linear-gradient(100deg, #d9ef6b 0%, #9a9f93 50%, #aebf96 100%);
+      background: linear-gradient(100deg, rgb(var(--c-neon)) 0%, rgb(var(--c-plasma)) 50%, rgb(var(--c-mint)) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
     .glass {
-      background: rgba(22, 22, 21, 0.55);
+      background: rgb(var(--c-panel) / 0.55);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(154, 159, 147, 0.18);
+      border: 1px solid rgb(var(--c-plasma) / 0.18);
     }
 
     .glass-hover { transition: border-color .3s, transform .3s, box-shadow .3s; }
     .glass-hover:hover {
-      border-color: rgba(217, 239, 107, 0.45);
+      border-color: rgb(var(--c-neon) / 0.45);
       transform: translateY(-4px);
-      box-shadow: 0 12px 40px -12px rgba(217, 239, 107, 0.25);
+      box-shadow: 0 12px 40px -12px rgb(var(--c-neon) / 0.25);
     }
 
     .timeline-line {
-      background: linear-gradient(to bottom, rgba(217,239,107,0.5), rgba(154,159,147,0.5), rgba(174,191,150,0.2));
+      background: linear-gradient(to bottom, rgb(var(--c-neon) / 0.5), rgb(var(--c-plasma) / 0.5), rgb(var(--c-mint) / 0.2));
     }
   </style>
   <link rel="stylesheet" href="theme.css" />
@@ -84,7 +85,7 @@
       <div class="flex items-center gap-6 font-mono text-sm">
         <a href="index.html" class="text-slate-400 hover:text-neon transition-colors hidden sm:inline">&larr; /home</a>
         <a href="zh-hk/cms-update.html" hreflang="zh-HK" class="text-slate-400 hover:text-neon transition-colors">繁中</a>
-        <a href="https://cms.eventuai.com" target="_blank" rel="noopener"
+        <a href="https://try.0xcms.com" target="_blank" rel="noopener"
            class="px-4 py-2 rounded-lg bg-neon/10 border border-neon/50 text-neon font-semibold">Launch App ↗</a>
       </div>
     </nav>
@@ -102,6 +103,35 @@
         What shipped to the 0xCMS Worker, straight from the commit log.
       </p>
     </div>
+
+    <!-- ───────────────────────── 2026-11-21 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-21</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SAFER, RESUMABLE SETTINGS TRANSFERS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f65a277</code><span><span class="text-slate-200 font-medium">Tags travel with settings bundles</span> <code>/admin/settings/transfer</code> now exports and imports tags alongside their taxonomies. Existing tags are matched by taxonomy and slug, incoming parent relationships are applied after their tags exist, and each permitted change retains the normal validation, authorization and audit safeguards.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c248926</code><span><span class="text-slate-200 font-medium">Large imports continue safely</span> when a settings-transfer apply reaches its bounded batch limit, the review page automatically starts the next selected batch after a three-second countdown. Operators can pause it, and the original section selection is retained so unticked sections are never imported.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-20 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-20</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">PORTABLE SETUP &amp; CLEARER PLUGIN CONTROLS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">af4f25e</code><span><span class="text-slate-200 font-medium">Settings transfer between CMS deployments</span> adds <code>/admin/settings/transfer</code> for exporting and previewing an import of settings, taxonomies, languages, content types, roles and plugin registrations. Imports merge by their natural keys, never export secrets or delete data, and run each accepted change through its normal validation, permission and audit path.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0b5ad2d<br>ca5dca5</code><span><span class="text-slate-200 font-medium">Clearer plugin review</span> Plugins Manage now shows whether declared page types are pending or approved, while the asset-review screen can approve all current manifest assets in one audited action.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">361d248<br>77530db</code><span><span class="text-slate-200 font-medium">Plugin-funded costs stay scoped</span> plugin creators can fund their own plugin-credit wallets, and declared costs can require payment from that wallet only—never from a member balance or the shared pool.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e914cc7<br>bf82942<br>6b4bac7<br>f3e2344<br>3213aeb<br>e63e337<br>f2bf5ec</code><span><span class="text-slate-200 font-medium">Guided local and OAuth setup</span> setup can resume an existing Wrangler configuration, detect missing dependencies and offer <code>npm install</code>, guide local OAuth provider choices, and accept a verified Google or Apple email for the first administrator. OAuth provider settings can now be changed without rebuilding the Worker, including through <code>npm run upgrade</code> for a deployed installation.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e45c5d9<br>0b107c8<br>5017db3<br>e68e5be0</code><span><span class="text-slate-200 font-medium">Faster multilingual search and role editing</span> search matches regional Chinese character variants; role permissions are grouped by plugin; new-role slugs follow their name until edited; and mobile sign-in keeps provider labels fully readable.</span></li>
+      </ul>
+    </section>
 
     <!-- ───────────────────────── 2026-11-19 ───────────────────────── -->
     <section class="mb-14">
