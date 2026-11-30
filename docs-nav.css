@@ -1,0 +1,14 @@
+/* Shared website chrome for the source documentation. */
+:root { --page: rgb(var(--c-void)); --panel: rgb(var(--c-panel)); --cyan: rgb(var(--c-neon)); --green: rgb(var(--c-mint)); --purple: rgb(var(--c-plasma)); --font: var(--font-sans); --mono: var(--font-mono); }
+body { padding: 0 0 64px; }
+body > main { padding: 36px 16px 0; }
+.site-nav { position: sticky; top: 0; z-index: 100; background: rgb(var(--c-void) / .96); border-bottom: 1px solid rgb(var(--c-plasma) / .22); font: 14px var(--font-mono); }
+.site-nav-inner { max-width: 1280px; margin: auto; padding: 15px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.site-brand { color: rgb(var(--c-white)); font-weight: 700; font-size: 18px; text-decoration: none; margin-right: auto; }
+.site-brand span { color: rgb(var(--c-neon)); }
+.site-links { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.site-links a { color: rgb(var(--c-slate-400)); text-decoration: none; }
+.site-links a:hover, .site-links a[aria-current="page"] { color: rgb(var(--c-neon)); }
+body > main header h1 { font-family: var(--font-sans); font-weight: 700; }
+body > main :is(.rule-card,.card,.fix,.callout,.band) { border-radius: 14px; }
+@media (max-width: 640px) { .site-brand { width: 100%; } .site-nav-inner { gap: 10px; } .site-links { gap: 8px 14px; font-size: 12px; } }

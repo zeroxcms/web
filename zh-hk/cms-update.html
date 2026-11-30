@@ -104,6 +104,110 @@
       </p>
     </div>
 
+    <!-- ───────────────────────── 2026-11-30 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-30</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">維護及稽核</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">eded7f9<br>8a1651d<br>3d3fe7d<br>9262965<br>7064453</code><span><span class="text-slate-200 font-medium">核心架構整理</span> 內容模型、頁面操作、snapshot 及合規證據拆分為職責更清晰的模組，讓現有程式更易維護。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2cf12e3<br>de6cab5<br>8e6ae6a</code><span><span class="text-slate-200 font-medium">呈現及管理介面</span> 重新整理 rendering、編輯器及 dashboard view model、設定轉移和頁面事件，並更新程式邊界檢查。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dbad400<br>6963360<br>27a15ec</code><span><span class="text-slate-200 font-medium">稽核 transaction 檢視</span> audited mutation runner 計劃完成檢視並結案：使用者及角色修改、登入流程、session 管控及其他特殊寫入操作，繼續保留原有 transaction 和證據處理方式。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">777442a<br>ffc8b65<br>b123ea7</code><span><span class="text-slate-200 font-medium">文件</span> 整理及更新 Raspberry Pi 連結、稽核計劃和合規文件。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-29 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-29</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">稽核操作</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7827bc3<br>ab1ec74<br>9195238<br>2208b97<br>a79b8dc</code><span><span class="text-slate-200 font-medium">認證及資料庫架構整理</span> 重整核心資料夾、auth guard、session 及資料庫模組，方便維護現有功能。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3151a64<br>bf9bfa3<br>0f8a281</code><span><span class="text-slate-200 font-medium">頁面及批量操作保障</span> Plugin 頁面的建立、複製、更新及刪除，以及批量編輯、排序和回收筒生命週期操作，現使用共用的 audited mutation runner，同時保留各操作原有的檢查及收據。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f96beb9<br>9154870<br>c82e59a<br>66460d3<br>ec72288</code><span><span class="text-slate-200 font-medium">分類及 plugin 操作</span> Taxonomy 和 tag 修改、plugin state、自動 identity claim、記錄保留及提交資料匯入，均改用共用 runner，並保留原有的授權及稽核證據檢查。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d44b34a</code><span><span class="text-slate-200 font-medium">排程工作及計費</span> Job 的加入佇列、領取、完成及保留期限處理，以及用量報告和僅更新排程的計費結果，現使用共用 runner。付費結算則繼續以專用 transaction 處理扣款和帳本。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-28 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-28</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">自行託管及 PLUGIN 管理</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">00e875f</code><span><span class="text-slate-200 font-medium">整合頁面修改</span> 內容修改現使用共用 audited runner 及頁面 snapshot 檢查。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5088c99<br>7bdfff9<br>f364233</code><span><span class="text-slate-200 font-medium">更多自行託管選擇</span> Docker 除了 Miniflare，亦可直接以 workerd 執行 CMS。輕量圖片服務會縮放媒體預覽，request 轉送亦會保留已設定的 origin。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">132df12<br>013ada6<br>b5bbc2e<br>6a3e305<br>5da5cd8<br>e109ecc</code><span><span class="text-slate-200 font-medium">加強操作的稽核保障</span> 已發佈內容拉回草稿、設定匯入、排隊的批量修改、job 結果及計費均加強了與 transaction 綁定的 audit evidence。排隊派送前會重新檢查現時存取權及憑證，發佈亦會記錄遞送結果。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e10487f<br>e642aab<br>f43ba69<br>b78efc9<br>bf780e5<br>a6506c2</code><span><span class="text-slate-200 font-medium">共用修改保障</span> 設定、語言、type extension、plugin 註冊、定價、限額及 credit 管理現共用 audited mutation runner，以一致方式檢查授權和記錄證據。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">52514ef<br>6699172</code><span><span class="text-slate-200 font-medium">更安全的頁面標籤修改</span> 共用頁面 snapshot 保護 tag 關聯，避免使用過時狀態或已變更的存取權；回歸測試涵蓋 request 期間存取權被撤銷的情況。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ae1b780</code><span><span class="text-slate-200 font-medium">有界 audit retention</span> 未啟用可選 audit feature 時，核心排程會清理過期 audit event 而不作封存；此路徑不會在受規管的 profile 執行。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">df941b6<br>f787606<br>40fb2f6</code><span><span class="text-slate-200 font-medium">發佈 Docker image</span> 多架構 image 須通過 CI 才會發佈至 <code>ghcr.io/lionrockjs/0xcms</code>；<code>:latest</code> 跟隨 main，<code>:development</code> 跟隨 development，<code>:sha-&lt;commit&gt;</code> 則可固定特定 build。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7dae698<br>9743201<br>8bc4923</code><span><span class="text-slate-200 font-medium">Raspberry Pi 營運</span> 自行託管指南涵蓋安裝、更新及可選的 Cloudflare Tunnel。Scripts 可更新 image 和排程建立 D1 SQLite 快照；已上載的媒體仍須另行備份整個 volume。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ce1b3e0<br>bab7d50</code><span><span class="text-slate-200 font-medium">記憶體復原</span> 排程檢查可在記憶體用量上升時原地重啟 workerd，並設寬限期避免反覆重啟。可設定的 container 記憶體上限另作保護；重啟期間處理中的 request 可能失敗。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b9f2e90</code><span><span class="text-slate-200 font-medium">更清晰的 plugin 控制</span> asset 狀態連結可直接開啟資產審核，page type 仍可直接進入；只有需要設定 files、limits 或 credits 的 plugin 才會顯示設定齒輪。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-27 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-27</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DOCKER 自行託管</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c701944</code><span><span class="text-slate-200 font-medium">自行託管 CMS</span> Docker 與 Compose 以 Miniflare 執行 Worker，並保留本機狀態。<code>BASE_URL</code> 設定公開 origin，隨附的 nginx 範例則提供 TLS 及 WebSocket proxy。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-26 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-26</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">掃描與憑證偵測</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">055624f<br>ebff097</code><span><span class="text-slate-200 font-medium">掃描探測會觸發有審計記錄的登入封鎖</span> 未登入的請求若存取誘餌路徑，仍會收到一般的 404，但其 IP 最長一小時內不得存取 <code>/auth/*</code>；首次封鎖會記錄為 <code>bait_path</code> 拒絕事件。封鎖按 Cloudflare 地點盡力執行；持有有效簽署 session 的請求不受影響。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">608ca1a</code><span><span class="text-slate-200 font-medium">可選的誘餌 plugin 憑證</span> 向 <code>/__cms</code> 提交 <code>CANARY_PLUGIN_SECRET</code> 會記錄 <code>canary_credential</code> 拒絕事件，並封鎖呼叫者 IP 存取 <code>/auth/*</code>。誘餌不能用來驗證，系統會如處理無效 secret 般拒絕請求。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-23 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-23</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">可靠計費與可審計的 PLUGIN 存取</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c5ccc80<br>1d09ae9<br>9ca35fd</code><span><span class="text-slate-200 font-medium">定期 plugin 計費可安全重試</span> 計量收費使用持久 receipt，而定期 subscription 收費會 atomic 地結算。失敗只會隔離於受影響的 subscription，其他到期 subscription 仍可繼續，避免重複扣款或留下不完整結算。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c71d990<br>3b5a0c8</code><span><span class="text-slate-200 font-medium">Plugin 可記錄自身的存取證據</span> <code>POST /__cms/audit/events</code> 讓 plugin 記錄 host 無法直接觀察、但其獲准存取的頁面事件；<code>GET /__cms/audit/events</code> 則只會返回該 plugin 的事件。plugin audit response 不會披露 actor 名稱或電郵，而已分類資料仍保留 fail-closed 的 retention 保護。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d68b8cc<br>0a22f74<br>cb6fe38</code><span><span class="text-slate-200 font-medium">更嚴謹的共用 mutation 邊界</span> plugin mutation 現共用同一套已 audit 的 authority 及 snapshot 路徑，而 page-access SQL filter 只接受 compile-time 固定欄位名稱。工作流程不變，但更不容易出現不安全 query 或未經 audit 的寫入路徑。</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-22 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-22</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">更安全的轉移、保留與部署檢查</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b807aa2<br>ce5c359<br>712d785</code><span><span class="text-slate-200 font-medium">可攜設定轉移更穩健</span> 超過單次下載上限的 export 會以已簽署、cursor-based 的分段下載；import 只會轉移 plugin 明確宣告為 portable 的設定；tag 的 parent cycle 亦會在編輯和部分匯入時被拒絕。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">37991f1<br>f9c6d22</code><span><span class="text-slate-200 font-medium">受控的 plugin retention hold</span> plugin record hold 可無限期保留頁面，或保留至指定 keep-until 日期，並會安全地序列化並行 extension。Plugin 現必須先取得明確批准，才可建立 taxonomy。</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0af5e68<br>68eae86<br>acc57d7<br>1d3ec23</code><span><span class="text-slate-200 font-medium">更安全的營運與後台邊界</span> 部署會執行 read-only D1 schema check；baseline schema 變更取代手動套用的 migration；notice 會簽署，避免連結注入後台訊息；而未登入訪客只可載入 sign-in page 所需的檔案。</span></li>
+      </ul>
+    </section>
+
     <!-- ───────────────────────── 2026-11-21 ───────────────────────── -->
     <section class="mb-14">
       <div class="flex items-center gap-3 mb-6">

@@ -104,6 +104,110 @@
       </p>
     </div>
 
+    <!-- ───────────────────────── 2026-11-30 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-30</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">MAINTENANCE &amp; AUDIT</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">eded7f9<br>8a1651d<br>3d3fe7d<br>9262965<br>7064453</code><span><span class="text-slate-200 font-medium">Core organization</span> Content models, page operations, snapshots and compliance evidence were split into focused modules, making the existing paths easier to maintain.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2cf12e3<br>de6cab5<br>8e6ae6a</code><span><span class="text-slate-200 font-medium">Rendering and administration</span> Rendering, editor and dashboard view models, configuration transfer and page events were reorganized, with updated code-boundary checks.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dbad400<br>6963360<br>27a15ec</code><span><span class="text-slate-200 font-medium">Audit transaction review</span> The audited mutation runner plan was closed after review: user and role changes, sign-in flows, session containment and other specialized writers retain their existing transactions and evidence behavior.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">777442a<br>ffc8b65<br>b123ea7</code><span><span class="text-slate-200 font-medium">Documentation</span> Raspberry Pi links, audit plans and compliance documentation were reorganized and refreshed.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-29 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-29</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">AUDITED OPERATIONS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7827bc3<br>ab1ec74<br>9195238<br>2208b97<br>a79b8dc</code><span><span class="text-slate-200 font-medium">Authentication and database organization</span> Core folders, auth guards, sessions and database modules were reorganized for maintainability.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3151a64<br>bf9bfa3<br>0f8a281</code><span><span class="text-slate-200 font-medium">Page and bulk safeguards</span> Plugin page creation, duplication, updates and deletion, batch edits, ordering and trash lifecycle operations now use the shared audited mutation runner, preserving their operation-specific checks and receipts.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f96beb9<br>9154870<br>c82e59a<br>66460d3<br>ec72288</code><span><span class="text-slate-200 font-medium">Taxonomy and plugin operations</span> Taxonomy and tag changes, plugin state, automatic identity claims, record holds and submission ingestion use the shared runner with their existing authority and evidence checks.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d44b34a</code><span><span class="text-slate-200 font-medium">Scheduled work and billing</span> Job enqueue, claim, completion and retention, plus usage reports and schedule-only billing outcomes, use the shared runner. Paid settlement retains its dedicated transaction for the debit and ledger.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-28 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-28</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SELF-HOSTING &amp; PLUGIN MANAGEMENT</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">00e875f</code><span><span class="text-slate-200 font-medium">Page mutation integration</span> Content mutations use the shared audited runner and page snapshot checks.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">5088c99<br>7bdfff9<br>f364233</code><span><span class="text-slate-200 font-medium">More self-hosting options</span> Docker can run the CMS on plain workerd as well as Miniflare. A small image service resizes media previews, and request forwarding preserves the configured origin.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">132df12<br>013ada6<br>b5bbc2e<br>6a3e305<br>5da5cd8<br>e109ecc</code><span><span class="text-slate-200 font-medium">Stronger audited operations</span> Published-to-draft pulls, settings imports, queued bulk changes, job outcomes and billing use stronger transaction-bound evidence. Queued dispatch rechecks current access and credentials, and publication records delivery outcomes.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">e10487f<br>e642aab<br>f43ba69<br>b78efc9<br>bf780e5<br>a6506c2</code><span><span class="text-slate-200 font-medium">Shared mutation safeguards</span> Settings, locales, type extensions, plugin registration, pricing, limits and credit administration now share an audited mutation runner with consistent authorization and evidence guards.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">52514ef<br>6699172</code><span><span class="text-slate-200 font-medium">Safer page tag changes</span> A shared page snapshot guards tag association against stale state and access changes; a regression test covers access revoked during a request.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ae1b780</code><span><span class="text-slate-200 font-medium">Bounded audit retention</span> When the optional audit feature is disabled, the core scheduler prunes expired audit events without archiving; this path never runs in a regulated profile.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">df941b6<br>f787606<br>40fb2f6</code><span><span class="text-slate-200 font-medium">Published Docker images</span> CI gates multi-architecture images at <code>ghcr.io/lionrockjs/0xcms</code>; <code>:latest</code> follows main, <code>:development</code> follows development, and <code>:sha-&lt;commit&gt;</code> pins a build.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7dae698<br>9743201<br>8bc4923</code><span><span class="text-slate-200 font-medium">Raspberry Pi operations</span> the self-hosting guide covers setup, updates and an optional Cloudflare Tunnel. Scripts update the image and create scheduled D1 SQLite snapshots; uploaded media needs a separate full-volume backup.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ce1b3e0<br>bab7d50</code><span><span class="text-slate-200 font-medium">Memory recovery</span> a scheduled check can restart workerd in place when memory grows, with a grace period to prevent restart loops. A configurable container memory cap provides a separate backstop; in-flight requests can fail during a restart.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b9f2e90</code><span><span class="text-slate-200 font-medium">Clearer plugin controls</span> asset status links open asset review directly, page types remain reachable, and the configuration gear appears only where files, limits or credits need configuration.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-27 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-27</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DOCKER SELF-HOSTING</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c701944</code><span><span class="text-slate-200 font-medium">Self-host the CMS</span> Docker and Compose run the Worker with Miniflare and persistent local state. <code>BASE_URL</code> sets the public origin, and the supplied nginx example provides TLS and WebSocket proxying.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-26 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-26</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SCANNER &amp; CREDENTIAL DETECTION</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">055624f<br>ebff097</code><span><span class="text-slate-200 font-medium">Scanner probes trigger audited sign-in bans</span> unauthenticated requests to bait paths still receive the normal 404, but their IP is barred from <code>/auth/*</code> for up to one hour and the initial ban is recorded as a <code>bait_path</code> denial. Bans are best-effort and per Cloudflare location; validly signed sessions remain exempt.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">608ca1a</code><span><span class="text-slate-200 font-medium">Optional decoy plugin credential</span> presenting <code>CANARY_PLUGIN_SECRET</code> to <code>/__cms</code> records a <code>canary_credential</code> denial and bars the caller’s IP from <code>/auth/*</code>. The decoy cannot authenticate and is rejected like an invalid secret.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-23 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-23</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">RELIABLE BILLING &amp; AUDITED PLUGIN ACCESS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c5ccc80<br>1d09ae9<br>9ca35fd</code><span><span class="text-slate-200 font-medium">Recurring plugin billing is safe to retry</span> metered charges use durable receipts, while recurring subscription charges settle atomically. A failure is isolated to the affected subscription, so other due subscriptions can continue without double-charging or leaving a partial settlement behind.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c71d990<br>3b5a0c8</code><span><span class="text-slate-200 font-medium">Plugins can evidence their own access</span> <code>POST /__cms/audit/events</code> lets a plugin record permitted page-access events the host cannot observe directly, while <code>GET /__cms/audit/events</code> returns only that plugin’s events. Actor names and emails stay withheld from plugin audit responses, and classified data keeps its fail-closed retention safeguards.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d68b8cc<br>0a22f74<br>cb6fe38</code><span><span class="text-slate-200 font-medium">Stronger shared mutation boundaries</span> plugin mutations now reuse one audited authority and snapshot path, and page-access SQL filters accept only compile-time fixed column names. The result is the same workflow with less room for an unsafe query or an unaudited write path.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-11-22 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-11-22</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SAFER TRANSFERS, HOLDS &amp; DEPLOY CHECKS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b807aa2<br>ce5c359<br>712d785</code><span><span class="text-slate-200 font-medium">Portable settings transfer is more robust</span> exports larger than one download are delivered as signed, cursor-based parts; imports transfer only settings a plugin declares portable; and tag parent cycles are rejected during edits and partial imports.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">37991f1<br>f9c6d22</code><span><span class="text-slate-200 font-medium">Controlled retention holds for plugins</span> plugin record holds can preserve a page indefinitely or through a keep-until date, with concurrent extensions serialized safely. Plugins must now receive explicit approval before creating taxonomies.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0af5e68<br>68eae86<br>acc57d7<br>1d3ec23</code><span><span class="text-slate-200 font-medium">Safer operations and admin boundaries</span> deploys run a read-only D1 schema check; baseline schema changes replace hand-applied migrations; notices are signed so links cannot inject admin messages; and signed-out visitors can load only the files required by the sign-in page.</span></li>
+      </ul>
+    </section>
+
     <!-- ───────────────────────── 2026-11-21 ───────────────────────── -->
     <section class="mb-14">
       <div class="flex items-center gap-3 mb-6">

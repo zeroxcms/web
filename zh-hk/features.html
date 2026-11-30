@@ -624,7 +624,9 @@
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">按角色範圍的使用者 context</b> — 經代理的 plugin 後台 request、自訂 view 及背景工作會收到 <code>x-cms-user.permissions</code>，其中只有目前使用者已獲授、而目標 plugin 已宣告的權限。Administrator 會收到全部已宣告的 plugin 權限；CMS host 權限絕不會轉送。</li>
         <li><b class="text-white">執行時註冊（毋須重新部署）</b> — 在管理後台以 URL 註冊／啟用／停用／設定插件（受 <code>plugin:manage</code> 控制），存於 <code>plugins</code> 表。Manifest 會自動發現並快取。</li>
+        <li><b class="text-white">共用的稽核修改保障</b> — 頁面及批量修改、taxonomy 和 tag 操作、plugin state 及 identity、記錄保留、提交資料匯入，以及排程 job 和計費結果，均使用共用 runner，並保留各操作的授權檢查及收據。付費結算繼續使用專用 transaction 處理扣款和帳本。使用者及角色管理、登入、session 管控及其他特殊寫入操作亦保留各自的 transaction 和證據處理路徑。</li>
         <li><b class="text-white">耐久的插件管理證據</b> — 註冊、設定、身分／能力核准、財務設定、自動身分、state lifecycle 變更及 sequence-counter 推進，都受 transaction guard 保護並記錄為保障私隱的 audit evidence。</li>
+        <li><b class="text-white">由 plugin 擁有的存取證據</b> — plugin 可記錄 CMS host 無法直接觀察、但其獲准的存取，例如已 render 的頁面或串流檔案。其 audit feed 只限自身事件及可讀頁面；actor 名稱和電郵會被隱藏，而已分類資料仍保留 fail-closed 的 audit 與 retention 保護。</li>
         <li><b class="text-white">釘選身分及權限邊界</b> — Manifest ID 會釘選至首次成功解析它的單一 registry row，其他 Worker 因此無法繼承該身分的 approval。ID 改變後，plugin 會維持離線，直至 administrator 重新核准，並撤銷原有 asset、page-type 和 file-prefix approval。宣告的權限必須以該 manifest ID 為 namespace；非 admin 存取 plugin 時，同時需要 <code>plugin:access</code> 及該 plugin 的其中一項已宣告權限。</li>
         <li><b class="text-white">按選擇啟用的 plugin locale</b> — plugin 提供 locale catalog 時會宣告 <code>i18n: true</code>。CMS 只會為這類 plugin 取得 locale JSON 或產生翻譯後的 nav label；其他 plugin 會直接顯示 manifest label，不會發出多餘的 locale request。</li>
         <li><b class="text-white">逐插件 secret</b> — 每個註冊項目都有自己產生的 secret，因此可獨立輪換或撤銷而不影響其他。Env <code>PLUGIN_SECRET</code> 只保留作 outbound legacy compatibility；<code>/__cms</code> 絕不以它代替 row secret。</li>
@@ -663,6 +665,8 @@
       <p class="text-sm text-slate-400 mb-4 leading-relaxed">一條反向的 server-to-server 通道（以逐插件 secret 驗證，位於瀏覽器驗證堆疊之外），令插件自家網域上面向訪客的流程 — 公開 RSVP 提交、QR 簽到、批量聯絡人匯入 — 可讀寫它所擁有或獲委派的 CMS 頁面。</p>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">受範圍限制的讀寫</b> — 呼叫方以 <code>x-plugin-id</code> 表明身分；寫入僅限其 manifest 頁面類型加管理員核准的 <code>writeTypes</code>，讀取亦可觸及已核准的 <code>readTypes</code>。</li>
+        <li><b class="text-white">Plugin access audit API</b> — <code>POST /__cms/audit/events</code> 會為可讀頁面記錄 namespaced 的 <code>plugin.*</code> access event；<code>GET /__cms/audit/events?page_id=</code> 則只列出呼叫該 API 的 plugin 自身事件。</li>
+        <li><b class="text-white">受控的 record hold</b> — 獲授權的 plugin 可把頁面的 retention hold 設為指定 keep-until 日期或無限期。每頁只可有一個 active hold；過期 hold 會自動關閉，並行 extension 亦會安全地序列化。</li>
         <li><b class="text-white">經管理員核准的檔案儲存</b> — <code>GET</code>、<code>HEAD</code>、<code>PUT</code> 及 <code>DELETE /__cms/files</code> 只會在 administrator 已核准、由 manifest 宣告的 prefix 下提供有上限的 R2 存取。Prefix 全域互斥，包括巢狀重疊，所有 response 均為 <code>no-store</code>。</li>
         <li><b class="text-white">由 host 擁有的 plugin state</b> — <code>GET</code>、<code>PUT</code> 及 <code>DELETE /__cms/state</code> 會把不透明 JSON 的連接資料或偏好保存於 CMS host，而非 plugin Worker。項目按已驗證的 manifest ID 隔離、每個 plugin 最多 100 個 key、每個值上限 64 KiB，會隨 plugin 刪除，且不應用作 secrets store。</li>
         <li><b class="text-white">Atomic 文件 sequence</b> — <code>GET /__cms/sequences/:key</code> 讀取，而 <code>POST /__cms/sequences/:key/next</code> 會 atomic 地遞增每個 plugin 的 D1 counter，用於文件編號等值。每個 plugin 最多 1,000 個 counter key，unregistration 後仍會保留，並會隨已核准的 identity re-pin 移動。</li>
@@ -697,7 +701,7 @@
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
         <li><b class="text-white">每使用者餘額與只追加的賬本</b> — 每位使用者都有 credit 餘額；每次變動都會追加一筆 <code>credit_ledger</code>（delta、變動後餘額、動作、實體、插件、備註、執行者），賬本永遠能解釋餘額。</li>
         <li><b class="text-white">獨立貨幣 wallet</b> — 內建的 <code>credit</code> 及 premium <code>diamond</code> 各自有 user wallet、shared pool 與只追加的 ledger。收費只會由其宣告的 wallet 支付：一般 credit 不會抵扣 diamond 成本，而空的 diamond wallet 不會顯示在 sidebar。</li>
-        <li><b class="text-white">Manifest 宣告的收費</b> — <code>page_create</code> 收費由 host 在該類型頁面每次建立時自動扣賬；<code>metered</code> 收費由插件經 <code>POST /__cms/credits/charge</code> 回報，用於 host 觀察不到的動作（例如發送 EDM）；<code>recurring</code> 收費會建立可追蹤的 subscription，由排程 Worker sweeps 每月預繳或後付扣賬。</li>
+        <li><b class="text-white">Manifest 宣告的收費</b> — <code>page_create</code> 收費由 host 在該類型頁面每次建立時自動扣賬；<code>metered</code> 收費由插件經 <code>POST /__cms/credits/charge</code> 回報，用於 host 觀察不到的動作（例如發送 EDM）；<code>recurring</code> 收費會建立可追蹤的 subscription，由排程 Worker sweeps 每月預繳或後付扣賬。Metered request 可安全重試；每筆 recurring settlement 均為 atomic 且相互隔離，單一失敗不會中斷其他 subscription。</li>
         <li><b class="text-white">管理員設定價格</b> — Plugins → Credits 畫面為每項宣告的收費定價（0 ＝ 明確免費）；未設定的收費回退到 manifest 預設。若多個插件為同一頁面類型定價，有效成本是<i>總和</i>。</li>
         <li><b class="text-white">結構上不可透支</b> — 賬本 INSERT 與餘額 UPDATE 共用 <code>credits ≥ amount</code> 防護，在同一個 D1 batch（交易）內執行，並行消費永遠不會令餘額變負數；成功與否以 <code>RETURNING</code> 驗證。</li>
         <li><b class="text-white">402 附成本細項、自動退款</b> — 餘額不足會拒絕建立並逐項列出定價部分；若已扣賬的操作在下游失敗，會盡力退款並記錄為獨立賬本項。</li>
@@ -788,6 +792,8 @@
         <li><b class="text-white">安全的 preview DOM 寫入</b> — rich-text preview HTML 在指派到 editor DOM 前會以 DOMPurify 消毒，包括經協同編輯收到的內容。</li>
         <li><b class="text-white">有上限的 parsing 及 plugin fetch</b> — request bytes 會在 parsing 前受限：預設 5 MiB、十個 upload 合計 32 MiB、plugin file 16 MiB、state 72 KiB、asset hashing 8 MiB。Plugin network fetch 會在 15 秒後逾時。</li>
         <li><b class="text-white">逐 IP 限速</b> — 在驗證及上載端點（Workers Rate Limiting binding）。</li>
+        <li><b class="text-white">掃描及憑證誘餌</b> — 未登入的誘餌路徑探測會觸發按地點盡力執行的 IP 封鎖，最長一小時內禁止存取 <code>/auth/*</code>，並在審計記錄中記下首次封鎖；有效簽署的 session 不受影響。可選的 <code>CANARY_PLUGIN_SECRET</code> 可偵測誘餌憑證被使用，記錄拒絕事件並套用相同封鎖，但不會讓呼叫者通過驗證。</li>
+        <li><b class="text-white">未啟用 audit feature 時的保留期限</b> — 在非受規管 profile 中，停用可選 audit feature 時，核心排程會清理過期 audit event 而不作封存。</li>
         <li><b class="text-white">已分類的 audit trail</b> — 驗證事件、敏感資料讀取、受規管寫入及關鍵動作會記錄 actor、outcome、target 及資料類別。可選的 <code>/admin/audit</code> reader（受 <code>audit:read</code> 控制）可篩選不可變更的 trail、分類 container，並記錄其本身的存取。</li>
         <li><b class="text-white">帶 policy version 的證據及 denial 記錄</b> — classification/access-policy 修改、受保護的內容 action，以及具名的 OAuth、refresh、admission、rate-limit 和 permission denial，都會保留有界、保護私隱並包含適用 policy generation 的 evidence。若 primary audit trail 及其已驗證的 outbox fallback 均不可用，受保護的工作仍會被拒絕。</li>
         <li><b class="text-white">Fail-closed 受規管資料披露</b> — 當分類或所需 audit／containment 工作不可用時，<code>phi</code> 分類的讀取及發佈會被扣起；按 type 或 taxonomy 分類的頁面不可寫入已發佈的 D1 資料庫。</li>
@@ -807,7 +813,7 @@
         <span class="kbd ml-auto mt-1" title="router ＋共用 types ＋生成的 feature registry ＋ schema migration，僅 worker 端">worker 214 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
-        <li><b class="text-white">100% 邊緣原生</b> — 單一 Cloudflare Worker（Hono router），沒有 origin server，也沒有需要看守的資料庫。</li>
+        <li><b class="text-white">邊緣原生部署</b> — 以單一 Cloudflare Worker（Hono router）及託管儲存運行，亦可使用 Docker 配合 Miniflare 或直接以 workerd 自行託管同一 CMS。workerd 可透過本機圖片服務提供縮放後的媒體預覽。</li>
         <li><b class="text-white">兩個 D1 資料庫</b> — 一個私有 CMS store（auth、sessions、drafts、trash、taxonomy、versions、媒體 metadata、roles、plugins、jobs、approvals、settings、credit 賬本），及一個獨立的已發佈 store。兩者均採用對齊的 <code>pages</code>／<code>page_tags</code> 內容模型；draft 與 public 的邊界由分開的資料庫而非不同資料表名稱強制執行。</li>
         <li><b class="text-white">R2 物件儲存</b> — 一個私有媒體 bucket、一個可選的靜態 JSON 發佈 bucket，以及可選的 <code>AUDIT_BUCKET</code>；後者會先把壓縮 NDJSON audit segment seal 後才按 retention 清理。Archive sweep 會以 lease 序列化、寫入前 freeze intent，只會清理經 read-back 驗證的 seal，並為未 seal 物件保留 reconciliation record。Setup wizard 可建立 archive bucket。</li>
         <li><b class="text-white">Durable Objects</b> — 逐頁 WebSocket 協調器，以 SQLite 儲存一般欄位的 LWW overlay、壓縮後的 Yjs richtext 文件及在席狀態；另有分片協調器處理單次使用的 admin form-token claims。</li>
@@ -838,6 +844,7 @@
         <li><b class="text-white">對閒置安全的 submission ingest</b> — 已完成的 published-submission pass 會保留 end cursor 及完成時間，讓空白的五分鐘 tick 毋須寫入，也不會重複讀取已分類 row；仍會每日進行有上限的 rescan，以找出消失的 draft counterpart。</li>
         <li><b class="text-white">分 chunk、可續傳的批量操作</b> — 大型集合的複製／刪除／還原以 cursor 分批，以留在平台限制之內。</li>
         <li><b class="text-white">盡力而為、不阻塞的整合</b> — lifecycle hook 及 audit 寫入為 fire-and-forget；發佈目標會被 await，但各自獨立地失敗。</li>
+        <li><b class="text-white">自行託管營運</b> — Docker Compose 使用已發佈的多架構 image、持久化本機狀態及 loopback proxy。Raspberry Pi 指南涵蓋更新、可選的 Cloudflare Tunnel、排程 D1 快照及記憶體復原；媒體須另行備份 volume。</li>
         <li><b class="text-white">引導式設定與升級</b> — <code>npm run setup</code> 可為 clone 準備本機 Wrangler 開發環境（<code>wrangler.toml</code>、<code>.dev.vars</code>、簽署金鑰、本機 migration），或執行完整的託管精靈，並會詢問新頁面排程的預設時區。它可沿用既有設定繼續、偵測缺少的 dependencies 並提供 <code>npm install</code>、引導選擇本機 OAuth，或備份舊檔後重新開始。首位 administrator 可配對已驗證的 Google 或 Apple 電郵。<code>npm run upgrade</code> 及 Worker settings 均可為已部署的 Worker 新增或更新 OAuth provider，毋須重新 build 或上載程式碼。</li>
         <li><b class="text-white">Release 與持續營運檢查</b> — 自動化 upgrade／rollback、inventory、export／restore 及 disruption drill，驗證 schema 演進、已追蹤的資產及供應商、復原完整性，以及 D1 outage 時的 fail-closed 行為。Release gate 要求乾淨、已 pushed 的 revision 及完整檢查；setup 會把每個 clone 的 <code>wrangler.toml</code> 留在本機，而 Workers Builds 則使用已提交的 <code>wrangler.eventuai.toml</code> deploy。</li>
       </ul>
