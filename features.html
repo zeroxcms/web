@@ -229,6 +229,7 @@
               <a href="#security" class="text-slate-400 hover:text-neon transition-colors">19 · Security hardening</a>
               <a href="#infra" class="text-slate-400 hover:text-neon transition-colors">20 · Data &amp; infrastructure</a>
               <a href="#ops" class="text-slate-400 hover:text-neon transition-colors">21 · Background jobs &amp; ops</a>
+              <a href="#docker-setup" class="text-slate-400 hover:text-neon transition-colors">Docker setup with self-hosted plugins</a>
             </div>
           </div>
         </div>
@@ -454,7 +455,7 @@
         <li><b class="text-white">Safe, collision-free keys</b> — sanitized filename + date-partitioned path (<code>dir/YYYY/M/D/</code>) + a random UUID prefix.</li>
         <li><b class="text-white">Media metadata table</b> records key, URL, filename, content type, and size for every upload; uploads are audit-logged.</li>
         <li><b class="text-white">Authorized on-the-fly thumbnails</b> — <code>/media-preview/&lt;key&gt;</code> authorizes the registered object before thumbnail-cache lookup, then uses the Cloudflare Images binding to create cached 100×100-cover WebP previews with media security headers.</li>
-        <li><b class="text-white">Safe external image previews</b> — picture fields accept only <code>http</code>, <code>https</code>, or <code>blob</code> URLs; external images render at their URL, while same-origin registered media retains the protected preview path.</li>
+        <li><b class="text-white">Safe external image previews</b> — picture fields accept only <code>http</code>, <code>https</code>, or <code>blob</code> URLs; external HTTPS images render in a sandboxed preview with no referrer, while same-origin registered media retains the protected preview path.</li>
         <li><b class="text-white">Rate-limited &amp; permissioned</b> — uploads require <code>media:upload</code> and are throttled per IP.</li>
       </ul>
     </section>
@@ -547,6 +548,7 @@
         <li><b class="text-white">Revocable dual-JWT sessions</b>: a short-lived 15-minute <b>access token</b> references a live <code>sessions</code> row and current user role on every request; the rotatable <b>refresh token</b> has a seven-day rolling expiry, an eight-hour default <code>SESSION_IDLE_TTL</code>, and a 30-day absolute lifetime. Both use Web Crypto HS256 and <code>httpOnly</code> cookies.</li>
         <li><b class="text-white">Explicit inactivity policy</b> — refreshes outside <code>SESSION_IDLE_TTL</code> are refused and stale rows are purged; values must fall between 15 minutes and seven days, invalid values safely use the eight-hour default, and regulated deployments must configure a valid value explicitly.</li>
         <li><b class="text-white">Immediate session revocation</b> — logout, deletion, and role changes invalidate old access tokens as well as refresh tokens; concurrent refreshes retain a brief safe rotation grace path.</li>
+        <li><b class="text-white">Provider sign-in prompts</b> — Microsoft sign-in requests fresh authentication, while Google and GitHub receive an account-selection prompt; provider behavior may vary.</li>
         <li><b class="text-white">Silent token refresh</b> via <code>POST /auth/refresh</code> (JSON) with refresh-token rotation; visible admin pages count as quiet reading activity, including in an unfocused window, while hidden tabs and editor-presence polling cannot keep an untouched session alive.</li>
         <li><b class="text-white">Session hygiene</b> — concurrent sessions per user are capped and expired session rows are purged opportunistically (via <code>waitUntil</code>, off the response path).</li>
         <li><b class="text-white">Durable identity and session evidence</b> — OAuth account/link/profile changes, session creation, rotation, grace access, revocation, caps, and expiry cleanup are recorded with bounded, privacy-safe evidence; cookie issuance and protected access fail closed if required evidence cannot persist.</li>
@@ -625,6 +627,7 @@
         <li><b class="text-white">Role-scoped user context</b> — proxied plugin admin requests, custom views, and background jobs receive <code>x-cms-user.permissions</code> containing only the current user's granted permissions that the destination plugin declares. Administrators receive every declared plugin permission; CMS-host permissions are never forwarded.</li>
         <li><b class="text-white">Runtime registration (no redeploy)</b> — register/enable/disable/configure plugins by URL in a management admin (gated by <code>plugin:manage</code>), stored in a <code>plugins</code> table. Manifests are auto-discovered and cached.</li>
         <li><b class="text-white">Shared audited mutation safeguards</b> — page and bulk changes, taxonomy and tag operations, plugin state and identities, record holds, submission ingestion, and scheduled job and billing outcomes use a common runner while retaining operation-specific authority checks and receipts. Paid settlement keeps its dedicated debit and ledger transaction. User and role administration, sign-in, session containment and other specialized writers also retain their own transaction and evidence paths.</li>
+        <li><b class="text-white">Independent plugin trust approval</b> — Regulated deployments and deployments opting in via <code>INDEPENDENT_APPROVAL_REQUIRED</code> require another administrator to approve trust grants; revocations apply directly and stale proposals are refused.</li>
         <li><b class="text-white">Durable plugin administration evidence</b> — registration, configuration, identity/capability approvals, financial settings, automatic identities, state lifecycle changes, and sequence-counter advances are transaction-guarded and recorded as privacy-safe audit evidence.</li>
         <li><b class="text-white">Plugin-owned access evidence</b> — a plugin can record permitted access that the CMS host cannot observe directly, such as a rendered page or streamed file. Its audit feed is scoped to its own events and page access; actor names and emails are withheld, while classified data retains fail-closed audit and retention protections.</li>
         <li><b class="text-white">Pinned identity and permission boundary</b> — a manifest ID is pinned to the one registry row that first resolves it, so another Worker cannot inherit that identity’s approvals. A changed ID remains offline until an administrator re-approves it and the prior asset, page-type and file-prefix approvals are revoked. Declared permissions must be namespaced to that manifest ID; non-admin plugin access requires both <code>plugin:access</code> and one of that plugin’s declared permissions.</li>
@@ -778,6 +781,7 @@
         <span class="kbd ml-auto mt-1" title="headers, request limits, form-once tokens, the audit trail and the audit feature; more enforcement lives inside auth, plugins, and media, counted there">worker 192 kB · views 32 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
+        <li><b class="text-white">Sensitive field encryption</b> — declared lect fields use per-page encryption keys, with a blind token index for search. Page types can strip sealed values or publish ciphertext; background sweeps backfill and rotate values, and an administrator tool supports erasure.</li>
         <li><b class="text-white">Strict CSP with per-request nonces</b> — <code>default-src 'self'</code>, nonce-gated scripts, <code>base-uri 'none'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'none'</code>; a route can opt into <code>wasm-unsafe-eval</code> (e.g. the zxing camera scanner) or same-origin framing.</li>
         <li><b class="text-white">Security headers on every response</b> — HSTS (preload, 1 year), <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: same-origin</code>, and <code>X-Frame-Options: DENY</code> by default.</li>
         <li><b class="text-white">Fail-closed cross-origin mutation guard</b> — non-safe methods are rejected unless a browser signal (Origin, Referer, or <code>Sec-Fetch-Site: same-origin</code>) positively proves same-origin; headerless clients must send a matching Origin. The <code>/__cms</code> secret-authenticated channel is exempted deliberately.</li>
@@ -794,7 +798,10 @@
         <li><b class="text-white">Per-IP rate limiting</b> on auth and upload endpoints (Workers Rate Limiting bindings).</li>
         <li><b class="text-white">Scanner and credential canaries</b> — unauthenticated bait-path probes place a best-effort, per-location IP ban on <code>/auth/*</code> for up to one hour and record the initial ban in the audit trail; validly signed sessions are exempt. An optional <code>CANARY_PLUGIN_SECRET</code> detects use of a decoy credential, records a denial and applies the same ban without authenticating the caller.</li>
         <li><b class="text-white">Audit retention without the audit feature</b> — outside regulated profiles, the core scheduler prunes expired audit events without archiving when the optional audit feature is disabled.</li>
+        <li><b class="text-white">Data classification and sensitive fields</b> — page types are classified at least as highly as their most sensitive declared field, and decrypted fields are marked with a lock in the editor. Lowering or removing a class requires <code>classes:declassify</code> and a reason, subject to classification floors. Plugins are told whether the user may see personal data in clear.</li>
+        <li><b class="text-white">Self-hosted host protection</b> — operators can configure container egress rules and use <code>auditd</code> to log direct access to CMS data on the host.</li>
         <li><b class="text-white">Classified audit trail</b> — authentication events, sensitive reads, regulated writes, and critical actions record actor, outcome, target, and data class. The optional <code>/admin/audit</code> reader (gated by <code>audit:read</code>) filters the immutable trail, classifies containers, and records its own access.</li>
+        <li><b class="text-white">Security reporting</b> — Signed-in users can report suspected incidents; authorized responders can acknowledge, assign and close reports. Routing retries and escalation support follow-up.</li>
         <li><b class="text-white">Policy-versioned evidence and denial records</b> — classification/access-policy mutations, protected content actions, and named OAuth, refresh, admission, rate-limit, and permission denials retain bounded, privacy-safe evidence with the applicable policy generation. If neither the primary audit trail nor its verified outbox fallback is available, protected work remains refused.</li>
         <li><b class="text-white">Fail-closed regulated disclosure</b> — <code>phi</code>-classified reads and publication are withheld when classification or their required audit/containment work is unavailable; pages classified by type or taxonomy cannot reach the published D1 database.</li>
         <li><b class="text-white">Signal review and response receipts</b> — flagged audit signals can be delivered to a receiver at most once a day; reviewers record an outcome and incident reference, while the audit view surfaces overdue reviews and preserves the response exercise trail.</li>
@@ -813,9 +820,10 @@
         <span class="kbd ml-auto mt-1" title="router, shared types, generated feature registries and schema migrations, worker-only">worker 214 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
-        <li><b class="text-white">Edge-native deployment</b> — run a single Cloudflare Worker (Hono router) with managed storage, or self-host the same CMS with Docker using Miniflare or plain workerd. A local image service supplies resized media previews on workerd.</li>
+        <li><b class="text-white">Edge-native deployment</b> — run a single Cloudflare Worker (Hono router) with managed storage, or self-host the same CMS with Docker using plain workerd. A local image service supplies resized media previews on workerd.</li>
         <li><b class="text-white">Two D1 databases</b> — a private CMS store (auth, sessions, drafts, trash, taxonomy, versions, media metadata, roles, plugins, jobs, approvals, settings, credit ledger) and a separate published store. Both use the aligned <code>pages</code>/<code>page_tags</code> content model; the separate databases, not divergent table names, enforce the draft-versus-public boundary.</li>
         <li><b class="text-white">R2 object storage</b> — a private media bucket, an optional static-JSON publish bucket, and an optional <code>AUDIT_BUCKET</code> that seals compressed NDJSON audit segments before retention pruning. Archive sweeps are lease-serialized, freeze intents before writing, only prune read-back-verified seals, and retain reconciliation records for unsealed objects. The setup wizard can provision the archive bucket.</li>
+        <li><b class="text-white">Publication recovery</b> — durable operation records and destination markers help look up and reconcile uncertain D1 and R2 publication results, with authority checked again before reconciliation.</li>
         <li><b class="text-white">Durable Objects</b> — per-page WebSocket coordinators with SQLite storage for ordinary-field LWW overlays, compacted Yjs richtext documents, and presence; plus sharded coordinators for single-use admin form-token claims.</li>
         <li><b class="text-white">Sequentially consistent D1 sessions</b> — every request, queue job and scheduled task starts on the primary, so later reads observe earlier writes while D1 may safely use sufficiently current replicas.</li>
         <li><b class="text-white">Cloudflare Queues</b> — the independently selectable <code>jobs</code> feature uses a CMS-owned queue for durable background admin work; without it, supported work falls back safely to bounded inline handling.</li>
@@ -824,7 +832,7 @@
         <li><b class="text-white">Controlled first-administrator bootstrap</b> — setup can grant configured initial roles only when a matching first OAuth identity is created; verified email matching is required, and later logins never overwrite administrator decisions.</li>
         <li><b class="text-white">Deploy-revision awareness</b> — view assets are cache-busted by the Worker version metadata (or a manual fallback), so a new deploy invalidates cached CSS/JS.</li>
         <li><b class="text-white">Web Crypto everywhere</b> — JWT signing/verification and token hashing use the platform crypto API, no Node dependencies.</li>
-        <li><b class="text-white">Standalone workerd development</b> — <code>server-workerd.mjs</code> generates a private <code>config.capnp</code> to run the bundled Worker directly with local D1, R2, Durable Objects, Queues, views, and a loopback cron socket; Node is needed only to prepare the configuration.</li>
+        <li><b class="text-white">Standalone workerd development</b> — <code>scripts/build-workerd.mjs</code> generates a private <code>config.capnp</code>, and <code>scripts/workerd.sh</code> runs the bundled Worker directly with local D1, R2, Durable Objects, Queues, views, and a loopback cron socket; Node is needed only to prepare the configuration.</li>
       </ul>
     </section>
 
@@ -848,6 +856,27 @@
         <li><b class="text-white">Guided setup &amp; upgrade</b> — <code>npm run setup</code> either prepares a clone for local Wrangler development (<code>wrangler.toml</code>, <code>.dev.vars</code>, signing key, local migrations) or runs the full hosting wizard, which also asks for the default page timezone. It can continue from an existing config, detect missing dependencies and offer <code>npm install</code>, guide local OAuth selection, or start over with the old files backed up. The first administrator may match a verified Google or Apple email. <code>npm run upgrade</code> and Worker settings can add or update an OAuth provider on a deployed Worker without rebuilding or uploading code.</li>
         <li><b class="text-white">Release and continuity checks</b> — automated upgrade/rollback, inventory, export/restore, and disruption drills verify schema evolution, tracked assets and suppliers, recovery integrity, and fail-closed D1 outage behaviour. Release gates require a clean, pushed revision and full checks; setup keeps each clone's <code>wrangler.toml</code> local while Workers Builds deploy with the committed <code>wrangler.eventuai.toml</code>.</li>
       </ul>
+    </section>
+
+    <!-- Docker setup -->
+    <section id="docker-setup" class="reveal glass rounded-2xl p-7 sm:p-9 scroll-mt-28">
+      <h2 class="text-2xl font-bold text-white mb-3">Docker setup with self-hosted plugins</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">Run the CMS in Docker Compose and a compatible plugin, such as cms-plugin-events, on the same Linux host. The CMS uses plain workerd for local plugin routing.</p>
+      <ol class="mt-5 list-decimal pl-5 space-y-5 text-sm text-slate-300 leading-relaxed">
+        <li><strong class="text-white">Prepare the CMS.</strong> Follow the <a class="text-neon underline" href="https://github.com/LionRockJS/worker-cms/blob/development/docs/install/raspberry-pi.md">Docker installation guide</a> to get the Compose files, configure OAuth and HTTPS, and set up the first administrator. Keep CMS secrets in <code>cms.env</code> and add these settings to the Compose project’s <code>.env</code>. Use your CMS’s canonical HTTPS origin and a Compose checkout and image that support <code>LOCAL_PLUGIN_ROUTES</code>.<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>BASE_URL=https://cms.example.com
+LOCAL_PLUGIN_ROUTES=localhost:8790=host.docker.internal:8790</code></pre></li>
+        <li><strong class="text-white">Configure and start the plugin.</strong> On the Docker host, open the plugin checkout and follow its self-host instructions. Set the following in the plugin’s <code>.env</code>. Use the Docker host gateway address if it differs from <code>172.17.0.1</code>, and change <code>8787</code> if you changed the CMS host port. Keep plugin secrets in <code>.dev.vars</code>. If moving an existing installation, copy its tenant record into local KV before starting the plugin so its signing key and existing signed links keep working.<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>HOST=172.17.0.1
+PORT=8790
+CRON_PORT=8791
+CMS_ORIGIN=https://cms.example.com
+CMS_LOCAL_ADDRESS=127.0.0.1:8787</code></pre><pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>npm ci
+npm run selfhost:build
+npm run selfhost</code></pre></li>
+        <li><strong class="text-white">Start or recreate the CMS.</strong> Run these commands from the CMS Compose directory. Give each additional plugin its own ports and separate its route with a comma. If the host firewall blocks container traffic, allow only the required plugin port from the CMS Docker network.<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>docker compose pull
+docker compose up -d</code></pre></li>
+        <li><strong class="text-white">Register and verify.</strong> Check that the plugin returns JSON at <code>http://172.17.0.1:8790/__plugin/manifest</code>. In <strong>Admin → Plugins</strong>, register the plugin or edit its existing entry with the exact URL <code>http://localhost:8790</code>. Open the plugin and confirm it can read CMS data. If the manifest fails to load, check <code>docker compose logs cms</code>, the route, and the plugin listener.</li>
+      </ol>
+      <p class="mt-5 text-sm text-slate-300 leading-relaxed">For long-running installs, <a class="text-neon underline" href="https://github.com/LionRockJS/worker-cms/blob/development/docs/install/raspberry-pi.md#plugins-on-the-same-host">run the plugin with systemd after Docker starts</a> and back up its <code>.wrangler/state/v3</code> separately. Public RSVP pages and incoming webhooks still need a reachable hostname.</p>
     </section>
 
   </main>

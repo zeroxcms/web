@@ -229,6 +229,7 @@
               <a href="#security" class="text-slate-400 hover:text-neon transition-colors">19 · 安全加固</a>
               <a href="#infra" class="text-slate-400 hover:text-neon transition-colors">20 · 資料與基礎架構</a>
               <a href="#ops" class="text-slate-400 hover:text-neon transition-colors">21 · 背景工作與營運</a>
+              <a href="#docker-setup" class="text-slate-400 hover:text-neon transition-colors">Docker 設定與自行託管插件</a>
             </div>
           </div>
         </div>
@@ -454,7 +455,7 @@
         <li><b class="text-white">安全、不碰撞的 key</b> — 消毒後的檔名 ＋ 按日期分區的路徑（<code>dir/YYYY/M/D/</code>）＋ 隨機 UUID 前綴。</li>
         <li><b class="text-white">媒體 metadata 表</b> — 為每次上載記錄 key、URL、檔名、content type 及 size；上載會寫入 audit log。</li>
         <li><b class="text-white">經授權的即時縮圖</b> — <code>/media-preview/&lt;key&gt;</code> 會在 thumbnail cache lookup 前授權已登記物件，然後經 Cloudflare Images binding 產生並快取 100×100 cover 的 WebP 預覽，同時保留 media security headers。</li>
-        <li><b class="text-white">安全的外部圖片預覽</b> — picture field 只接受 <code>http</code>、<code>https</code> 或 <code>blob</code> URL；外部圖片會直接以其 URL 顯示，而已登記的同源 media 則保留受保護的 preview path。</li>
+        <li><b class="text-white">安全的外部圖片預覽</b> — picture field 只接受 <code>http</code>、<code>https</code> 或 <code>blob</code> URL；外部 HTTPS 圖片會在不傳送 referrer 的 sandbox 預覽中顯示，而已登記的同源 media 則保留受保護的 preview path。</li>
         <li><b class="text-white">限速並需權限</b> — 上載需 <code>media:upload</code>，並按 IP 限速。</li>
       </ul>
     </section>
@@ -547,6 +548,7 @@
         <li><b class="text-white">可撤銷的雙 JWT session</b>：短命的 15 分鐘 <b>access token</b> 每次 request 都會參照有效的 <code>sessions</code> row 及目前使用者角色；可輪換的 <b>refresh token</b> 設有七日滾動期限、預設八小時的 <code>SESSION_IDLE_TTL</code>，以及 30 日絕對期限。兩者皆以 Web Crypto API 作 HS256 簽署，並以 <code>httpOnly</code> cookie 儲存。</li>
         <li><b class="text-white">明確的閒置政策</b> — 超過 <code>SESSION_IDLE_TTL</code> 才 refresh 的 session 會被拒絕，過期 row 亦會清理；數值必須介乎 15 分鐘與七日之間，無效值會安全地使用八小時預設，而受規管部署必須明確設定有效數值。</li>
         <li><b class="text-white">即時撤銷 session</b> — 登出、刪除帳戶及更改角色均會令舊 access token 與 refresh token 失效；並行 refresh 仍保留短暫而安全的輪換寬限路徑。</li>
+        <li><b class="text-white">Provider 登入提示</b> — Microsoft 登入會要求重新驗證，Google 及 GitHub 則會收到選擇帳戶的提示；實際行為可能因 provider 而異。</li>
         <li><b class="text-white">靜默 token 更新</b> — 透過 <code>POST /auth/refresh</code>（JSON）作 refresh token 輪換；可見的後台頁面會視作靜默閱讀活動，即使視窗未取得焦點亦然；隱藏 tab 及 editor presence polling 則不會令未操作的 session 一直存活。</li>
         <li><b class="text-white">Session 衛生</b> — 每位使用者的並行 session 有上限，過期的 session row 會伺機清理（經 <code>waitUntil</code>，不阻塞回應）。</li>
         <li><b class="text-white">耐久的身分及 session 證據</b> — OAuth 帳戶／連結／profile 修改、session 建立、輪換、grace access、撤銷、上限及過期清理，均會記錄為有界且保護私隱的 evidence；如所需 evidence 無法持久保存，cookie 發出及受保護存取會 fail closed。</li>
@@ -625,6 +627,7 @@
         <li><b class="text-white">按角色範圍的使用者 context</b> — 經代理的 plugin 後台 request、自訂 view 及背景工作會收到 <code>x-cms-user.permissions</code>，其中只有目前使用者已獲授、而目標 plugin 已宣告的權限。Administrator 會收到全部已宣告的 plugin 權限；CMS host 權限絕不會轉送。</li>
         <li><b class="text-white">執行時註冊（毋須重新部署）</b> — 在管理後台以 URL 註冊／啟用／停用／設定插件（受 <code>plugin:manage</code> 控制），存於 <code>plugins</code> 表。Manifest 會自動發現並快取。</li>
         <li><b class="text-white">共用的稽核修改保障</b> — 頁面及批量修改、taxonomy 和 tag 操作、plugin state 及 identity、記錄保留、提交資料匯入，以及排程 job 和計費結果，均使用共用 runner，並保留各操作的授權檢查及收據。付費結算繼續使用專用 transaction 處理扣款和帳本。使用者及角色管理、登入、session 管控及其他特殊寫入操作亦保留各自的 transaction 和證據處理路徑。</li>
+        <li><b class="text-white">獨立 plugin 信任核准</b> — 受規管部署及透過 <code>INDEPENDENT_APPROVAL_REQUIRED</code> 選擇啟用的部署，須由另一位管理員核准信任授權；撤銷會直接生效，過時提案則會被拒絕。</li>
         <li><b class="text-white">耐久的插件管理證據</b> — 註冊、設定、身分／能力核准、財務設定、自動身分、state lifecycle 變更及 sequence-counter 推進，都受 transaction guard 保護並記錄為保障私隱的 audit evidence。</li>
         <li><b class="text-white">由 plugin 擁有的存取證據</b> — plugin 可記錄 CMS host 無法直接觀察、但其獲准的存取，例如已 render 的頁面或串流檔案。其 audit feed 只限自身事件及可讀頁面；actor 名稱和電郵會被隱藏，而已分類資料仍保留 fail-closed 的 audit 與 retention 保護。</li>
         <li><b class="text-white">釘選身分及權限邊界</b> — Manifest ID 會釘選至首次成功解析它的單一 registry row，其他 Worker 因此無法繼承該身分的 approval。ID 改變後，plugin 會維持離線，直至 administrator 重新核准，並撤銷原有 asset、page-type 和 file-prefix approval。宣告的權限必須以該 manifest ID 為 namespace；非 admin 存取 plugin 時，同時需要 <code>plugin:access</code> 及該 plugin 的其中一項已宣告權限。</li>
@@ -778,6 +781,7 @@
         <span class="kbd ml-auto mt-1" title="headers、請求上限、form-once token、audit trail 及 audit feature；其餘安全執行位於驗證、插件及媒體程式碼內，計入該處">worker 192 kB · views 32 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
+        <li><b class="text-white">敏感欄位加密</b> — 已宣告的 lect 欄位使用每頁獨立加密金鑰，並以 blind token index 支援搜尋。Page type 可移除已封存值或發佈密文；背景掃描負責補加密及輪換，管理員工具亦支援清除。</li>
         <li><b class="text-white">嚴格 CSP 加每 request nonce</b> — <code>default-src 'self'</code>、以 nonce 控制的 script、<code>base-uri 'none'</code>、<code>object-src 'none'</code>、<code>frame-ancestors 'none'</code>；個別路由可選擇啟用 <code>wasm-unsafe-eval</code>（例如 zxing camera scanner）或 same-origin framing。</li>
         <li><b class="text-white">每個回應都有安全 header</b> — HSTS（preload，1 年）、<code>X-Content-Type-Options: nosniff</code>、<code>Referrer-Policy: same-origin</code>，以及預設的 <code>X-Frame-Options: DENY</code>。</li>
         <li><b class="text-white">fail-closed 跨來源修改防護</b> — 非安全方法會被拒絕，除非有瀏覽器訊號（Origin、Referer 或 <code>Sec-Fetch-Site: same-origin</code>）正面證明是 same-origin；無 header 的用戶端必須送出相符的 Origin。以 secret 驗證的 <code>/__cms</code> 通道則刻意豁免。</li>
@@ -794,7 +798,10 @@
         <li><b class="text-white">逐 IP 限速</b> — 在驗證及上載端點（Workers Rate Limiting binding）。</li>
         <li><b class="text-white">掃描及憑證誘餌</b> — 未登入的誘餌路徑探測會觸發按地點盡力執行的 IP 封鎖，最長一小時內禁止存取 <code>/auth/*</code>，並在審計記錄中記下首次封鎖；有效簽署的 session 不受影響。可選的 <code>CANARY_PLUGIN_SECRET</code> 可偵測誘餌憑證被使用，記錄拒絕事件並套用相同封鎖，但不會讓呼叫者通過驗證。</li>
         <li><b class="text-white">未啟用 audit feature 時的保留期限</b> — 在非受規管 profile 中，停用可選 audit feature 時，核心排程會清理過期 audit event 而不作封存。</li>
+        <li><b class="text-white">資料分級與敏感欄位</b> — 頁面類型的分級不低於其最敏感的已宣告欄位；編輯器會以鎖頭標示已解密欄位。降低或移除分級需要 <code>classes:declassify</code> 權限及理由，並受最低分級限制。插件會獲知使用者是否可查看未遮蓋的個人資料。</li>
+        <li><b class="text-white">自架主機防護</b> — 可設定 CMS container 對外連線規則，並使用 <code>auditd</code> 記錄直接存取主機 CMS 資料的活動。</li>
         <li><b class="text-white">已分類的 audit trail</b> — 驗證事件、敏感資料讀取、受規管寫入及關鍵動作會記錄 actor、outcome、target 及資料類別。可選的 <code>/admin/audit</code> reader（受 <code>audit:read</code> 控制）可篩選不可變更的 trail、分類 container，並記錄其本身的存取。</li>
+        <li><b class="text-white">安全事件報告</b> — 已登入使用者可報告懷疑事件，獲授權的應變人員可確認、指派及結案；系統亦支援重新傳送及升級處理。</li>
         <li><b class="text-white">帶 policy version 的證據及 denial 記錄</b> — classification/access-policy 修改、受保護的內容 action，以及具名的 OAuth、refresh、admission、rate-limit 和 permission denial，都會保留有界、保護私隱並包含適用 policy generation 的 evidence。若 primary audit trail 及其已驗證的 outbox fallback 均不可用，受保護的工作仍會被拒絕。</li>
         <li><b class="text-white">Fail-closed 受規管資料披露</b> — 當分類或所需 audit／containment 工作不可用時，<code>phi</code> 分類的讀取及發佈會被扣起；按 type 或 taxonomy 分類的頁面不可寫入已發佈的 D1 資料庫。</li>
         <li><b class="text-white">Signal review 與 response receipt</b> — 被標記的 audit signal 最多每日可傳送一次至 receiver；reviewer 會記錄 outcome 及 incident reference，而 audit view 會顯示逾期 review 並保留 response exercise trail。</li>
@@ -813,9 +820,10 @@
         <span class="kbd ml-auto mt-1" title="router ＋共用 types ＋生成的 feature registry ＋ schema migration，僅 worker 端">worker 214 kB</span>
       </div>
       <ul class="feat-list space-y-2.5 text-sm text-slate-300 leading-relaxed">
-        <li><b class="text-white">邊緣原生部署</b> — 以單一 Cloudflare Worker（Hono router）及託管儲存運行，亦可使用 Docker 配合 Miniflare 或直接以 workerd 自行託管同一 CMS。workerd 可透過本機圖片服務提供縮放後的媒體預覽。</li>
+        <li><b class="text-white">邊緣原生部署</b> — 以單一 Cloudflare Worker（Hono router）及託管儲存運行，亦可使用 Docker 配合原生 workerd 自行託管同一 CMS。workerd 可透過本機圖片服務提供縮放後的媒體預覽。</li>
         <li><b class="text-white">兩個 D1 資料庫</b> — 一個私有 CMS store（auth、sessions、drafts、trash、taxonomy、versions、媒體 metadata、roles、plugins、jobs、approvals、settings、credit 賬本），及一個獨立的已發佈 store。兩者均採用對齊的 <code>pages</code>／<code>page_tags</code> 內容模型；draft 與 public 的邊界由分開的資料庫而非不同資料表名稱強制執行。</li>
         <li><b class="text-white">R2 物件儲存</b> — 一個私有媒體 bucket、一個可選的靜態 JSON 發佈 bucket，以及可選的 <code>AUDIT_BUCKET</code>；後者會先把壓縮 NDJSON audit segment seal 後才按 retention 清理。Archive sweep 會以 lease 序列化、寫入前 freeze intent，只會清理經 read-back 驗證的 seal，並為未 seal 物件保留 reconciliation record。Setup wizard 可建立 archive bucket。</li>
+        <li><b class="text-white">發佈復原</b> — 持久的操作記錄及目標標記可協助查核和調整結果未確定的 D1 與 R2 發佈，調整前會再次檢查權限。</li>
         <li><b class="text-white">Durable Objects</b> — 逐頁 WebSocket 協調器，以 SQLite 儲存一般欄位的 LWW overlay、壓縮後的 Yjs richtext 文件及在席狀態；另有分片協調器處理單次使用的 admin form-token claims。</li>
         <li><b class="text-white">具順序一致性的 D1 sessions</b> — 每個 request、queue job 及 scheduled task 都由 primary 開始，因此之後的 reads 可觀察之前的 writes，同時 D1 可安全使用足夠新的 replicas。</li>
         <li><b class="text-white">Cloudflare Queues</b> — 可獨立選用的 <code>jobs</code> feature 會使用 CMS 自有 queue 處理耐久的後台工作；未安裝時，支援的工作會安全地回退為有界的 inline 處理。</li>
@@ -824,7 +832,7 @@
         <li><b class="text-white">受控的首位 administrator bootstrap</b> — setup 只會在建立相符的首個 OAuth identity 時授予已設定的初始角色；以電郵比對時必須已驗證，而其後登入絕不覆寫 administrator 的決定。</li>
         <li><b class="text-white">認得部署 revision</b> — view 資產以 Worker version metadata（或手動 fallback）作 cache-bust，新部署即令已快取的 CSS/JS 失效。</li>
         <li><b class="text-white">全程 Web Crypto</b> — JWT 簽署／驗證及 token hash 皆用平台 crypto API，無 Node 相依。</li>
-        <li><b class="text-white">獨立的 workerd 開發</b> — <code>server-workerd.mjs</code> 會生成私有的 <code>config.capnp</code>，以本機 D1、R2、Durable Objects、Queues、views 及 loopback cron socket 直接執行已打包的 Worker；Node 只用於準備設定。</li>
+        <li><b class="text-white">獨立的 workerd 開發</b> — <code>scripts/build-workerd.mjs</code> 會生成私有的 <code>config.capnp</code>，再由 <code>scripts/workerd.sh</code> 以本機 D1、R2、Durable Objects、Queues、views 及 loopback cron socket 直接執行已打包的 Worker；Node 只用於準備設定。</li>
       </ul>
     </section>
 
@@ -848,6 +856,27 @@
         <li><b class="text-white">引導式設定與升級</b> — <code>npm run setup</code> 可為 clone 準備本機 Wrangler 開發環境（<code>wrangler.toml</code>、<code>.dev.vars</code>、簽署金鑰、本機 migration），或執行完整的託管精靈，並會詢問新頁面排程的預設時區。它可沿用既有設定繼續、偵測缺少的 dependencies 並提供 <code>npm install</code>、引導選擇本機 OAuth，或備份舊檔後重新開始。首位 administrator 可配對已驗證的 Google 或 Apple 電郵。<code>npm run upgrade</code> 及 Worker settings 均可為已部署的 Worker 新增或更新 OAuth provider，毋須重新 build 或上載程式碼。</li>
         <li><b class="text-white">Release 與持續營運檢查</b> — 自動化 upgrade／rollback、inventory、export／restore 及 disruption drill，驗證 schema 演進、已追蹤的資產及供應商、復原完整性，以及 D1 outage 時的 fail-closed 行為。Release gate 要求乾淨、已 pushed 的 revision 及完整檢查；setup 會把每個 clone 的 <code>wrangler.toml</code> 留在本機，而 Workers Builds 則使用已提交的 <code>wrangler.eventuai.toml</code> deploy。</li>
       </ul>
+    </section>
+
+    <!-- Docker setup -->
+    <section id="docker-setup" class="reveal glass rounded-2xl p-7 sm:p-9 scroll-mt-28">
+      <h2 class="text-2xl font-bold text-white mb-3">Docker 設定與自行託管插件</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">在同一部 Linux 主機上，以 Docker Compose 運行 CMS，並自行託管支援本機運行的插件，例如 cms-plugin-events。CMS 使用原生 workerd 連接本機插件。</p>
+      <ol class="mt-5 list-decimal pl-5 space-y-5 text-sm text-slate-300 leading-relaxed">
+        <li><strong class="text-white">準備 CMS。</strong> 按<a class="text-neon underline" href="https://github.com/LionRockJS/worker-cms/blob/development/docs/install/raspberry-pi.md"> Docker 安裝指南</a>取得 Compose 檔案、設定 OAuth 和 HTTPS，並建立首位管理員。將 CMS 密鑰放在 <code>cms.env</code>，並把以下設定加入 Compose 專案的 <code>.env</code>。請使用 CMS 的正式 HTTPS 來源，以及支援 <code>LOCAL_PLUGIN_ROUTES</code> 的 Compose 檔案和映像。<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>BASE_URL=https://cms.example.com
+LOCAL_PLUGIN_ROUTES=localhost:8790=host.docker.internal:8790</code></pre></li>
+        <li><strong class="text-white">設定及啟動插件。</strong> 在 Docker 主機上進入插件的原始碼目錄，按其自行託管指南操作。將以下設定加入插件的 <code>.env</code>。如 Docker 主機閘道的地址並非 <code>172.17.0.1</code>，請改用實際地址；如 CMS 使用其他主機連接埠，也請更改 <code>8787</code>。插件密鑰請放在 <code>.dev.vars</code>。如要遷移既有插件，請在啟動前把原有租戶記錄複製至本機 KV，以保留簽署金鑰，讓已發出的簽署連結繼續有效。<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>HOST=172.17.0.1
+PORT=8790
+CRON_PORT=8791
+CMS_ORIGIN=https://cms.example.com
+CMS_LOCAL_ADDRESS=127.0.0.1:8787</code></pre><pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>npm ci
+npm run selfhost:build
+npm run selfhost</code></pre></li>
+        <li><strong class="text-white">啟動或重新建立 CMS 容器。</strong> 在 CMS 的 Compose 目錄執行以下指令。每個額外插件須使用獨立的連接埠，各項路由以逗號分隔。如主機防火牆封鎖容器的連線，請只允許 CMS 的 Docker 網絡連接所需的插件連接埠。<pre class="mt-2 overflow-x-auto rounded-lg bg-black/30 p-3 text-xs"><code>docker compose pull
+docker compose up -d</code></pre></li>
+        <li><strong class="text-white">註冊及驗證。</strong> 確認插件在 <code>http://172.17.0.1:8790/__plugin/manifest</code> 傳回 JSON。到<strong>管理後台 → 插件</strong>註冊插件或編輯原有項目，網址須填寫 <code>http://localhost:8790</code>。開啟插件並確認它能讀取 CMS 資料。如無法載入 manifest，請檢查 <code>docker compose logs cms</code>、路由及插件的監聽地址。</li>
+      </ol>
+      <p class="mt-5 text-sm text-slate-300 leading-relaxed">如需長期運行，請<a class="text-neon underline" href="https://github.com/LionRockJS/worker-cms/blob/development/docs/install/raspberry-pi.md#plugins-on-the-same-host">以 systemd 在 Docker 啟動後運行插件</a>，並另行備份其 <code>.wrangler/state/v3</code>。公開 RSVP 頁面及接收外部 webhook 仍需要可供外部連線的網域。</p>
     </section>
 
   </main>

@@ -104,6 +104,74 @@
       </p>
     </div>
 
+    <!-- ───────────────────────── 2026-12-05 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-12-05</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DOCKER &amp; PLUGINS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">50e44b0</code><span><span class="text-slate-200 font-medium">Self-hosted runtime</span> Docker now runs the CMS on plain workerd; <code>scripts/build-workerd.mjs</code> prepares its configuration and <code>scripts/workerd.sh</code> serves it. The Miniflare runtime and <code>CMS_RUNTIME</code> setting have been removed.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">ff642c5</code><span><span class="text-slate-200 font-medium">Taxonomy and tag IDs</span> New IDs are allocated above the stored maximum, preventing collisions after imports.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">94c78f5<br>2e4b28c</code><span><span class="text-slate-200 font-medium">Docker self-hosting</span> A CMS running in Docker with workerd can reach plugins on the same host through explicit <code>LOCAL_PLUGIN_ROUTES</code> entries. The installation guide covers setup and verification.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9d8c4c5</code><span><span class="text-slate-200 font-medium">File fields</span> The file picker button now displays an upload icon.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">500bf22</code><span><span class="text-slate-200 font-medium">Plugin content metadata</span> Content metadata now lists declared sensitive field paths.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">b9bb227</code><span><span class="text-slate-200 font-medium">HTML sanitization</span> Updated DOMPurify to 3.5.1.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-12-03 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-12-03</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">DATA CLASSIFICATION &amp; SECURITY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">71a5791<br>99c832f</code><span><span class="text-slate-200 font-medium">Compliance register</span> Consolidated control-register notes and documented the classification lowering process and its review limits.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d0b47da<br>3700f4b<br>10a77a5</code><span><span class="text-slate-200 font-medium">Data classification</span> Page types inherit at least the class of their strongest sensitive field. The Settings sidebar links to classification; lowering or removing a class requires classes:declassify and a reason, subject to applicable floors.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f225be9<br>4c0ca62</code><span><span class="text-slate-200 font-medium">Sensitive-field editing</span> The editor marks decrypted sensitive fields with a lock. Raw JSON shows the stored lect and saves it verbatim.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">748bb16<br>b34069d</code><span><span class="text-slate-200 font-medium">Plugin access</span> Plugins receive whether the user may see personal data in clear; if_lect comparisons use the lect the plugin read.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-12-02 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-12-02</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SECURITY &amp; OPERATIONS</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">3e4ea90<br>109558d<br>8924da9</code><span><span class="text-slate-200 font-medium">Self-hosted network controls</span> Added host egress rules for CMS containers and recorded verification for the self-hosted sites.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">9ffe897</code><span><span class="text-slate-200 font-medium">Host data access</span> Added auditd rules and a runbook for logging direct access to self-hosted CMS data.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0a4c0dc<br>88bfcc2<br>10212f4</code><span><span class="text-slate-200 font-medium">Security and compliance evidence</span> Recorded role elevation and MFA testing, authentication and device-encryption evidence, and supplier assurance documentation.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">4c3713e</code><span><span class="text-slate-200 font-medium">Sign-in prompts</span> Microsoft sign-in requests fresh authentication; Google and GitHub receive an account-selection prompt. Provider behavior may vary.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f64352c</code><span><span class="text-slate-200 font-medium">Operation recovery</span> Plugin hook delivery records its results, administrators can resolve matching publication operations in bulk, and superseded queued jobs can be closed safely.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">97dcab7<br>db1d216</code><span><span class="text-slate-200 font-medium">Operational readiness</span> Recorded a staging load test and keyring rotation rehearsal, and approved a configuration baseline with scheduled drift checks.</span></li>
+      </ul>
+    </section>
+
+    <!-- ───────────────────────── 2026-12-01 ───────────────────────── -->
+    <section class="mb-14">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="font-mono text-sm text-mint">2026-12-01</span>
+        <div class="h-px bg-white/10 flex-1"></div>
+        <span class="font-mono text-[10px] text-slate-600">SECURITY &amp; RECOVERY</span>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">0768f25</code><span><span class="text-slate-200 font-medium">Independent plugin approval</span> Regulated deployments, or deployments that opt in, require a second administrator to approve plugin trust grants. Revocations apply directly; stale proposals are refused. Added token clock checks and backlog monitoring.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">c65fdfc</code><span><span class="text-slate-200 font-medium">Security reporting</span> Signed-in users can report suspected security events. Responders can acknowledge, assign and close reports; routing retries and escalation support follow-up.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">f3dc6ca<br>f610d89</code><span><span class="text-slate-200 font-medium">Admin security policy</span> Tightened the admin content security policy and moved remote HTTPS image previews into a sandboxed document with no referrer.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">310829c<br>38fa444<br>a404080</code><span><span class="text-slate-200 font-medium">Publication and external operations</span> Publication to D1, R2 and plugin targets now records durable operation state. Uncertain publication results can be looked up and reconciled against current authority and desired state; plugin hooks and queue sends also record their effects.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">aa189b2<br>b8ee7b2<br>94ed442<br>008aaf3</code><span><span class="text-slate-200 font-medium">Encrypted field publication and maintenance</span> Page types can strip sealed fields or publish ciphertext. Background sweeps backfill and rotate sealed values, with progress shown on the compliance status page.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">6a1d61b<br>5443dc4</code><span><span class="text-slate-200 font-medium">Sealed-field erasure</span> An administrator tool supports erasure of sealed lect fields, with operator documentation for encryption and key management.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2db508c</code><span><span class="text-slate-200 font-medium">Self-hosted audit archives</span> Self-hosted deployments can enable the audit archive through <code>cms.env</code>, with snapshot and Raspberry Pi guidance updated.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">115ba80<br>5339f6a<br>eb07ab1<br>417a133<br>e877a5d<br>f8dd193</code><span><span class="text-slate-200 font-medium">Security and release controls</span> Added a security baseline, code ownership, guarded privileged tools, configuration and trust-boundary checks, dependency policy, licence notices, SBOM and provenance.</span></li>
+      </ul>
+    </section>
+
     <!-- ───────────────────────── 2026-11-30 ───────────────────────── -->
     <section class="mb-14">
       <div class="flex items-center gap-3 mb-6">
@@ -112,6 +180,9 @@
         <span class="font-mono text-[10px] text-slate-600">MAINTENANCE &amp; AUDIT</span>
       </div>
       <ul class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">7dbe9ce<br>ff42bd2<br>49fb6ca</code><span><span class="text-slate-200 font-medium">Field-level encryption</span> Declared sensitive lect fields can be encrypted with per-page keys on write and opened on read; a blind token index supports searching sealed fields.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">d55d743</code><span><span class="text-slate-200 font-medium">Plugin setup</span> Manual tenant KV configuration is now under advanced settings.</span></li>
+        <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">fc0f75e<br>962ec48<br>b1c3553<br>e901962<br>ffb6363<br>1baa215</code><span><span class="text-slate-200 font-medium">Focused modules</span> Forms, request security, IP access, admin preferences and configuration transfer were split into smaller modules.</span></li>
         <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">eded7f9<br>8a1651d<br>3d3fe7d<br>9262965<br>7064453</code><span><span class="text-slate-200 font-medium">Core organization</span> Content models, page operations, snapshots and compliance evidence were split into focused modules, making the existing paths easier to maintain.</span></li>
         <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">2cf12e3<br>de6cab5<br>8e6ae6a</code><span><span class="text-slate-200 font-medium">Rendering and administration</span> Rendering, editor and dashboard view models, configuration transfer and page events were reorganized, with updated code-boundary checks.</span></li>
         <li class="flex gap-3"><code class="font-mono text-xs text-plasma shrink-0">dbad400<br>6963360<br>27a15ec</code><span><span class="text-slate-200 font-medium">Audit transaction review</span> The audited mutation runner plan was closed after review: user and role changes, sign-in flows, session containment and other specialized writers retain their existing transactions and evidence behavior.</span></li>
